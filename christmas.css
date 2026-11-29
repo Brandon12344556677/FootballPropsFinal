@@ -1,0 +1,93 @@
+/* Prop Streak Lab — Christmas theme. christmas.js loads this (and adds html.christmas) from Nov 27 through
+   December 31, 2026, US Eastern; from January 1 neither is applied.
+   The brand green turns gold and the navy deep evergreen on every page (not red: misses and losses are red,
+   and a red brand color would blur "lost" with "button"). Green that MEANS something stays green (a pick that
+   hit, a positive edge or record, a price that moved our way), and the Pick of the Day's Last 10 dots become
+   check and x marks. Colors here are written so christmas.js's swap leaves them alone (#2ed18a, not the brand #22d07f). */
+
+html.christmas{--xm-hit:#2ed18a;--xm-hit-ink:#05200f}
+/* the theme itself: app.css's design tokens, overridden (the -rgb ones carry the translucent tints;
+   christmas.js still recolors the few colors pages write from script) */
+html.christmas{
+  --ps-green:#f2c14e; --ps-green-2:#f2c14e; --ps-green-rgb:242,193,78; --ps-mint:#f8de96; --ps-green-ink:#2a1c04; --ps-ink:#1e1406;
+  --ps-bg:#0b1d14; --ps-bg-rgb:11,29,20; --ps-bg-2:#08160f; --ps-surface:#11301f; --ps-surface-2:#163a27; --ps-line:#24503a;
+  --ps-soft:#e6efe9; --ps-muted:#bcd0c3}
+html.christmas body{
+  background-image:
+    radial-gradient(1100px 700px at 12% -10%,rgba(242,193,78,.10),transparent 60%),
+    radial-gradient(900px 600px at 100% 30%,rgba(196,40,52,.12),transparent 60%),
+    linear-gradient(180deg,#0f2619,#0b1d14 45%,#06110b);
+  background-color:#0b1d14;
+  background-size:100% 100%,100% 100%,100% 100%;background-attachment:fixed}
+html.christmas .apptop,html.christmas header.top{background:rgba(9,26,17,.88);border-bottom-color:rgba(242,193,78,.28)}
+html.christmas .ticker{border-bottom-color:rgba(242,193,78,.2)}
+
+/* ---------- green that means something stays green ---------- */
+html.christmas .app .edgeval.pos,html.christmas .app .vd-stats b.pos,html.christmas .pxmove.up b,
+html.christmas .app .betsum b.pos,html.christmas .app .r-hit .br-res,
+html.christmas .dstats .pos b,html.christmas .bs-rec .up,html.christmas .crow .ok{color:var(--xm-hit)}
+html.christmas .pssheet .ps-bars .hit i,html.christmas .bars i:not(.u),html.christmas .sp-bars i.hit{background:var(--xm-hit)}
+html.christmas .bs-st.hit{background:var(--xm-hit);border-color:var(--xm-hit);color:var(--xm-hit-ink)}
+html.christmas .app .betrow.r-hit{border-left-color:var(--xm-hit)}
+html.christmas .app .vwbar:not(.down) .big,html.christmas .scoreboard .sb:not(.dn) .sb-v{color:var(--xm-hit)}   /* the Value record, when it's up */
+html.christmas .pxs.up{stroke:var(--xm-hit);fill:var(--xm-hit)}    /* the price sparkline: up means the market moved toward the pick */
+
+/* ---------- Pick of the Day: Last 10 as check and x marks, not green and red dots ---------- */
+html.christmas .bs-dots{gap:4px}
+html.christmas .bs-dots i{width:19px;height:19px;display:inline-grid;place-items:center;border-radius:50%;
+  background:transparent;box-shadow:inset 0 0 0 1.5px #4a6b58;color:#bcd0c3;
+  font:800 12px/1 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-style:normal}
+html.christmas .bs-dots i::before{content:"\2013"}
+html.christmas .bs-dots i.hit{background:#f2c14e;box-shadow:none;color:#2a1c04}
+html.christmas .bs-dots i.hit::before{content:"\2713"}
+html.christmas .bs-dots i.miss{color:#f1e6e6}
+html.christmas .bs-dots i.miss::before{content:"\2717"}
+
+/* ---------- the holiday banner (under the header; scrolls away, so it never covers picks) ---------- */
+.xm-banner{position:relative;z-index:49;display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:7px 44px 11px 16px;background:linear-gradient(90deg,#6e0f1a,#9c1c27 50%,#6e0f1a);
+  color:#fff1df;font:600 13.5px/1.35 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
+.xm-banner p{margin:0}
+.xm-banner b{color:#ffd877;font-weight:800}
+.xm-banner p span{color:#f4d6d2;font-weight:500}
+.xm-banner .xm-star{flex:none;width:20px;animation:xm-glow 2.4s ease-in-out infinite alternate}
+.xm-banner svg,.xm-deco svg,.xm-row svg{display:block;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important}
+/* a string of lights along the banner's bottom edge */
+.xm-banner::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;pointer-events:none;
+  background:
+    radial-gradient(circle,#ff6b6b 0 2.5px,transparent 3px) 6px 50%/48px 7px repeat-x,
+    radial-gradient(circle,#ffd877 0 2.5px,transparent 3px) 18px 50%/48px 7px repeat-x,
+    radial-gradient(circle,#6ee7a8 0 2.5px,transparent 3px) 30px 50%/48px 7px repeat-x,
+    radial-gradient(circle,#7fb2ff 0 2.5px,transparent 3px) 42px 50%/48px 7px repeat-x;
+  animation:xm-twinkle 1.8s ease-in-out infinite alternate}
+.xm-x{position:absolute;right:8px;top:50%;transform:translateY(-55%);width:28px;height:28px;border:0;border-radius:50%;
+  background:transparent;color:#f4d6d2;font:400 20px/1 system-ui,sans-serif;cursor:pointer}
+.xm-x:hover,.xm-x:focus-visible{background:rgba(255,255,255,.12);color:#fff}
+@keyframes xm-glow{from{transform:scale(.9);filter:drop-shadow(0 0 0 #ffd877)}to{transform:scale(1.08);filter:drop-shadow(0 0 5px #ffd877)}}
+@keyframes xm-twinkle{from{filter:brightness(.6) saturate(.8)}to{filter:brightness(1.25) saturate(1.2)}}
+
+/* ---------- snow falling (behind everything) ---------- */
+.xm-deco{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.xm-fall{position:absolute;top:0;left:var(--x);width:calc(18px*var(--s));opacity:.5;
+  animation:xm-fall var(--d) linear var(--delay) infinite}
+.xm-fall svg{animation:xm-spin calc(var(--d)/2) linear infinite}
+.xm-fall.rev svg{animation-direction:reverse}
+@keyframes xm-fall{0%{transform:translate(0,-10vh)}25%{transform:translate(2vw,22vh)}50%{transform:translate(-2vw,50vh)}
+  75%{transform:translate(3vw,78vh)}100%{transform:translate(0,112vh)}}
+@keyframes xm-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+
+/* ---------- the holiday row above the footer ---------- */
+.xm-row{display:flex;justify-content:center;align-items:flex-end;gap:clamp(8px,2.4vw,24px);max-width:1160px;margin:34px auto 6px;
+  padding:0 16px 8px;border-bottom:2px dashed rgba(242,193,78,.3)}
+.xm-row span{display:block;width:var(--w);filter:drop-shadow(0 4px 10px rgba(242,193,78,.22))}
+
+@media (max-width:760px){
+  .xm-m{display:none}
+  .xm-fall{opacity:.25}   /* no side margins on a phone: snow drifts behind text */
+  .xm-banner{font-size:12.5px;padding:6px 40px 10px 12px}
+  .xm-banner p span{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .xm-fall,.xm-fall svg,.xm-banner .xm-star,.xm-banner::after{animation:none}
+  .xm-fall{transform:translateY(calc(var(--x)*0.8vh))}
+}
