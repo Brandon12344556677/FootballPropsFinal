@@ -1,48 +1,38 @@
 {
- "date": "2026-11-28",
+ "date": "2026-11-29",
  "drafts": {
   "c": {
    "caption": {
     "title": "Pick of the Day + today's best props",
-    "description": "Pick of the Day: Kyshawn George under 2.5 Blocks (92% model chance). Swipe for today's best NBA, NHL props → Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #NHL #NHLProps #PlayerProps"
+    "description": "Pick of the Day: Anthony Richardson under 17.5 Completions (98% model chance). Swipe for today's best NFL, NBA props → Free research, link in bio. Model chance, not a guarantee. 18+. #NFL #NFLProps #NBA #NBAProps #PlayerProps"
    },
    "ok": true,
-   "id": "p_inbox_url~v2.7713349710253344781"
+   "id": "p_inbox_url~v2.7713721334446196749"
   },
   "v1": {
-   "sport": "nba",
+   "sport": "nfl",
    "angle": "streak",
-   "caption": "3 NBA hit streaks on the line today 🔥 Longest: Jabari Smith Jr., 10 straight games over 0.5 3-pointers. Will it keep going? Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
+   "caption": "2 NFL hit streaks on the line today 🔥 Longest: Quinshon Judkins, 10 straight games under 99.5 rush yds. Will it keep going? Free research, link in bio. Model chance, not a guarantee. 18+. #NFL #NFLProps #PlayerProps #SportsAnalytics",
    "ok": true,
-   "id": "v_inbox_file~v2.7713349755610368030"
+   "id": "v_inbox_file~v2.7713721309527984142"
   },
   "v2": {
-   "sport": "nhl",
-   "angle": "gap",
-   "caption": "3 NHL player props where our model and the market disagree today 👀 Biggest gap: Avery Hayes under 0.5 Points, model 81% vs. market 61%. Free research, link in bio. Model chance, not a guarantee. 18+. #NHL #NHLProps #PlayerProps #SportsAnalytics",
+   "sport": "nba",
+   "angle": "record",
+   "caption": "Do our NBA picks actually hit? Top 25: 1,763 of 1,964 this season (90%), every pick recorded before the game and graded after ✅ Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
    "ok": true,
-   "id": "v_inbox_file~v2.7713349755610646558"
+   "id": "v_inbox_file~v2.7713721456810674190"
   },
   "v3": {
    "sport": "nba",
-   "angle": "record",
-   "caption": "Do our NBA picks actually hit? Top 25: 1,712 of 1,908 this season (90%), every pick recorded before the game and graded after ✅ Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
-   "ok": false,
-   "error": "spam_risk_too_many_pending_share: spam_risk_too_many_pending_share"
+   "angle": "gap",
+   "caption": "2 NBA player props where our model and the market disagree today 👀 Biggest gap: OG Anunoby over 14.5 Points, model 70% vs. market 46%. Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
+   "ok": true,
+   "id": "v_inbox_file~v2.7713721506005616653"
   }
  },
  "history": [
   {
-   "date": "2026-11-14",
-   "sport": "nhl",
-   "angle": "record"
-  },
-  {
-   "date": "2026-11-14",
-   "sport": "nba",
-   "angle": "gap"
-  },
-  {
    "date": "2026-11-15",
    "sport": "nfl",
    "angle": "gap"
@@ -225,9 +215,24 @@
   {
    "date": "2026-11-28",
    "sport": "nhl",
+   "angle": "gap"
+  },
+  {
+   "date": "2026-11-29",
+   "sport": "nfl",
+   "angle": "streak"
+  },
+  {
+   "date": "2026-11-29",
+   "sport": "nba",
+   "angle": "record"
+  },
+  {
+   "date": "2026-11-29",
+   "sport": "nba",
    "angle": "gap"
   }
  ],
  "reconnect": false,
- "at": "2026-11-28T22:17:20Z"
+ "at": "2026-11-29T22:19:28Z"
 }
