@@ -11,7 +11,7 @@
    Day's Last 10 dots become check and x marks, so a hit never depends on telling colors apart.
    ?thanksgiving=1 or ?thanksgiving=0 on any page forces it on or off, for checking. */
 (function () {
-  var END = Date.UTC(2026, 11, 1, 5);        // December 1, 2026, midnight EST
+  var END = Date.UTC(2026, 10, 27, 5);       // November 27, 2026, midnight EST: christmas.js takes over (was Dec 1)
   var q = /[?&]thanksgiving=([01])/.exec(location.search);
   if (q ? q[1] === '0' : Date.now() >= END) return;
 
