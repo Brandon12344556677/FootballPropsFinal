@@ -30,7 +30,9 @@ README.md has the full feature tour; this file is the working rules.
   "Site watchdog" GitHub issue open while something is broken, and restarts the update chain when no update run has started in 30+ minutes (`restart_chain`, via `start_run.py`); the team dashboard reads it). `build_today.py` also writes `search.json` (home page player search).
 - `edge_report.py` → `team/edges.enc` (every pass: which strategies make money, encrypted like the stats);
   `site_checks.py` (own daily workflow: search basics, keeps a "Site checks" GitHub issue).
-  Polymarket and Kalshi links are plain links (no referral codes) since Oct 13, 2026.
+  Polymarket and Kalshi links are plain links (no referral codes) since Oct 13, 2026, except the home page's
+  "Get $25 free on Polymarket" button and QR code (`polymarket-qr.svg`, hand-made, no outside service) to polymarket.us/join/propstreaklab
+  (Nov 30, 2026, disclosed beside it and in terms.html section 3) and the squad invite.
   `dashboard_check.py` (in watchdog.yml, with each watchdog check: the team dashboard's page, encrypted numbers, edge tracker; "Team dashboard" issue).
   Private edge-tracker strategies live encrypted in `rules.enc` on `team-data` (the dashboard's Secret methods tab, `team/rules.js`; `team/methodtoday.js` lists today's picks that fit each one, followed live through `parlaylive.js`; the rules and each one's record from the edge tracker on every past pick that fits, with its record since the day it was added shown apart; read by `edge_report.py` load_private and rule_test, which also filter on list, model edge, positions, a price drop since the first price, and a start day); never put them back in the public code.
   `parlay.py` → `team/parlays.enc` (team only, never public): three parlays a day from 11 AM ET (no shared players; legs only from `TEST_PARLAY_SPORTS`, NHL only for now; Polymarket prices only; only prop types Polymarket US lets you parlay, read live by `combos.py`: no NHL assists), each 35-55% by the model, one per payout band (3-3.5x, 3.5-4x, 4-4.5x),

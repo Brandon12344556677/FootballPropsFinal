@@ -169,6 +169,13 @@ h2 i{color:var(--green)}
 
 /* top of the page: headline + proof strip, and (after Pick of the Day) the sport tiles + search */
 .pickbar{padding:12px 0 4px}
+.joinpm{padding:8px 0 4px}
+.joinpm-box{display:flex;align-items:center;gap:18px;justify-content:space-between;border:1px solid var(--ps-line);border-radius:16px;background:var(--ps-surface);padding:14px 18px;max-width:760px;margin:0 auto}
+.joinpm-btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:999px;background:var(--ps-green);color:var(--ps-bg);font-weight:800;font-size:17px;text-decoration:none}
+.joinpm-btn:hover{filter:brightness(1.08)}
+.joinpm-note{margin:8px 0 0;font-size:13px;color:var(--ps-muted);max-width:52ch}
+.joinpm-qr{flex:none;width:132px;height:132px;border-radius:10px;background:#fff;padding:6px}
+@media (max-width:620px){.joinpm-qr,.joinpm-scan{display:none}.joinpm-box{justify-content:center;text-align:center}.joinpm-note{margin-left:auto;margin-right:auto}}
 .pickbar .wrap{display:grid;gap:10px}
 /* wide screens: sport tiles and the player search share one row, so both picks fit on the first screen */
 @media (min-width:1000px){.pickbar .wrap{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}.pickbar .wrap>*{grid-column:1/-1}
@@ -389,6 +396,21 @@ footer .fine a{color:#8394ab}
       <h1 id="pickbar-h">Today's best player props, <i>graded in public</i>.</h1>
       <p class="lede">A model checks every player's game log against the market price for the NFL, NBA, NHL and MLB. Free, no account. <span class="pickbar-more"><a href="guides/">New to props? Start here →</a></span></p>
       <div id="pstrust" class="pstrust" hidden></div>
+    </div>
+  </section>
+
+  <!-- POLYMARKET OFFER: our referral link (polymarket.us/join/propstreaklab, the owner's $25 sign-up offer) as a button,
+       and a QR code (polymarket-qr.svg, a static file: no outside service) to open it on a phone. The QR is hidden on
+       phones, where the button is the way in. Referral disclosure here and in terms.html section 3. -->
+  <section class="joinpm" aria-label="Polymarket sign-up offer">
+    <div class="wrap">
+      <div class="joinpm-box">
+        <div class="joinpm-text">
+          <a class="joinpm-btn" href="https://polymarket.us/join/propstreaklab" target="_blank" rel="noopener sponsored">Get $25 free on Polymarket →</a>
+          <p class="joinpm-note"><span class="joinpm-scan">On a computer? Scan the code to open it on your phone. </span>18+. Polymarket's offer and terms apply. This is our referral link: we may get a reward if you sign up, at no cost to you, and it never changes a pick.</p>
+        </div>
+        <img class="joinpm-qr" src="polymarket-qr.svg" width="132" height="132" alt="QR code that opens polymarket.us/join/propstreaklab" loading="lazy">
+      </div>
     </div>
   </section>
 
