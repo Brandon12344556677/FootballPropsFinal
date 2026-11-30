@@ -546,6 +546,46 @@ def post(state, cands, now, meta):
     return new
 
 
+START_USD = 5000.0   # the owner's monthly stake (Nov 30, 2026): $5,000 at the start of each month, the profit kept, no more money added
+
+
+def dad_bank(posted, start=START_USD, unit=UNIT_USD):
+    """The posted picks bought for real with a fixed bankroll: each month starts at `start` dollars; each bet costs its
+    stake x `unit` dollars, in the order posted, and is skipped when that much cash isn't free (the bank less what is
+    riding on open bets); a graded bet's money comes back with the next day (a day's games settle overnight).
+    Thin bets are left out, as in every record. Returns {"start", "unit", "months": [...]}."""
+    bets = sorted((b for b in posted if not b.get("thin")), key=lambda b: (b["day"], b.get("posted") or "", b["key"]))
+    months = []
+    for month in sorted({b["day"][:7] for b in bets}):
+        bal, riding, low, days = start, 0.0, start, []
+        mb = [b for b in bets if b["day"][:7] == month]
+        for day in sorted({b["day"] for b in mb}):
+            free, placed, skipped, staked, pnl = bal - riding, 0, 0, 0.0, 0.0
+            for b in (x for x in mb if x["day"] == day):
+                usd = b["stake"] * unit
+                if usd > free + 1e-9:
+                    skipped += 1
+                    continue
+                free -= usd
+                placed += 1
+                staked += usd
+                if b.get("res") is None:
+                    riding += usd          # still open: the money stays tied up
+                else:
+                    pnl += (b.get("pnl") or 0.0) * unit
+            bal += pnl
+            low = min(low, bal)
+            days.append({"day": day, "bets": placed, "skipped": skipped, "staked": round(staked, 2),
+                         "pnl": round(pnl, 2), "bal": round(bal, 2)})
+        staked = sum(d["staked"] for d in days)
+        profit = bal - start
+        months.append({"month": month, "start": start, "end": round(bal, 2), "profit": round(profit, 2),
+                       "roi": round(profit / start, 4), "on_staked": round(profit / staked, 4) if staked else None,
+                       "low": round(low, 2), "bets": sum(d["bets"] for d in days), "skipped": sum(d["skipped"] for d in days),
+                       "riding": round(riding, 2), "staked": round(staked, 2), "days": days})
+    return {"start": start, "unit": unit, "months": months}
+
+
 def season_stats(state):
     """The at-lock record from the start of the backtest: the backtest's bets, then the live ones (each tagged)."""
     bt = [dict(b, src="backtest") for b in (state.get("backtest") or {}).get("bets") or []]
@@ -594,11 +634,12 @@ def update(state, cands, now, meta=None, results=None, depths=None):
     state["stats"] = stats(state["bets"], [d for d in plans if d < today])
     state["posted_stats"] = stats(state["posted"], [d for d in plans if d < today])
     state["season"] = season_stats(state)
+    state["dad_bank"] = dad_bank(state["posted"])
     state["rules"] = {"target": TARGET, "edge_min": EDGE_MIN, "lookback": LOOKBACK, "min_n": MIN_N, "min_days": MIN_DAYS,
                       "min_roi": MIN_ROI, "lo_floor": LO_FLOOR, "shrink_n": SHRINK_N, "bank": BANK, "kelly": KELLY,
                       "min_bet": MIN_BET, "max_bet": MAX_BET, "game_cap": GAME_CAP, "day_cap": DAY_CAP,
                       "month_target": MONTH_TARGET, "review_on": REVIEW_ON,
-                      "post_from": "%d:%02d" % POST_FROM, "post_lead": POST_LEAD, "post_usd": POST_USD, "unit_usd": UNIT_USD}
+                      "post_from": "%d:%02d" % POST_FROM, "post_lead": POST_LEAD, "post_usd": POST_USD, "unit_usd": UNIT_USD, "start_usd": START_USD}
     return json.dumps(state, sort_keys=True) != before
 
 

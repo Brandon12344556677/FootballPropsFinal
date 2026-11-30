@@ -385,5 +385,43 @@ class EdgeReportTest(unittest.TestCase):
         self.assertIn("roi4-posted", edge_report.OWN_ROWS)
 
 
+class DadBankTest(unittest.TestCase):
+    """$5,000 at the start of each month, $100 a unit, no more money: a bet is skipped when the cash isn't free."""
+
+    def b(self, day, stake, res, price=0.5, posted="16:00", k="", thin=False):
+        pnl = None if res is None else stake * (1 - price) / price if res == "hit" else -stake if res == "miss" else 0.0
+        return {"day": day, "key": day + posted + k, "stake": stake, "price": price, "res": res, "pnl": pnl,
+                "posted": f"{day}T{posted}Z", "thin": thin}
+
+    def test_month_starts_at_5000_and_keeps_the_profit(self):
+        out = roi4.dad_bank([self.b("2026-12-01", 1.0, "hit"), self.b("2026-12-02", 1.0, "miss"), self.b("2026-12-02", 2.0, "hit", k="b")])
+        self.assertEqual((out["start"], out["unit"]), (5000.0, 100.0))
+        m = out["months"][0]
+        self.assertEqual((m["start"], m["end"], m["profit"], m["bets"], m["skipped"]), (5000.0, 5200.0, 200.0, 3, 0))
+        self.assertEqual(m["roi"], 0.04)
+        self.assertEqual([d["bal"] for d in m["days"]], [5100.0, 5200.0])
+
+    def test_no_unlimited_money(self):
+        # $4,000 lost on day 1 leaves $1,000: day 2's $1,500 bet is skipped, the $500 one after it fits
+        bets = [self.b("2026-12-01", 40.0, "miss"), self.b("2026-12-02", 15.0, "hit", posted="16:00"),
+                self.b("2026-12-02", 5.0, "hit", posted="17:00")]
+        m = roi4.dad_bank(bets)["months"][0]
+        self.assertEqual((m["bets"], m["skipped"], m["low"], m["end"]), (2, 1, 1000.0, 1500.0))
+
+    def test_open_bets_tie_up_cash_and_each_day_spends_in_posted_order(self):
+        bets = [self.b("2026-12-01", 30.0, None), self.b("2026-12-02", 15.0, "hit", posted="16:00"),
+                self.b("2026-12-02", 10.0, "hit", posted="18:00"), self.b("2026-12-02", 10.0, "hit", posted="17:00")]
+        m = roi4.dad_bank(bets)["months"][0]
+        # $3,000 riding leaves $2,000 free: the 16:00 $1,500 fits, then neither $1,000 bet (17:00, 18:00) does
+        self.assertEqual((m["bets"], m["skipped"], m["riding"]), (2, 2, 3000.0))
+        self.assertEqual(m["end"], 6500.0)
+
+    def test_each_month_starts_over_and_thin_bets_dont_count(self):
+        bets = [self.b("2026-11-30", 40.0, "miss"), self.b("2026-12-01", 40.0, "hit"), self.b("2026-12-01", 1.0, "hit", k="t", thin=True)]
+        nov, dec = roi4.dad_bank(bets)["months"]
+        self.assertEqual((nov["end"], dec["start"], dec["end"], dec["bets"]), (1000.0, 5000.0, 9000.0, 1))
+        self.assertEqual(roi4.dad_bank([])["months"], [])
+
+
 if __name__ == "__main__":
     unittest.main()
