@@ -272,6 +272,14 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
 .r4-bar{display:inline-block;width:90px;height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden;vertical-align:middle;margin-right:8px}
 .r4-bar i{display:block;height:100%;border-radius:999px;background:var(--accent)}
 .r4-bar i.down{background:var(--down)}
+.r4-order{font-size:15px;color:var(--fg)}
+.r4-order b{color:var(--accent)}
+.r4-fill{display:inline-flex;gap:6px;margin:6px 0}
+.r4-fill.sm{margin:0 0 0 8px}
+.r4-fill button{color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;min-height:32px;font:600 13px var(--f-body)}
+.r4-fill button[data-fv="filled"][aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.r4-fill button[data-fv="missed"][aria-pressed="true"]{background:var(--down);border-color:var(--down);color:var(--bg)}
+@media (pointer:coarse){ .r4-fill button{min-height:44px} }
 .r4-unit select{font:500 15px var(--f-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 @media (pointer:coarse){ .r4-seg button, .r4-unit select{min-height:44px} }
 
@@ -584,7 +592,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     <div class="edwrap"><table class="edges"><thead><tr><th>Day</th><th class="n">Bets</th><th class="n">Put in</th><th class="n">Won / lost</th><th class="n">Bank after</th><th class="n">Skipped, no cash</th></tr></thead><tbody id="r4DadDays"></tbody></table></div>
     </details>
     <h3 class="subh">Today's picks <small class="hint" id="r4PostWhen"></small></h3>
-    <p class="r4-note"><b>Buy each pick at the price it was posted at.</b> Picks go up from 11 AM ET (a few later in the day, as they fit), each with the Polymarket price at that moment, and the record below is graded at exactly that price. Buy when it's posted, at that price or lower.</p>
+    <p class="r4-note"><b>Place each pick as a limit order.</b> Picks go up from 11 AM ET (a few later in the day, as they fit), each with the Polymarket price at that moment. Each card gives the order: a <b>limit buy 1¢ under the posted price</b>, for the shares shown. Priced under the cheapest seller, it waits on the book and pays <b>no fee</b> when it fills. Never set it above the posted price; cancel what hasn't filled 30 minutes before the start. Then mark each pick <b>Filled</b> or <b>Not filled</b>: picks marked not filled are left out of the record and the $5,000 bank from the next update (unmarked picks count as filled).</p>
     <div id="r4Posted"><p class="empty">Loading…</p></div>
     <details class="plpast" id="r4PastBox"><summary><span>Past picks</span><span class="label" id="r4PastBoxN"></span></summary>
     <p class="r4-unit"><label for="r4PickMonth">Month</label> <select id="r4PickMonth"></select> <span class="hint" id="r4PickSum"></span></p>
@@ -1598,10 +1606,42 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
       const r=await fetch('roi4.enc?t='+Date.now(),{cache:'no-store'});
       if(!r.ok && r.status!==404) return;
       R4= r.ok? await decrypt(await r.text(), pw) : {bets: [], stats: null};
+      if(!R4fillsRead) await readFills();
       renderRoi4();
     } catch(err){}
   }
   $('r4PickMonth').addEventListener('change', renderRoi4);
+  // Filled / Not filled: the owner marks each posted pick; saved to roi4_fills.enc on team-data (expenses.js storage) as
+  // {date, fills: {pick key: "filled" | "missed"}}; roi4.py reads it and leaves "missed" picks out of the record and the bank.
+  let R4fills={}, R4fillsRead=false;
+  const FILLS='roi4_fills.enc';
+  async function readFills(){
+    try { if(window.psaTeamData && window.psaTeamData.ready()){ const items=(await window.psaTeamData.read(FILLS)).items||[]; R4fills={}; items.forEach(x=>Object.assign(R4fills, x.fills||{})); R4fillsRead=true; } }
+    catch(e){}
+  }
+  function fillBtns(b, small){
+    const v=R4fills[b.key] || b.fill || '';
+    return `<span class="r4-fill${small? ' sm' : ''}" data-fk="${esc(b.key)}" data-fd="${esc(b.day)}">`+
+      `<button type="button" data-fv="filled" aria-pressed="${v==='filled'}">Filled</button>`+
+      `<button type="button" data-fv="missed" aria-pressed="${v==='missed'}">Not filled</button></span>`;
+  }
+  document.getElementById('r4Panel').addEventListener('click', async e=>{
+    const btn=e.target.closest('.r4-fill button'); if(!btn) return;
+    const box=btn.closest('.r4-fill'), key=box.dataset.fk, day=box.dataset.fd, val=btn.getAttribute('aria-pressed')==='true'? '' : btn.dataset.fv;
+    if(!window.psaTeamData || !window.psaTeamData.canSave()){ alert('Connect GitHub in the Expenses tab first: fills are saved to the team storage.'); return; }
+    box.querySelectorAll('button').forEach(x=>x.disabled=true);
+    const keep=new Date(Date.now()-60*864e5).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+    try {
+      await window.psaTeamData.update(FILLS, doc=>{
+        doc.items=(doc.items||[]).filter(x=>x.date>=keep);
+        let d=doc.items.find(x=>x.date===day); if(!d){ d={date: day, fills: {}}; doc.items.push(d); }
+        d.fills=d.fills||{}; if(val) d.fills[key]=val; else delete d.fills[key];
+        return doc; });
+      if(val) R4fills[key]=val; else delete R4fills[key];
+      document.querySelectorAll(`.r4-fill[data-fk="${CSS.escape(key)}"] button`).forEach(x=>x.setAttribute('aria-pressed', String(x.dataset.fv===val)));
+    } catch(err){ alert(err.status===401? 'GitHub said the token is wrong or expired: reconnect it in Expenses.' : err.status===403||err.status===404? 'This GitHub token can’t save to the repo.' : 'Couldn’t save just now. Try again.'); }
+    box.querySelectorAll('button').forEach(x=>x.disabled=false);
+  });
   const R4_FROM='2026-11';   // the owner's start: $5,000 on Nov 1, 2026 (Nov 30, 2026: "assume I started at the beginning of November")
   $('r4DadPer').addEventListener('change', renderRoi4);
   try { if(localStorage.getItem('psa-r4-past')==='open') $('r4PastBox').open=true; } catch(e){}   // hidden by default; remembered on this device
@@ -1817,9 +1857,13 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     $('r4Depth').textContent=`Every bet needs its whole stake offered within 2¢ of its price on its exchange ($${UU} a unit, so $${UU} for a 1-unit bet): in thinner markets a bet that size moves the price, and on the backtest those bets lost. The backtest was replayed under this rule (Nov 27).`+
       (thinN? ` ${thinN} earlier bet${thinN===1?' that didn\'t' : 's that didn\'t'} meet it ${thinN===1? 'is' : 'are'} left out of every number here and marked "thin" in the lists.` : '');
     $('r4Posted').innerHTML= tp.length? `<p class="hint" id="r4Live"></p><div class="pl-cards" id="r4Cards">`+tp.map((b,i)=>{ const win=b.stake*(1-b.price)/b.price;
+      // the limit order: 1c under the posted price (it rests on the book, no fee), shares for the card's stake at that price
+      const lim=Math.max(1, Math.round(b.price*100)-1), shares=Math.floor(b.stake*unit/(lim/100)), cost=shares*lim/100;
       return `<article class="pl-card tp-card" data-pl="${i}"><h3>${i+1}. ${bet(b)}${thinTag(b)}${b.res? ' · '+(RES[b.res]||b.res)+(b.pnl? ' '+u(b.pnl) : '') : ''}</h3>`+
         `<div class="tp-meta">${esc(b.team||'')}${b.opp? ' vs '+esc(b.opp) : ''} · ${at(b.start)} · <b>Polymarket ${c(b.price)}, pays ${(1/b.price).toFixed(2)}x</b>${b.posted? ` · posted ${at(b.posted.replace(/Z$/,':00Z'))}` : ''} · model ${Math.round(b.prob*100)}%</div>`+
-        `<div class="tp-meta">Bet <b>${usdC(b.stake)}</b> to win ${usdC(win)} · <span class="chip">${esc(segL(b.seg))}</span>${b.url? ` · <a href="${esc(b.url)}" target="_blank" rel="noopener">Open on Polymarket</a>` : ''}</div>`+
+        `<div class="tp-meta r4-order">Limit order: <b>buy ${shares} shares at ${lim}¢</b> ($${cost.toFixed(2)}, wins $${(shares-cost).toFixed(2)} if it hits) · never above ${c(b.price)}</div>`+
+        fillBtns(b)+
+        `<div class="tp-meta">Stake ${usdC(b.stake)} · <span class="chip">${esc(segL(b.seg))}</span>${b.url? ` · <a href="${esc(b.url)}" target="_blank" rel="noopener">Open on Polymarket</a>` : ''}</div>`+
         `<div data-leg="0"><span class="pl-live"></span></div></article>`; }).join('')+`</div><p class="hint" style="margin-top:8px">Today: ${tp.length} pick${tp.length===1?'':'s'}, ${usdC(sum)} bet. More are posted as they fit, until 30 minutes before each game.</p>`
       : `<p class="empty">${!plan.length? "Today's plan is made at the first update of the day." : !ok.length? `No picks today: nothing has earned a bet (the list under "What qualified today" shows why). Right now only NFL picks the model rates 10+ points over are betting, so picks come on NFL game days (Thursday, Sunday, Monday).` : etNow<from.padStart(5,'0')? `Picks are posted from ${from} AM ET.` : 'Nothing fits yet. Picks are posted as soon as one does, until 30 minutes before each game.'}</p>`;
     if(window.psaParlayLive) window.psaParlayLive.track(tp.map(b=>({legs: [b], res: b.res})), {root: 'r4Cards', note: 'r4Live'});   // live box scores (parlaylive.js)
@@ -1832,11 +1876,11 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     if(months.length) sel.value= months.includes(keep)? keep : months[0];
     $('r4PastBoxN').textContent= all.length? `${all.length} pick${all.length===1?'':'s'}` : '';
     // the bank's skipped bets (no cash free) are listed but not counted, like thin ones
-    const SKIP=new Set(BKm.flatMap(m=>m.skip||[])), counted=b=>!b.thin && !SKIP.has(b.key);
+    const SKIP=new Set(BKm.flatMap(m=>m.skip||[])), counted=b=>!b.thin && !SKIP.has(b.key) && (R4fills[b.key]||b.fill)!=='missed';   // not filled: left out too
     const mp=all.filter(b=>b.day.startsWith(sel.value)), mg=mp.filter(b=>counted(b) && (b.res==='hit'||b.res==='miss')), mw=mg.filter(b=>b.res==='hit').length, ml=mg.length-mw;
     const mOpen=mp.filter(b=>counted(b) && !b.res).length, mSkip=mp.filter(b=>SKIP.has(b.key)).length;
     $('r4PickSum').textContent= mp.length? `${mw} won, ${ml} lost${mOpen? `, ${mOpen} pending` : ''}${mSkip? `, ${mSkip} skipped (no cash)` : ''} · ${usdF(mg.reduce((a,b)=>a+(b.pnl||0),0)*BKu)}` : '';
-    $('r4Picks').innerHTML= mp.length? mp.map(b=>`<tr><td>${esc(b.day)}</td><td>${bet(b)}${b.thin? ' <span class="chip bad">thin, not counted</span>' : SKIP.has(b.key)? ' <span class="chip bad">skipped, no cash</span>' : ''}</td><td class="n">${c(b.price)}</td><td class="n">${usdP(b.stake*BKu)}</td><td>${b.res? RES[b.res] : 'Pending'}</td><td class="n ${counted(b)? cls(b.pnl) : ''}">${b.pnl==null || !counted(b)? '–' : usdF(b.pnl*BKu)}</td></tr>`).join('')
+    $('r4Picks').innerHTML= mp.length? mp.map(b=>`<tr><td>${esc(b.day)}</td><td>${bet(b)}${b.thin? ' <span class="chip bad">thin, not counted</span>' : SKIP.has(b.key)? ' <span class="chip bad">skipped, no cash</span>' : (R4fills[b.key]||b.fill)==='missed'? ' <span class="chip bad">not filled, not counted</span>' : ''}</td><td class="n">${c(b.price)}</td><td class="n">${usdP(b.stake*BKu)}</td><td>${b.res? RES[b.res] : 'Pending'}${b.posted? fillBtns(b, true) : ''}</td><td class="n ${counted(b)? cls(b.pnl) : ''}">${b.pnl==null || !counted(b)? '–' : usdF(b.pnl*BKu)}</td></tr>`).join('')
       : `<tr class="ed-wait"><td colspan="6">No past picks yet.</td></tr>`;
     if(d.gen) $('r4Upd').textContent='Team only · paper bets · updated '+new Date(d.gen).toLocaleString('en-US',{month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
   }
