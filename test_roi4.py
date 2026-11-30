@@ -77,6 +77,42 @@ class FeeTest(unittest.TestCase):
         self.assertNotIn("fee", open_bet)                               # settle() charges it when graded
 
 
+class FillTest(unittest.TestCase):
+    """The owner marks posted picks Filled / Not filled: "missed" ones leave the record and the bank (Nov 30, 2026)."""
+    def bet(self, k, res="hit", stake=1.0):
+        return {"key": k, "day": "2026-12-01", "sport": "nfl", "stake": stake, "price": 0.5, "res": res,
+                "pnl": stake if res == "hit" else -stake, "posted": "2026-12-01T16:00Z"}
+
+    def test_missed_picks_are_left_out(self):
+        a, b = self.bet("a"), self.bet("b", "miss")
+        roi4.apply_fills([a, b], {"a": "missed", "b": "filled"})
+        self.assertEqual((a["fill"], b["fill"]), ("missed", "filled"))
+        s = roi4.stats([a, b])
+        self.assertEqual((s["n"], s["missed"], s["pnl"]), (1, 1, -1.0))   # only the filled loss counts
+        m = roi4.dad_bank([a, b])["months"][0]
+        self.assertEqual((m["bets"], m["profit"]), (1, -100.0))
+
+    def test_unmarking_and_unreadable_fills(self):
+        a = self.bet("a")
+        roi4.apply_fills([a], {"a": "missed"})
+        roi4.apply_fills([a], None)                                       # couldn't read the file: marks kept
+        self.assertEqual(a["fill"], "missed")
+        roi4.apply_fills([a], {})                                         # unmarked: counts again
+        self.assertNotIn("fill", a)
+        self.assertTrue(roi4.counted(a))
+
+    def test_load_fills_reads_the_days(self):
+        import tpod
+        saved = tpod.load_locks
+        try:
+            tpod.load_locks = lambda pw, **kw: {"2026-12-01": {"date": "2026-12-01", "fills": {"a": "missed", "b": "filled", "c": "?"}}}
+            self.assertEqual(roi4.load_fills("pw"), {"a": "missed", "b": "filled"})
+            tpod.load_locks = lambda pw, **kw: None
+            self.assertIsNone(roi4.load_fills("pw"))
+        finally:
+            tpod.load_locks = saved
+
+
 class P11Test(unittest.TestCase):
     """The owner buys at 11 AM ET: the price at the first pass from 11 AM is recorded and used where it exists."""
     def at(self, h, m=0):
