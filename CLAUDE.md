@@ -47,7 +47,7 @@ README.md has the full feature tour; this file is the working rules.
   then `arbs.py` reads both live books of each pair quoted under $1.00 and keeps those returning 1%+ after taker fees (`FEE`: Polymarket US 0.05,
   Kalshi 0.07 × p × (1 − p)) with $25+ a side at those prices; the dashboard's Arbitrage tab. Not a list of picks, so not in the edge tracker.
   `roi4.py` → `team/roi4.enc` (team only, encrypted; since Nov 17, 2026): the "4% return" track, paper bets sized in units on recorded
-  picks bought at the locked price with $25+ offered. Each day's plan (frozen at the day's first run) bets only the menu segments
+  picks bought at the price each was first suggested at (`px0`, the lock price when there is none; since Nov 30, 2026: the owner buys at 11 AM) with $25+ offered. Each day's plan (frozen at the day's first run) bets only the menu segments
   (each sport's Value, Top 25, model 10+ points over) with 300+ graded picks on 6+ days in the last 42 returning 4%+, bootstrap low end
   above zero; one bet per player, stat and game; quarter Kelly on the segment's shrunk return, 0.10-1u, 5u a game, 25u a day. Frozen,
   graded from the picks; the first run freezes a walk-forward backtest and `roi4_study.py`'s study of every other method into the file
@@ -58,8 +58,8 @@ README.md has the full feature tour; this file is the working rules.
   30+ minutes away, Polymarket event link from the sport files' "links", NFL kickoff from slate.json), frozen, graded at that price:
   what the team buys by hand, its own record and edge-tracker row "roi4-posted". `dad_bank` (since Nov 30, 2026): the posted picks bought with a real bankroll, $5,000 at the start of each month
   (`START_USD`, no money added, the profit kept), `UNIT_USD` a unit in posted order, a pick skipped when the cash isn't free (open bets tie it up);
-  the tab's "The $5,000 month". The at-lock bets stay as the tested comparison
-  (NFL edge picks' prices fall ~8c from first listing to the lock). `season` = backtest + live at-lock bets, the tab's headline.
+  the tab's "The $5,000 month". The at-lock bets (at the lock price) are kept
+  only as a comparison under More detail. `season` = the backtest until the posted picks began, then the posted picks: the tab's headline.
   Depth (since Nov 27, 2026): every bet, at-lock or posted, needs its whole stake in dollars offered within 2c on its exchange
   (`UNIT_USD` = $100 a unit, the owner's size; `deep_enough`). Older bets that broke it are kept, marked "thin" (`mark_thin`) and
   left out of every record and the edge tracker; `BACKTEST_V` bumps replay the frozen backtest once under a changed rule.
