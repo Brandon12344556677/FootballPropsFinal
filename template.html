@@ -2284,9 +2284,12 @@ function pickTable(rows, opts){
     const tier=fp>=0.9?'hi':fp>=0.7?'mid':'lo', g=r.game||{};
     const vs=r.team===g.home? 'vs '+esc(g.away) : r.team===g.away? '@ '+esc(g.home) : esc(g.away)+' @ '+esc(g.home);
     const pv=Math.round(r.prob*100);
+    // the card's own game: the market's start (slate.json), else the schedule's game for the same two teams. Never the
+    // team's game in data.json's week: between weeks that is last week's game (week 12's date on a week-13 pick, Nov 30, 2026)
+    const startISO=g.start || kickoffISO(r.sg) || '';
     h+=`<article class="pickcard ${tier}${r.locked?' locked':''}" style="${PS.teamVars('nfl', r.team)}">`+(r.locked? PS.lockRibbon(r.lk) : '')+
       `<div class="pc-top"><span class="av">${esc(initials(r.name))}</span>`+
-        `<div class="pc-who"><b>${esc(r.name)}</b><span><span class="tbadge">${esc(r.team)}</span>${vs}</span>${kickoffISO(teamGame(r.team))? PS.gameTime(kickoffISO(teamGame(r.team))) : ''}</div>`+
+        `<div class="pc-who"><b>${esc(r.name)}</b><span><span class="tbadge">${esc(r.team)}</span>${vs}</span>${startISO? PS.gameTime(startISO) : ''}</div>`+
         PS.probRing(r.prob, {fair, price:fpx, title:`80% range ${Math.round(r.lo*100)}–${Math.round(r.hi*100)}%, from ${r.n} games`})+`</div>`+
       `<div class="pc-bet"><span class="leantag ${r.side}">${r.side}</span><b>${r.line}</b><span>${esc(r.statText)}</span>${r.pl? PS.spark(valuesOf(r.pl, r.sk), r.line, r.side) : ''}</div>`+
       `<div class="pc-foot">${r.locked? lockedPrice(r)+PS.lockBadge(r.lk) : liveSpan(r)}${r.pl? PS.starBtn('nfl', {pid:r.pl.id, name:r.name, team:r.team}) : ''}<button class="edgeload" type="button" data-i="${idx}">Details</button></div>`+
