@@ -54,6 +54,29 @@ class CandidateTest(unittest.TestCase):
         self.assertEqual(roi4.candidate("nfl", pick(price=0.60, px0=None))["pr"], 0.60)
 
 
+class FeeTest(unittest.TestCase):
+    """Taker fees in the whole 4% track (Nov 30, 2026): FEE x contracts x p x (1 - p), rounded up to the cent."""
+    def test_fee_math(self):
+        self.assertEqual(roi4.FEE, {"P": 0.05, "K": 0.07})
+        self.assertEqual(roi4.fee_units(1.0, 0.50, "P"), 0.025)        # $100 at 50c on Polymarket US: $2.50
+        self.assertEqual(roi4.fee_units(1.0, 0.50, "K"), 0.035)        # on Kalshi: $3.50
+        self.assertEqual(roi4.fee_units(0.33, 0.61, "P"), 0.0065)      # $0.6435 rounds up to $0.65
+
+    def test_judged_after_fees(self):
+        hit, miss = cand(price=0.50, px0=0.50, res="hit"), cand(price=0.50, px0=0.50, res="miss")
+        self.assertAlmostEqual(roi4.ret(hit), 1.0 - 0.025)
+        self.assertAlmostEqual(roi4.ret(miss), -1.025)
+
+    def test_old_bets_get_their_fee_once(self):
+        b = {"stake": 1.0, "price": 0.50, "vn": "P", "res": "hit", "pnl": 1.0}
+        roi4.add_fees([b])
+        roi4.add_fees([b])
+        self.assertEqual((b["pnl"], b["fee"]), (0.975, 0.025))
+        open_bet = {"stake": 1.0, "price": 0.50, "vn": "P", "res": None, "pnl": None}
+        roi4.add_fees([open_bet])
+        self.assertNotIn("fee", open_bet)                               # settle() charges it when graded
+
+
 class P11Test(unittest.TestCase):
     """The owner buys at 11 AM ET: the price at the first pass from 11 AM is recorded and used where it exists."""
     def at(self, h, m=0):
@@ -160,14 +183,15 @@ class GradeTest(unittest.TestCase):
     def test_settle(self):
         b = self.bet(stake=1.0)
         self.assertTrue(roi4.grade([b], {b["key"]: "hit"}, "2026-11-16"))
-        self.assertAlmostEqual(b["pnl"], 0.45 / 0.55, places=3)
+        self.assertAlmostEqual(b["pnl"], 0.45 / 0.55 - 0.0225, places=3)   # after the taker fee: 0.05 x (1 - 0.55) of the stake
+        self.assertEqual(b["fee"], 0.0225)
         self.assertFalse(roi4.grade([b], {b["key"]: "miss"}, "2026-11-16"))   # graded once, never rewritten
         m = self.bet(stake=0.6)
         roi4.grade([m], {m["key"]: "miss"}, "2026-11-16")
-        self.assertEqual((m["res"], m["pnl"]), ("miss", -0.6))
+        self.assertEqual((m["res"], m["pnl"]), ("miss", -0.6135))           # the stake and its $1.35 fee
         v = self.bet()
         roi4.grade([v], {v["key"]: "push"}, "2026-11-16")
-        self.assertEqual((v["res"], v["pnl"]), ("void", 0.0))
+        self.assertEqual((v["res"], v["pnl"]), ("void", -0.0225))           # the stake comes back, the fee doesn't
 
     def test_old_ungraded_void(self):
         b = self.bet()
@@ -194,7 +218,7 @@ class ThinAfterBetTest(unittest.TestCase):
         roi4.grade([b], {}, "2026-11-25")                              # no result for 5+ days: voided
         self.assertEqual(b["res"], "void")
         self.assertTrue(roi4.grade([b], {b["key"]: "miss"}, "2026-11-26"))
-        self.assertEqual((b["res"], b["pnl"], b["regraded"]), ("miss", -b["stake"], True))
+        self.assertEqual((b["res"], b["pnl"], b["regraded"]), ("miss", round(-b["stake"] - b["fee"], 4), True))
         push = roi4.choose([cand(pid="P7")], PLAN, [])[0]
         roi4.grade([push], {push["key"]: "push"}, "2026-11-16")         # a real push stays void
         self.assertFalse(roi4.grade([push], {push["key"]: "push"}, "2026-11-26"))
@@ -232,7 +256,7 @@ class DepthTest(unittest.TestCase):
         self.assertNotIn("thin", deep)
         self.assertEqual(roi4.mark_thin([deep, thin], {}), 0)        # judged once
         s = roi4.stats([deep, thin])
-        self.assertEqual((s["n"], s["thin"], s["pnl"]), (1, 1, -deep["stake"]))   # the thin win doesn't count
+        self.assertEqual((s["n"], s["thin"], s["pnl"]), (1, 1, round(-deep["stake"] - deep["fee"], 2)))   # the thin win doesn't count
         self.assertEqual(edge_report.roi4_rows({"bets": [deep, thin]})[0]["win"], False)
         self.assertEqual(len(edge_report.roi4_rows({"bets": [deep, thin]})), 1)
 

@@ -40,6 +40,7 @@ Output: team/roi4.enc, encrypted with TEAM_DASH_PASSWORD like team/edges.enc, re
 """
 import datetime
 import json
+import math
 import os
 import random
 import sys
@@ -85,9 +86,13 @@ POST_USD = 25.0      # dollars offered near the Polymarket price for the side (t
 # size moves the price (the numbers are in the encrypted file, as always). Bets made before the rule that don't meet it
 # are kept in the file, marked "thin", and left out of every record (stats).
 UNIT_USD = 100.0
-BACKTEST_V = 4       # bump when the rule changes what the backtest would have bet: the frozen backtest is replayed once
+# Taker fees (Nov 30, 2026: the owner asked for them in the whole 4% track; the public website stays before fees).
+# Per order at price p: FEE x contracts x p x (1 - p), rounded up to the cent, the same coefficients as arbs.FEE.
+FEE = {"P": 0.05, "K": 0.07}
+BACKTEST_V = 5       # bump when the rule changes what the backtest would have bet: the frozen backtest is replayed once
 # (3, Nov 30, 2026: priced at px0, the first recorded price; 4, the same day: back to the lock price, as px0 was often
-# far below anything buyable at 11 AM: NBA edge picks averaged 49c at px0, 72c at 11 AM and 71c at the lock)
+# far below anything buyable at 11 AM: NBA edge picks averaged 49c at px0, 72c at 11 AM and 71c at the lock;
+# 5, the same day: taker fees taken out of every bet and of the returns segments are judged on)
 SPORT_DATA = {"nfl": "data.json", "nba": "nba.json", "nhl": "nhl.json", "mlb": "mlb.json", "tennis": "tennis.json"}
 
 
@@ -229,9 +234,20 @@ def dedupe(cands):
     return list(best.values())
 
 
+def fee_rate(price, vn):
+    """Taker fee as a share of the stake: FEE x contracts x p x (1 - p) with contracts = stake / p."""
+    return FEE.get(vn, FEE["P"]) * (1 - price)
+
+
+def fee_units(stake, price, vn):
+    """One bet's taker fee in units, rounded up to the cent at UNIT_USD a unit, like an order's fee."""
+    return round(math.ceil(round(fee_rate(price, vn) * stake * UNIT_USD * 100, 6)) / 100 / UNIT_USD, 6)
+
+
 def ret(c):
-    """Return on 1 unit of a graded candidate."""
-    return (1 - c["pr"]) / c["pr"] if c["res"] == "hit" else -1.0
+    """Return on 1 unit of a graded candidate, after the taker fee."""
+    gross = (1 - c["pr"]) / c["pr"] if c["res"] == "hit" else -1.0
+    return gross - fee_rate(c["pr"], c.get("vn"))
 
 
 def judge(rows, seed):
@@ -318,16 +334,27 @@ def choose(cands, day_plan, bets):
 
 
 def settle(bet, res):
-    """Grade a bet from its pick's result. Returns True if it changed."""
+    """Grade a bet from its pick's result, after the taker fee paid when it was bought ("fee", in units; kept on a
+    void too: the stake comes back, the fee doesn't). Returns True if it changed."""
     if bet.get("res") is not None or res is None:
         return False
+    f = fee_units(bet["stake"], bet["price"], bet.get("vn"))
     if res == "hit":
-        bet["res"], bet["pnl"] = "hit", round(bet["stake"] * (1 - bet["price"]) / bet["price"], 4)
+        bet["res"], bet["pnl"] = "hit", round(bet["stake"] * (1 - bet["price"]) / bet["price"] - f, 4)
     elif res == "miss":
-        bet["res"], bet["pnl"] = "miss", -bet["stake"]
+        bet["res"], bet["pnl"] = "miss", round(-bet["stake"] - f, 4)
     else:                                  # push, DNP, void: the stake comes back
-        bet["res"], bet["pnl"] = "void", 0.0
+        bet["res"], bet["pnl"] = "void", round(-f, 4)
+    bet["fee"] = f
     return True
+
+
+def add_fees(bets):
+    """Bets graded before fees were counted (Nov 30, 2026) get theirs taken out once ("fee" marks it done)."""
+    for b in bets:
+        if b.get("res") is not None and "fee" not in b and b.get("pnl") is not None:
+            f = fee_units(b["stake"], b["price"], b.get("vn"))
+            b["pnl"], b["fee"] = round(b["pnl"] - f, 4), f
 
 
 def grade(bets, results, today):
@@ -690,6 +717,8 @@ def update(state, cands, now, meta=None, results=None, depths=None):
     mark_thin(state["bets"], depth_map)
     mark_thin(state["posted"], depth_map)
     results = dict({c["key"]: c["res"] for c in cands}, **(results or {}))   # every live pick's result (all_results), not just the buyable ones
+    add_fees(state["bets"])
+    add_fees(state["posted"])
     grade(state["bets"], results, today)
     grade(state["posted"], results, today)
     state["stats"] = stats(state["bets"], [d for d in plans if d < today])
@@ -701,7 +730,7 @@ def update(state, cands, now, meta=None, results=None, depths=None):
                       "min_roi": MIN_ROI, "lo_floor": LO_FLOOR, "shrink_n": SHRINK_N, "bank": BANK, "kelly": KELLY,
                       "min_bet": MIN_BET, "max_bet": MAX_BET, "game_cap": GAME_CAP, "day_cap": DAY_CAP,
                       "month_target": MONTH_TARGET, "review_on": REVIEW_ON,
-                      "post_from": "%d:%02d" % POST_FROM, "post_lead": POST_LEAD, "post_usd": POST_USD, "unit_usd": UNIT_USD, "start_usd": START_USD}
+                      "post_from": "%d:%02d" % POST_FROM, "post_lead": POST_LEAD, "post_usd": POST_USD, "unit_usd": UNIT_USD, "start_usd": START_USD, "fee": FEE}
     return json.dumps(state, sort_keys=True) != before
 
 
