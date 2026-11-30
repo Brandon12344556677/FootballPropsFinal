@@ -586,6 +586,16 @@ def dad_bank(posted, start=START_USD, unit=UNIT_USD):
     return {"start": start, "unit": unit, "months": months}
 
 
+def dad_banks_backtest(state):
+    """The same $5,000-a-month bank on the backtest (priced at the lock), and on the backtest up to the first posted
+    pick's day followed by the posted picks (the longest history at the price the team buys at)."""
+    bt = (state.get("backtest") or {}).get("bets") or []
+    posted = state.get("posted") or []
+    first = min((b["day"] for b in posted), default=None)
+    joined = [b for b in bt if first is None or b["day"] < first] + list(posted)
+    return dad_bank(bt), dad_bank(joined)
+
+
 def season_stats(state):
     """The at-lock record from the start of the backtest: the backtest's bets, then the live ones (each tagged)."""
     bt = [dict(b, src="backtest") for b in (state.get("backtest") or {}).get("bets") or []]
@@ -635,6 +645,7 @@ def update(state, cands, now, meta=None, results=None, depths=None):
     state["posted_stats"] = stats(state["posted"], [d for d in plans if d < today])
     state["season"] = season_stats(state)
     state["dad_bank"] = dad_bank(state["posted"])
+    state["dad_bank_bt"], state["dad_bank_all"] = dad_banks_backtest(state)
     state["rules"] = {"target": TARGET, "edge_min": EDGE_MIN, "lookback": LOOKBACK, "min_n": MIN_N, "min_days": MIN_DAYS,
                       "min_roi": MIN_ROI, "lo_floor": LO_FLOOR, "shrink_n": SHRINK_N, "bank": BANK, "kelly": KELLY,
                       "min_bet": MIN_BET, "max_bet": MAX_BET, "game_cap": GAME_CAP, "day_cap": DAY_CAP,

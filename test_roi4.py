@@ -422,6 +422,15 @@ class DadBankTest(unittest.TestCase):
         self.assertEqual((nov["end"], dec["start"], dec["end"], dec["bets"]), (1000.0, 5000.0, 9000.0, 1))
         self.assertEqual(roi4.dad_bank([])["months"], [])
 
+    def test_backtest_banks(self):
+        # the backtest alone, and the backtest up to the first posted day then the posted picks (no day counted twice)
+        state = {"backtest": {"bets": [self.b("2026-11-10", 1.0, "hit"), self.b("2026-11-19", 1.0, "miss")]},
+                 "posted": [self.b("2026-11-19", 2.0, "hit", k="p"), self.b("2026-12-01", 1.0, "miss", k="p")]}
+        bt, joined = roi4.dad_banks_backtest(state)
+        self.assertEqual([m["end"] for m in bt["months"]], [5000.0])
+        self.assertEqual([(m["month"], m["end"], m["bets"]) for m in joined["months"]], [("2026-11", 5300.0, 2), ("2026-12", 4900.0, 1)])
+        self.assertEqual(roi4.dad_banks_backtest({})[0]["months"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
