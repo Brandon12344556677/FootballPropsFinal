@@ -575,11 +575,6 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     <div class="panel-h"><h2>4% return</h2><span class="label" id="r4Upd">Team only · paper bets</span></div>
     <h3 class="subh">The $5,000 month</h3>
     <p class="hint" id="r4DadNote"></p>
-    <div class="r4-seg" role="group" aria-label="Which picks">
-      <button type="button" data-dsrc="posted" aria-pressed="false">Posted picks</button>
-      <button type="button" data-dsrc="bt" aria-pressed="false">Backtest</button>
-      <button type="button" data-dsrc="all" aria-pressed="true">Backtest + posted</button>
-    </div>
     <p class="r4-unit"><label for="r4DadPer">Show</label> <select id="r4DadPer"></select></p>
     <div class="kpis" id="r4Dad" aria-label="The $5,000 month"></div>
     <div class="r4-chart" id="r4DadChart" style="margin-top:10px"></div>
@@ -1607,11 +1602,8 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     } catch(err){}
   }
   $('r4PickMonth').addEventListener('change', renderRoi4);
-  let R4dadSrc='all';
+  const R4_FROM='2026-11';   // the owner's start: $5,000 on Nov 1, 2026 (Nov 30, 2026: "assume I started at the beginning of November")
   $('r4DadPer').addEventListener('change', renderRoi4);
-  document.querySelectorAll('[data-dsrc]').forEach(b=>b.addEventListener('click',()=>{
-    R4dadSrc=b.dataset.dsrc; document.querySelectorAll('[data-dsrc]').forEach(x=>x.setAttribute('aria-pressed', String(x===b))); renderRoi4();
-  }));
   try { if(localStorage.getItem('psa-r4-past')==='open') $('r4PastBox').open=true; } catch(e){}   // hidden by default; remembered on this device
   $('r4PastBox').addEventListener('toggle',()=>{ try { localStorage.setItem('psa-r4-past', $('r4PastBox').open? 'open' : 'closed'); } catch(e){} });
   document.querySelectorAll('[data-r4]').forEach(b=>b.addEventListener('click',()=>{
@@ -1654,14 +1646,13 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     // $5,000 at the start of each month, a bet skipped when the cash isn't there. ROI = profit over the dollars that won or lost.
     const BK=d.dad_bank_all||{months:[]}, BKm=BK.months||[], BKu=BK.unit||100, BKs=BK.start||5000;
     const usdF=v=>Math.round(v)===0? '$0' : (v>0?'+':'−')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US'), usdP=v=>'$'+Math.round(v).toLocaleString('en-US');
-    // the $5,000 month (roi4.dad_bank): $5,000 at the start of each month, no more money added; posted picks, the backtest,
-    // or the backtest then the posted picks; one month (the bank day by day) or a whole year (each month's profit)
-    const DBS={posted: d.dad_bank, bt: d.dad_bank_bt, all: d.dad_bank_all}, DB=DBS[R4dadSrc]||d.dad_bank||{months:[]};
-    const S0=DB.start||5000, UD=DB.unit||100, dm=DB.months||[];
+    // the $5,000 month (roi4.dad_bank_all): $5,000 at the start of each month from Nov 2026, no more money added;
+    // one month (the bank day by day) or a whole year (each month's profit)
+    const DB=d.dad_bank_all||{months:[]};
+    const S0=DB.start||5000, UD=DB.unit||100, dm=(DB.months||[]).filter(m=>m.month>=R4_FROM);
     const usd0=v=>'$'+Math.round(v).toLocaleString('en-US'), usdS=v=>Math.round(v)===0? '$0' : (v>0?'+':'−')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US');
     const gain=v=>{ const g=(v-(DB.start||5000))/(DB.start||5000); return Math.abs(g)<0.0005? '0%' : (g>0?'+':'−')+Math.abs(g*100).toFixed(1)+'%'; };   // % gained from the month's $5,000
-    const SRCN={posted:'posted picks, each bought at its posted price', bt:'the backtest, each bet at the price the pick was first suggested at', all:'the backtest until the posted picks began, then the posted picks'};
-    $('r4DadNote').textContent=`Every month starts with ${usd0(S0)} and no more money goes in. Bets are bought ${usd0(UD)} a unit, in order; a bet is skipped when the cash isn't there (money riding on open bets counts as spent). Winnings come back once the game is graded. Whatever is above ${usd0(S0)} at the end of the month is the profit. Showing: ${SRCN[R4dadSrc]||SRCN.posted}.`;
+    $('r4DadNote').textContent=`Every month starts with ${usd0(S0)} and no more money goes in. Bets are bought ${usd0(UD)} a unit, in order; a bet is skipped when the cash isn't there (money riding on open bets counts as spent). Winnings come back once the game is graded. Whatever is above ${usd0(S0)} at the end of the month is the profit. Started Nov 1, 2026.`;
     const years=[...new Set(dm.map(m=>m.month.slice(0,4)))].sort().reverse(), perSel=$('r4DadPer'), perKeep=perSel.value;
     const perOpts=[...years.map(y=>['y:'+y, 'All of '+y]), ...dm.slice().reverse().map(m=>['m:'+m.month, mname(m.month)])];
     perSel.innerHTML=perOpts.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
@@ -1834,7 +1825,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     if(window.psaParlayLive) window.psaParlayLive.track(tp.map(b=>({legs: [b], res: b.res})), {root: 'r4Cards', note: 'r4Live'});   // live box scores (parlaylive.js)
     // past picks, one month at a time: the bets behind the month-by-month table (the backtest until the posted picks began, then the posted picks)
     const PPd=d.posted||[], firstPd=PPd.length? PPd.reduce((a,b)=>b.day<a? b.day : a, PPd[0].day) : null;
-    const all=[...((d.backtest||{}).bets||[]).filter(b=>!firstPd || b.day<firstPd).map(b=>({...b, bt:1})), ...PPd].filter(b=>b.day!==today).sort((a,b)=>b.day.localeCompare(a.day));
+    const all=[...((d.backtest||{}).bets||[]).filter(b=>!firstPd || b.day<firstPd), ...PPd].filter(b=>b.day!==today && b.day>=R4_FROM).sort((a,b)=>b.day.localeCompare(a.day));
     const months=[...new Set(all.map(b=>b.day.slice(0,7)))], sel=$('r4PickMonth');
     const keep=sel.value;
     sel.innerHTML=months.map(k=>`<option value="${k}">${esc(mname(k))} (${all.filter(b=>b.day.startsWith(k)).length} picks)</option>`).join('');
@@ -1845,7 +1836,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     const mp=all.filter(b=>b.day.startsWith(sel.value)), mg=mp.filter(b=>counted(b) && (b.res==='hit'||b.res==='miss')), mw=mg.filter(b=>b.res==='hit').length, ml=mg.length-mw;
     const mOpen=mp.filter(b=>counted(b) && !b.res).length, mSkip=mp.filter(b=>SKIP.has(b.key)).length;
     $('r4PickSum').textContent= mp.length? `${mw} won, ${ml} lost${mOpen? `, ${mOpen} pending` : ''}${mSkip? `, ${mSkip} skipped (no cash)` : ''} · ${usdF(mg.reduce((a,b)=>a+(b.pnl||0),0)*BKu)}` : '';
-    $('r4Picks').innerHTML= mp.length? mp.map(b=>`<tr><td>${esc(b.day)}${b.bt? ' <small>backtest</small>' : ''}</td><td>${bet(b)}${b.thin? ' <span class="chip bad">thin, not counted</span>' : SKIP.has(b.key)? ' <span class="chip bad">skipped, no cash</span>' : ''}</td><td class="n">${c(b.price)}</td><td class="n">${usdP(b.stake*BKu)}</td><td>${b.res? RES[b.res] : 'Pending'}</td><td class="n ${counted(b)? cls(b.pnl) : ''}">${b.pnl==null || !counted(b)? '–' : usdF(b.pnl*BKu)}</td></tr>`).join('')
+    $('r4Picks').innerHTML= mp.length? mp.map(b=>`<tr><td>${esc(b.day)}</td><td>${bet(b)}${b.thin? ' <span class="chip bad">thin, not counted</span>' : SKIP.has(b.key)? ' <span class="chip bad">skipped, no cash</span>' : ''}</td><td class="n">${c(b.price)}</td><td class="n">${usdP(b.stake*BKu)}</td><td>${b.res? RES[b.res] : 'Pending'}</td><td class="n ${counted(b)? cls(b.pnl) : ''}">${b.pnl==null || !counted(b)? '–' : usdF(b.pnl*BKu)}</td></tr>`).join('')
       : `<tr class="ed-wait"><td colspan="6">No past picks yet.</td></tr>`;
     if(d.gen) $('r4Upd').textContent='Team only · paper bets · updated '+new Date(d.gen).toLocaleString('en-US',{month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
   }
