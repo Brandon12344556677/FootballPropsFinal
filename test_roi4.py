@@ -44,14 +44,40 @@ class CandidateTest(unittest.TestCase):
 
     def test_nfl_cents_and_day(self):
         c = roi4.candidate("nfl", pick(price=55, px0=54, start=None, date="2026-11-16"))
-        self.assertAlmostEqual(c["pr"], 0.54)    # bought at the suggested price (px0), Nov 30, 2026
-        self.assertAlmostEqual(c["pl"], 0.55)    # the lock price, kept for the at-lock comparison
+        self.assertAlmostEqual(c["pr"], 0.55)    # the lock price, the stand-in for 11 AM (never px0, the first recorded price)
+        self.assertAlmostEqual(c["pl"], 0.55)
         self.assertEqual(c["day"], "2026-11-16")
 
-    def test_suggested_price_else_the_lock(self):
-        self.assertEqual(roi4.candidate("nfl", pick(price=0.60, px0=0.50))["pr"], 0.50)
-        self.assertEqual(roi4.candidate("nfl", pick(price=0.60, px0=None))["pr"], 0.60)      # no first price recorded
-        self.assertEqual(roi4.candidate("nfl", pick(price=0.30, px0=0.08))["pr"], 0.30)      # a first price under 10c: the lock price
+    def test_lock_price_not_the_first_price(self):
+        # px0 was often far below anything buyable at 11 AM (Nov 30, 2026), so it never prices a candidate
+        self.assertEqual(roi4.candidate("nfl", pick(price=0.60, px0=0.45))["pr"], 0.60)
+        self.assertEqual(roi4.candidate("nfl", pick(price=0.60, px0=None))["pr"], 0.60)
+
+
+class P11Test(unittest.TestCase):
+    """The owner buys at 11 AM ET: the price at the first pass from 11 AM is recorded and used where it exists."""
+    def at(self, h, m=0):
+        return datetime.datetime(2026, 11, 15, h, m, tzinfo=roi4.ET)
+
+    def test_recorded_from_11_frozen_and_used(self):
+        st = {}
+        c = cand(date="2026-11-15", price=0.50, px0=0.50, prob=0.70)            # 20 points over: kept
+        far = cand(date="2026-11-15", pid="P9", price=0.68, px0=0.68, prob=0.70)   # 2 points over, no list: not kept
+        roi4.record_p11(st, [c, far], self.at(10, 50))
+        self.assertEqual(st["p11"], {})                                         # before 11 AM: nothing
+        roi4.record_p11(st, [c, far], self.at(11, 5))
+        self.assertEqual(st["p11"]["2026-11-15"], {c["key"]: 0.50})
+        roi4.record_p11(st, [dict(c, pl=0.58)], self.at(13, 0))                 # later moves don't change it
+        self.assertEqual(st["p11"]["2026-11-15"][c["key"]], 0.50)
+        graded = dict(c, pl=0.58, pr=0.58, res="hit")                           # it locked at 58c
+        self.assertEqual(roi4.apply_p11(st, [graded])[0]["pr"], 0.50)          # judged at what 11 AM paid
+        self.assertEqual(roi4.apply_p11(st, [dict(far, res="hit")])[0]["pr"], 0.68)   # no 11 AM price: the lock price
+
+    def test_locked_or_graded_picks_and_old_days(self):
+        st = {"p11": {"2026-09-01": {"x": 0.5}}}
+        locked = cand(date="2026-11-15", price=0.50, px0=0.50, prob=0.70, lk="2026-11-15T15:00Z")
+        roi4.record_p11(st, [locked], self.at(11, 5))
+        self.assertEqual(st["p11"], {"2026-11-15": {}})                         # locked: no 11 AM price; Sep 1 is past the 49 days kept
 
     def test_dedupe_keeps_best_line(self):
         a = cand(line=3.5, price=0.70, px0=0.70, prob=0.80)

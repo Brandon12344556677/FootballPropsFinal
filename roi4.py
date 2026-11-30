@@ -85,8 +85,9 @@ POST_USD = 25.0      # dollars offered near the Polymarket price for the side (t
 # size moves the price (the numbers are in the encrypted file, as always). Bets made before the rule that don't meet it
 # are kept in the file, marked "thin", and left out of every record (stats).
 UNIT_USD = 100.0
-BACKTEST_V = 3       # bump when the rule changes what the backtest would have bet: the frozen backtest is replayed once
-# (3, Nov 30, 2026: priced at the suggested price, px0, not the lock)
+BACKTEST_V = 4       # bump when the rule changes what the backtest would have bet: the frozen backtest is replayed once
+# (3, Nov 30, 2026: priced at px0, the first recorded price; 4, the same day: back to the lock price, as px0 was often
+# far below anything buyable at 11 AM: NBA edge picks averaged 49c at px0, 72c at 11 AM and 71c at the lock)
 SPORT_DATA = {"nfl": "data.json", "nba": "nba.json", "nhl": "nhl.json", "mlb": "mlb.json", "tennis": "tennis.json"}
 
 
@@ -124,13 +125,12 @@ def candidate(sport, p):
         return None
     if not depth.real_price(p):
         return None
-    # The owner buys when a pick is suggested (Nov 30, 2026: "I place the bets at 11 AM"), so every candidate is priced at
-    # the first price the site recorded it at (px0), the lock price only when there is none. "pl" keeps the lock price
-    # for the at-lock comparison bets.
+    # The owner buys at 11 AM ET (Nov 30, 2026). A candidate is priced at the lock price here, the closest stand-in for
+    # 11 AM (prices barely move after 11 AM); update() swaps in the price recorded at 11 AM (state["p11"], record_p11)
+    # wherever there is one. "pl" keeps the lock price for the at-lock comparison bets.
     pl = frac(p.get("price"))
-    p0 = frac(p.get("px0"))
-    pr = p0 if p0 is not None and 0.10 <= p0 <= 0.99 else pl
-    if pr is None or not 0.10 <= pr <= 0.99 or pl is None:
+    pr = pl
+    if pr is None or not 0.10 <= pr <= 0.99:
         return None
     day = edge_report.et_day(p)
     if not day or (sport == "nhl" and day < edge_report.NHL_REGULAR):
@@ -617,6 +617,39 @@ def season_stats(state):
     return stats([dict(b, src="backtest") for b in bt if first is None or b["day"] < first] + [dict(b, src="live") for b in posted])
 
 
+P11_EDGE = 0.05      # record_p11 keeps the 11 AM price of picks at least this far under the model, or on a list
+P11_KEEP = LOOKBACK + 7   # days of 11 AM prices kept
+
+
+def record_p11(state, cands, now):
+    """The owner buys at 11 AM ET: at each pass from POST_FROM, record today's price of every pick not yet locked or
+    graded (frozen once recorded, so it is the price at the first pass after 11 AM, or when the pick first showed up
+    after that). Only picks that could fit a segment are kept (P11_EDGE, or on a list), and only P11_KEEP days."""
+    et = now.astimezone(ET)
+    store = state.setdefault("p11", {})
+    if (et.hour, et.minute) >= POST_FROM:
+        today = et.date().isoformat()
+        day = store.setdefault(today, {})
+        for c in cands:
+            if c["day"] != today or c["res"] is not None or c.get("lk") or c["key"] in day:
+                continue
+            if c["prob"] - c["pl"] >= P11_EDGE or c["lists"]:
+                day[c["key"]] = c["pl"]
+    cutoff = (et.date() - datetime.timedelta(days=P11_KEEP)).isoformat()
+    for d in [d for d in store if d < cutoff]:
+        del store[d]
+
+
+def apply_p11(state, cands):
+    """Candidates priced at their recorded 11 AM price where there is one (the lock price otherwise)."""
+    store = state.get("p11") or {}
+    out = []
+    for c in cands:
+        px = (store.get(c["day"]) or {}).get(c["key"])
+        out.append(dict(c, pr=px) if px is not None else c)
+    return out
+
+
 def update(state, cands, now, meta=None, results=None, depths=None):
     """One pass: freeze the backtest (first run), plan today, post today's Polymarket picks (from 11 AM ET), add the
     at-lock bets, grade both. Returns True on a change."""
@@ -627,6 +660,8 @@ def update(state, cands, now, meta=None, results=None, depths=None):
     state.setdefault("live_from", today)
     state.setdefault("bets", [])
     plans = state.setdefault("plans", {})
+    record_p11(state, cands, now)
+    cands = apply_p11(state, cands)     # judged and replayed at the 11 AM price where it was recorded
     if (state.get("backtest") or {}).get("v") != BACKTEST_V:   # first run, or a rule change: replay the backtest once
         bt, bt_plans = backtest(cands, state["live_from"])
         bts = stats(bt, bt_plans.keys())
