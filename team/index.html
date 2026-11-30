@@ -259,6 +259,9 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
 .r4-seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .r4-chart svg{display:block;width:100%;height:auto}
 .r4-chart text{fill:var(--muted);font:12px var(--f-body)}
+.r4-chart text.r4-endlab{font:700 14px var(--f-body)}
+.r4-chart text.r4-endlab.up{fill:var(--accent)}
+.r4-chart text.r4-endlab.down{fill:var(--down)}
 .r4-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:6px 0 0}
 .r4-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 .edges td.up{color:var(--accent)} .edges td.down{color:var(--down)} .edges td.mid{color:var(--warn)}
@@ -570,9 +573,6 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
 
   <section data-view="roi4" class="panel" id="r4Panel">
     <div class="panel-h"><h2>4% return</h2><span class="label" id="r4Upd">Team only · paper bets</span></div>
-    <p class="hint">Paper bets, as if you started every month with <b>$5,000</b> and nothing more: each pick bought at the price it was suggested at, $100 a unit, and skipped when the cash wasn't there. The backtest until the posted picks began (Nov 19), then the posted picks. The goal is a <b>4%+ ROI every month</b>: at least 4% back on the money bet that month. <span hidden>Dollar amounts at <b id="r4DpuNote">$100</b></span></p>
-    <div class="kpis kpis5" id="r4Top" aria-label="Today's and monthly results"></div>
-    <p class="hint" id="r4Depth"></p>
     <h3 class="subh">The $5,000 month</h3>
     <p class="hint" id="r4DadNote"></p>
     <div class="r4-seg" role="group" aria-label="Which picks">
@@ -584,7 +584,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     <div class="kpis" id="r4Dad" aria-label="The $5,000 month"></div>
     <div class="r4-chart" id="r4DadChart" style="margin-top:10px"></div>
     <p class="hint" id="r4DadChartNote"></p>
-    <div class="edwrap" style="margin-top:10px"><table class="edges"><thead><tr><th>Month</th><th class="n">Started</th><th class="n">Ended</th><th class="n">Profit (yours)</th><th class="n">Return on the $5,000</th><th class="n">Lowest</th><th class="n">Bets</th><th class="n">Skipped, no cash</th></tr></thead><tbody id="r4DadRows"></tbody></table></div>
+    <div class="edwrap" style="margin-top:10px"><table class="edges"><thead><tr><th>Month</th><th class="n">Started</th><th class="n">Ended</th><th class="n">Profit (yours)</th><th class="n">% gained from $5,000</th><th class="n">Lowest</th><th class="n">Bets</th><th class="n">Skipped, no cash</th></tr></thead><tbody id="r4DadRows"></tbody></table></div>
     <details class="plpast"><summary><span id="r4DadDaysT">Day by day</span><span class="label" id="r4DadDaysN"></span></summary>
     <div class="edwrap"><table class="edges"><thead><tr><th>Day</th><th class="n">Bets</th><th class="n">Put in</th><th class="n">Won / lost</th><th class="n">Bank after</th><th class="n">Skipped, no cash</th></tr></thead><tbody id="r4DadDays"></tbody></table></div>
     </details>
@@ -606,6 +606,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     </details>
     <details class="plpast" id="r4More"><summary><span>More detail</span><span class="label">charts, backtest, how it picks</span></summary>
     <p class="r4-note"><b>Read this first.</b> 4% every day isn't reachable: one night's props win and lose together, so single days swing from −100% to +80%, and even a real edge loses about one month in three. These are <b>paper bets</b> until the end of the NFL season: nothing is bought, and the numbers are only as good as the prices recorded. Months before the track went live are the backtest.</p>
+    <p class="hint" id="r4Depth"></p>
     <h3 class="subh">Today's bets at the lock <small class="hint">(an old comparison: the same plan bought 20-30 minutes before each start; not in any record above)</small></h3>
     <p class="hint" id="r4Plan"></p>
     <div class="edwrap"><table class="edges"><thead><tr><th>Bet</th><th>Why</th><th class="n">Price</th><th class="n">Model</th><th class="n">Stake</th><th class="n">To win</th><th>Live</th><th>Result</th></tr></thead><tbody id="r4Today"></tbody></table></div>
@@ -1661,7 +1662,6 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     let DPU=0; try { DPU=+localStorage.getItem('psa-r4-unit')||0; } catch(e){}
     if(!(DPU>0)) DPU=100;
     const dol=v=>v==null? '' : (v>=0?'+':'−')+'$'+Math.abs(Math.round(v*DPU)).toLocaleString('en-US');
-    $('r4DpuNote').textContent='$'+DPU.toLocaleString('en-US');
     const mname=k=>new Date(k+'-15T12:00:00Z').toLocaleString('en-US',{month:'long', year:'numeric'});
     // the headline is the $5,000 bank (roi4.dad_bank_all): the backtest until the posted picks began, then the posted picks,
     // $5,000 at the start of each month, a bet skipped when the cash isn't there. ROI = profit over the dollars that won or lost.
@@ -1674,15 +1674,12 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     $('r4MonthRows').innerHTML= BKm.length? BKm.slice().reverse().map(m=>`<tr><td>${esc(mname(m.month))} <small>${btag(m)}${m.month===thisMonth? ' · so far' : ''}</small></td><td class="n">${m.bets}</td><td class="n">${usdP(m.staked)}</td>`+
       `<td class="n ${cls(m.profit)}">${usdF(m.profit)}</td><td class="n ${bR(m)>=MT? 'up' : m.profit<0? 'down' : 'mid'}"><b>${m.on_staked==null? '–' : pct(m.on_staked)}</b></td><td class="n">${usdP(m.end)}</td><td class="n">${m.skipped||'–'}</td><td>${bbar(m)}</td></tr>`).join('')
       : `<tr class="ed-wait"><td colspan="8">No graded bets yet.</td></tr>`;
-    const bcur=BKm.find(m=>m.month===thisMonth), bfin=BKm.filter(m=>m.month<thisMonth);
-    const best=bfin.length? bfin.reduce((a,m)=>bR(m)>bR(a)? m : a) : null, worst=bfin.length? bfin.reduce((a,m)=>bR(m)<bR(a)? m : a) : null;
-    const fS=bfin.reduce((a,m)=>a+(m.settled||0),0), fP=bfin.reduce((a,m)=>a+m.profit,0);
-    const mk=(k,m,s)=>[k, m && m.on_staked!=null? pct(m.on_staked) : '–', m? s(m) : 'no finished month yet', m? cls(m.profit) : '', m? m.profit : null];
     // the $5,000 month (roi4.dad_bank): $5,000 at the start of each month, no more money added; posted picks, the backtest,
     // or the backtest then the posted picks; one month (the bank day by day) or a whole year (each month's profit)
     const DBS={posted: d.dad_bank, bt: d.dad_bank_bt, all: d.dad_bank_all}, DB=DBS[R4dadSrc]||d.dad_bank||{months:[]};
     const S0=DB.start||5000, UD=DB.unit||100, dm=DB.months||[];
     const usd0=v=>'$'+Math.round(v).toLocaleString('en-US'), usdS=v=>Math.round(v)===0? '$0' : (v>0?'+':'−')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US');
+    const gain=v=>{ const g=(v-(DB.start||5000))/(DB.start||5000); return Math.abs(g)<0.0005? '0%' : (g>0?'+':'−')+Math.abs(g*100).toFixed(1)+'%'; };   // % gained from the month's $5,000
     const SRCN={posted:'posted picks, each bought at its posted price', bt:'the backtest, each bet at the price the pick was first suggested at', all:'the backtest until the posted picks began, then the posted picks'};
     $('r4DadNote').textContent=`Every month starts with ${usd0(S0)} and no more money goes in. Bets are bought ${usd0(UD)} a unit, in order; a bet is skipped when the cash isn't there (money riding on open bets counts as spent). Winnings come back once the game is graded. Whatever is above ${usd0(S0)} at the end of the month is the profit. Showing: ${SRCN[R4dadSrc]||SRCN.posted}.`;
     const years=[...new Set(dm.map(m=>m.month.slice(0,4)))].sort().reverse(), perSel=$('r4DadPer'), perKeep=perSel.value;
@@ -1720,7 +1717,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
           [lo-pad, 0, hi+pad].map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="${t===0? 'var(--muted)' : 'var(--line)'}"/><text x="${pl-6}" y="${y(t)+4}" text-anchor="end">${usdS(t)}</text>`).join('')+
           ym.map((m,i)=>{ const cx=pl+slot*(i+.5), y0=y(0), y1=y(m.profit);
             return `<rect x="${cx-bw/2}" y="${Math.min(y0,y1)}" width="${bw}" height="${Math.max(1,Math.abs(y1-y0))}" rx="3" fill="${m.profit>=0? 'var(--accent)' : 'var(--down)'}"><title>${mname(m.month)}: ${usdS(m.profit)}, ended at ${usd0(m.end)}, lowest ${usd0(m.low)}</title></rect>`+
-              `<text x="${cx}" y="${m.profit>=0? y1-6 : y1+14}" text-anchor="middle">${usdS(m.profit)}</text>`+
+              `<text x="${cx}" y="${m.profit>=0? y1-6 : y1+14}" text-anchor="middle">${usdS(m.profit)} (${gain(m.end)})</text>`+
               `<text x="${cx}" y="${H-8}" text-anchor="middle">${new Date(m.month+'-15T12:00:00Z').toLocaleString('en-US',{month:'short'})}</text>`; }).join('')+`</svg>`;
         $('r4DadChartNote').textContent=`Each month's profit on the ${usd0(S0)}, ${py}. Every month starts again at ${usd0(S0)}.`;
       } else if(pm && pm.days.length){
@@ -1728,39 +1725,26 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
         const x=i=>pl+(pts.length===1? iw/2 : i*iw/(pts.length-1)), y=v=>pt+ih-(v-(lo-pad))/((hi+pad)-(lo-pad))*ih, every=Math.max(1, Math.ceil(pts.length/8));
         const path=pts.map((q,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(q.bal).toFixed(1)).join('');
         el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The bank day by day, ${mname(pm.month)}">`+
-          [lo-pad, hi+pad].map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(t)+4}" text-anchor="end">${usd0(t)}</text>`).join('')+
+          [lo-pad, hi+pad].map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(t)+4}" text-anchor="end">${usd0(t)}</text>${t>S0? `<text x="${pl-6}" y="${y(t)+18}" text-anchor="end">${gain(t)}</text>` : ''}`).join('')+
           `<line x1="${pl}" x2="${W-pr}" y1="${y(S0)}" y2="${y(S0)}" stroke="var(--warn)" stroke-dasharray="6 4" stroke-width="2"/><text x="${pl-6}" y="${y(S0)+4}" text-anchor="end">${usd0(S0)}</text>`+
           `<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`+
-          pts.map((q,i)=>`<circle cx="${x(i)}" cy="${y(q.bal)}" r="3.5" fill="${q.bal>=S0? 'var(--accent)' : 'var(--down)'}"><title>${q.start? `${mname(pm.month)} starts: ${usd0(S0)}` : `${q.day}: ${usd0(q.bal)} (${usdS(q.pnl)} on ${usd0(q.staked)} bet, ${q.bets} bet${q.bets===1?'':'s'}${q.skipped? `, ${q.skipped} skipped` : ''})`}</title></circle>`+
-            (i%every===0||i===pts.length-1? `<text x="${x(i)}" y="${H-8}" text-anchor="middle">${q.start? 'start' : q.day.slice(5)}</text>` : '')).join('')+`</svg>`;
-        $('r4DadChartNote').textContent=`The bank after each betting day in ${mname(pm.month)}, from ${usd0(S0)} on the 1st (dashed line). Red dots: below the start.`;
+          pts.map((q,i)=>`<circle cx="${x(i)}" cy="${y(q.bal)}" r="3.5" fill="${q.bal>=S0? 'var(--accent)' : 'var(--down)'}"><title>${q.start? `${mname(pm.month)} starts: ${usd0(S0)}` : `${q.day}: ${usd0(q.bal)}, ${gain(q.bal)} from the start (${usdS(q.pnl)} on ${usd0(q.staked)} bet, ${q.bets} bet${q.bets===1?'':'s'}${q.skipped? `, ${q.skipped} skipped` : ''})`}</title></circle>`+
+            (i%every===0||i===pts.length-1? `<text x="${x(i)}" y="${H-8}" text-anchor="middle">${q.start? 'start' : q.day.slice(5)}</text>` : '')).join('')+
+          (pts.length>1? `<text class="r4-endlab ${pts[pts.length-1].bal>=S0? 'up' : 'down'}" x="${x(pts.length-1)}" y="${y(pts[pts.length-1].bal)-10}" text-anchor="end">${usd0(pts[pts.length-1].bal)} · ${gain(pts[pts.length-1].bal)}</text>` : '')+`</svg>`;
+        $('r4DadChartNote').textContent=`The bank after each betting day in ${mname(pm.month)}, from ${usd0(S0)} on the 1st (dashed line), and how much it's up or down from the ${usd0(S0)}. Red dots: below the start.`;
       } else {
         el.innerHTML=`<p class="empty">Nothing bought yet.</p>`; $('r4DadChartNote').textContent='';
       }
     }
     const rowsM=isYear? ym : dm;
     $('r4DadRows').innerHTML= rowsM.length? rowsM.slice().reverse().map(m=>`<tr${pm && m.month===pm.month? ' class="r4-best"' : ''}><td>${esc(mname(m.month))}${m.month===thisMonth? ' <small>so far</small>' : ''}</td><td class="n">${usd0(m.start)}</td><td class="n">${usd0(m.end)}</td>`+
-      `<td class="n ${cls(m.profit)}"><b>${usdS(m.profit)}</b></td><td class="n ${cls(m.roi)}">${pct(m.roi)}</td><td class="n ${m.low<m.start? 'down' : ''}">${usd0(m.low)}</td><td class="n">${m.bets}</td><td class="n">${m.skipped||'–'}</td></tr>`).join('')
+      `<td class="n ${cls(m.profit)}"><b>${usdS(m.profit)}</b></td><td class="n ${cls(m.roi)}"><b>${gain(m.end)}</b></td><td class="n ${m.low<m.start? 'down' : ''}">${usd0(m.low)}${m.low<m.start? ` <small>(${gain(m.low)})</small>` : ''}</td><td class="n">${m.bets}</td><td class="n">${m.skipped||'–'}</td></tr>`).join('')
       : `<tr class="ed-wait"><td colspan="8">Nothing bought yet.</td></tr>`;
     const dd=pm? pm.days : [];
     $('r4DadDaysT').textContent= pm? `Day by day, ${mname(pm.month)}` : 'Day by day (pick a month)';
     $('r4DadDaysN').textContent= dd.length? `${dd.length} day${dd.length===1?'':'s'}` : '';
     $('r4DadDays').innerHTML= dd.length? dd.slice().reverse().map(x=>`<tr><td>${esc(x.day)}</td><td class="n">${x.bets}</td><td class="n">${usd0(x.staked)}</td><td class="n ${cls(x.pnl)}">${usdS(x.pnl)}</td><td class="n">${usd0(x.bal)}</td><td class="n">${x.skipped||'–'}</td></tr>`).join('')
       : `<tr class="ed-wait"><td colspan="6">${pm? 'No bets that month.' : 'Pick a month above to see it day by day.'}</td></tr>`;
-    // today: the day's posted picks (bought when posted, at that price), graded ones only, so the number isn't a guess before games end
-    const tdy=(d.posted||[]).filter(b=>b.day===today && !b.thin), tg=tdy.filter(b=>b.res==='hit'||b.res==='miss'), tOpen=tdy.filter(b=>!b.res).length, tVoid=tdy.filter(b=>b.res==='void').length;
-    const tSt=tg.reduce((a,b)=>a+b.stake,0), tPn=tg.reduce((a,b)=>a+(b.pnl||0),0), tRoi=tSt? tPn/tSt : null;
-    const todayTile=['Today ROI', tg.length? pct(tRoi) : '–',
-      tg.length? `${u(tPn)} on ${tSt.toFixed(2)}u bet · ${tg.length} of ${tdy.length} graded${tOpen? ` · ${tOpen} still open` : ''}${tVoid? ` · ${tVoid} void` : ''}`
-        : tdy.length? `${tdy.length} pick${tdy.length===1?'':'s'} today, none graded yet` : 'no picks today',
-      tg.length? (tRoi>=MT? 'up' : tPn<0? 'down' : 'mid') : '', tg.length? tPn*BKu : null];
-    $('r4Top').innerHTML=[
-      todayTile,
-      ['This month ROI', bcur && bcur.on_staked!=null? pct(bcur.on_staked) : '–', bcur? `bank ${usdP(bcur.end)} from ${usdP(BKs)} · ${usdP(bcur.staked)} bet on ${bcur.bets} bets${bcur.skipped? ` · ${bcur.skipped} skipped, no cash` : ''} · ${bR(bcur)>=MT? 'on track for 4%' : 'under 4% so far'}` : 'no bets this month yet', bcur? (bR(bcur)>=MT? 'up' : bcur.profit<0? 'down' : 'mid') : '', bcur? bcur.profit : null],
-      mk('Best month ROI', best, m=>`${mname(m.month)} · ended at ${usdP(m.end)} · ${btag(m)}`),
-      mk('Worst month ROI', worst, m=>`${mname(m.month)} · ended at ${usdP(m.end)} · ${btag(m)}`),
-      ['All months', bfin.length? `${bfin.filter(m=>bR(m)>=MT).length} of ${bfin.length}` : '–', bfin.length? `hit 4% ROI · ${bfin.filter(m=>m.profit<0).length} losing · ${pct(fS? fP/fS : null)} ROI over them all` : 'finished months that hit 4% ROI', '', bfin.length? fP : null]
-    ].map(([k,v,s,cl,usd],i)=>`<div class="kpi${i===4? ' kpi-all' : ''}"><span class="label">${k}</span><span class="v ${cl}">${v}</span>${usd==null? '' : `<span class="d ${cls(usd)}">${usdF(usd)}</span>`}<span class="s">${s}</span></div>`).join('');
     const ol=(d.backtest||{}).outlook;
     $('r4OutNote').textContent= ol? `Thousands of made-up months, each ${ol.bet_days} betting days drawn from the backtest's own days (it stakes about ${ol.staked}u a month on the ${BANK}u bank), each month's ROI on what it bet. The top row assumes the backtest's edge is real; the others show what happens if it is smaller or not there at all.` : 'Frozen with the backtest on the first run.';
     $('r4Out').innerHTML= ol? ol.rows.map(r=>`<tr><td>${esc(r.label)}</td><td class="n">${pct(r.roi)}</td><td class="n ${cls(r.median)}">${pct(r.median)}</td><td class="n">${Math.round(r.p_hit*100)}%</td><td class="n">${Math.round(r.p_down*100)}%</td><td class="n down">${pct(r.bad)}</td><td class="n up">${pct(r.good)}</td></tr>`).join('') : '';
