@@ -54,6 +54,74 @@ class CandidateTest(unittest.TestCase):
         self.assertEqual(roi4.candidate("nfl", pick(price=0.60, px0=None))["pr"], 0.60)
 
 
+class FeeTest(unittest.TestCase):
+    """Taker fees in the whole 4% track (Nov 30, 2026): FEE x contracts x p x (1 - p), rounded up to the cent."""
+    def setUp(self):
+        self.saved = roi4.FEE
+        roi4.FEE = {"P": 0.05, "K": 0.07}      # the math, with a nonzero Polymarket fee
+
+    def tearDown(self):
+        roi4.FEE = self.saved
+
+    def test_owner_pays_no_polymarket_fee(self):
+        self.assertEqual(self.saved, {"P": 0.0, "K": 0.07})   # limit orders on Polymarket US; Kalshi's taker fee
+
+    def test_fee_math(self):
+        self.assertEqual(roi4.fee_units(1.0, 0.50, "P"), 0.025)        # $100 at 50c on Polymarket US: $2.50
+        self.assertEqual(roi4.fee_units(1.0, 0.50, "K"), 0.035)        # on Kalshi: $3.50
+        self.assertEqual(roi4.fee_units(0.33, 0.61, "P"), 0.0065)      # $0.6435 rounds up to $0.65
+
+    def test_judged_after_fees(self):
+        hit, miss = cand(price=0.50, px0=0.50, res="hit"), cand(price=0.50, px0=0.50, res="miss")
+        self.assertAlmostEqual(roi4.ret(hit), 1.0 - 0.025)
+        self.assertAlmostEqual(roi4.ret(miss), -1.025)
+
+    def test_old_bets_get_their_fee_once(self):
+        b = {"stake": 1.0, "price": 0.50, "vn": "P", "res": "hit", "pnl": 1.0}
+        roi4.add_fees([b])
+        roi4.add_fees([b])
+        self.assertEqual((b["pnl"], b["fee"]), (0.975, 0.025))
+        open_bet = {"stake": 1.0, "price": 0.50, "vn": "P", "res": None, "pnl": None}
+        roi4.add_fees([open_bet])
+        self.assertNotIn("fee", open_bet)                               # settle() charges it when graded
+
+
+class FillTest(unittest.TestCase):
+    """The owner marks posted picks Filled / Not filled: "missed" ones leave the record and the bank (Nov 30, 2026)."""
+    def bet(self, k, res="hit", stake=1.0):
+        return {"key": k, "day": "2026-12-01", "sport": "nfl", "stake": stake, "price": 0.5, "res": res,
+                "pnl": stake if res == "hit" else -stake, "posted": "2026-12-01T16:00Z"}
+
+    def test_missed_picks_are_left_out(self):
+        a, b = self.bet("a"), self.bet("b", "miss")
+        roi4.apply_fills([a, b], {"a": "missed", "b": "filled"})
+        self.assertEqual((a["fill"], b["fill"]), ("missed", "filled"))
+        s = roi4.stats([a, b])
+        self.assertEqual((s["n"], s["missed"], s["pnl"]), (1, 1, -1.0))   # only the filled loss counts
+        m = roi4.dad_bank([a, b])["months"][0]
+        self.assertEqual((m["bets"], m["profit"]), (1, -100.0))
+
+    def test_unmarking_and_unreadable_fills(self):
+        a = self.bet("a")
+        roi4.apply_fills([a], {"a": "missed"})
+        roi4.apply_fills([a], None)                                       # couldn't read the file: marks kept
+        self.assertEqual(a["fill"], "missed")
+        roi4.apply_fills([a], {})                                         # unmarked: counts again
+        self.assertNotIn("fill", a)
+        self.assertTrue(roi4.counted(a))
+
+    def test_load_fills_reads_the_days(self):
+        import tpod
+        saved = tpod.load_locks
+        try:
+            tpod.load_locks = lambda pw, **kw: {"2026-12-01": {"date": "2026-12-01", "fills": {"a": "missed", "b": "filled", "c": "?"}}}
+            self.assertEqual(roi4.load_fills("pw"), {"a": "missed", "b": "filled"})
+            tpod.load_locks = lambda pw, **kw: None
+            self.assertIsNone(roi4.load_fills("pw"))
+        finally:
+            tpod.load_locks = saved
+
+
 class P11Test(unittest.TestCase):
     """The owner buys at 11 AM ET: the price at the first pass from 11 AM is recorded and used where it exists."""
     def at(self, h, m=0):
@@ -160,7 +228,8 @@ class GradeTest(unittest.TestCase):
     def test_settle(self):
         b = self.bet(stake=1.0)
         self.assertTrue(roi4.grade([b], {b["key"]: "hit"}, "2026-11-16"))
-        self.assertAlmostEqual(b["pnl"], 0.45 / 0.55, places=3)
+        self.assertAlmostEqual(b["pnl"], 0.45 / 0.55, places=3)          # a Polymarket limit order: no fee
+        self.assertEqual(b["fee"], 0.0)
         self.assertFalse(roi4.grade([b], {b["key"]: "miss"}, "2026-11-16"))   # graded once, never rewritten
         m = self.bet(stake=0.6)
         roi4.grade([m], {m["key"]: "miss"}, "2026-11-16")
@@ -194,7 +263,7 @@ class ThinAfterBetTest(unittest.TestCase):
         roi4.grade([b], {}, "2026-11-25")                              # no result for 5+ days: voided
         self.assertEqual(b["res"], "void")
         self.assertTrue(roi4.grade([b], {b["key"]: "miss"}, "2026-11-26"))
-        self.assertEqual((b["res"], b["pnl"], b["regraded"]), ("miss", -b["stake"], True))
+        self.assertEqual((b["res"], b["pnl"], b["regraded"]), ("miss", round(-b["stake"] - b["fee"], 4), True))
         push = roi4.choose([cand(pid="P7")], PLAN, [])[0]
         roi4.grade([push], {push["key"]: "push"}, "2026-11-16")         # a real push stays void
         self.assertFalse(roi4.grade([push], {push["key"]: "push"}, "2026-11-26"))
@@ -232,7 +301,7 @@ class DepthTest(unittest.TestCase):
         self.assertNotIn("thin", deep)
         self.assertEqual(roi4.mark_thin([deep, thin], {}), 0)        # judged once
         s = roi4.stats([deep, thin])
-        self.assertEqual((s["n"], s["thin"], s["pnl"]), (1, 1, -deep["stake"]))   # the thin win doesn't count
+        self.assertEqual((s["n"], s["thin"], s["pnl"]), (1, 1, round(-deep["stake"] - deep["fee"], 2)))   # the thin win doesn't count
         self.assertEqual(edge_report.roi4_rows({"bets": [deep, thin]})[0]["win"], False)
         self.assertEqual(len(edge_report.roi4_rows({"bets": [deep, thin]})), 1)
 
