@@ -559,11 +559,13 @@ def dad_bank(posted, start=START_USD, unit=UNIT_USD):
     """The posted picks bought for real with a fixed bankroll: each month starts at `start` dollars; each bet costs its
     stake x `unit` dollars, in the order posted, and is skipped when that much cash isn't free (the bank less what is
     riding on open bets); a graded bet's money comes back with the next day (a day's games settle overnight).
-    Thin bets are left out, as in every record. Returns {"start", "unit", "months": [...]}."""
+    Thin bets are left out, as in every record. Each month lists the bets it skipped ("skip": their keys), and its ROI
+    ("on_staked") is the profit over the dollars on bets that won or lost, like every ROI on the tab.
+    Returns {"start", "unit", "months": [...]}."""
     bets = sorted((b for b in posted if not b.get("thin")), key=lambda b: (b["day"], b.get("posted") or "", b["key"]))
     months = []
     for month in sorted({b["day"][:7] for b in bets}):
-        bal, riding, low, days = start, 0.0, start, []
+        bal, riding, low, days, skip, settled = start, 0.0, start, [], [], 0.0
         mb = [b for b in bets if b["day"][:7] == month]
         for day in sorted({b["day"] for b in mb}):
             free, placed, skipped, staked, pnl = bal - riding, 0, 0, 0.0, 0.0
@@ -571,6 +573,7 @@ def dad_bank(posted, start=START_USD, unit=UNIT_USD):
                 usd = b["stake"] * unit
                 if usd > free + 1e-9:
                     skipped += 1
+                    skip.append(b["key"])
                     continue
                 free -= usd
                 placed += 1
@@ -579,6 +582,8 @@ def dad_bank(posted, start=START_USD, unit=UNIT_USD):
                     riding += usd          # still open: the money stays tied up
                 else:
                     pnl += (b.get("pnl") or 0.0) * unit
+                    if b.get("res") in ("hit", "miss"):
+                        settled += usd
             bal += pnl
             low = min(low, bal)
             days.append({"day": day, "bets": placed, "skipped": skipped, "staked": round(staked, 2),
@@ -586,9 +591,9 @@ def dad_bank(posted, start=START_USD, unit=UNIT_USD):
         staked = sum(d["staked"] for d in days)
         profit = bal - start
         months.append({"month": month, "start": start, "end": round(bal, 2), "profit": round(profit, 2),
-                       "roi": round(profit / start, 4), "on_staked": round(profit / staked, 4) if staked else None,
+                       "roi": round(profit / start, 4), "on_staked": round(profit / settled, 4) if settled else None,
                        "low": round(low, 2), "bets": sum(d["bets"] for d in days), "skipped": sum(d["skipped"] for d in days),
-                       "riding": round(riding, 2), "staked": round(staked, 2), "days": days})
+                       "riding": round(riding, 2), "staked": round(staked, 2), "settled": round(settled, 2), "skip": skip, "days": days})
     return {"start": start, "unit": unit, "months": months}
 
 
