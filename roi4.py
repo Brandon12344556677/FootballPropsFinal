@@ -585,9 +585,66 @@ def post(state, cands, now, meta):
         b.update({"start": c["start"], "team": c.get("team"), "opp": c.get("opp"), "posted": now.strftime("%Y-%m-%dT%H:%MZ"),
                   "url": f"https://polymarket.us/event/{slug}" if slug else None,
                   # the most worth paying: where the model is still EDGE_MIN over (Value / Top 25 picks: the posted price)
-                  "max": round(max(b["price"], int((c["prob"] - EDGE_MIN) * 100) / 100), 2) if b["seg"].endswith("-edge") else b["price"]})
+                  "max": round(max(b["price"], int((c["prob"] - EDGE_MIN) * 100) / 100), 2) if b["seg"].endswith("-edge") else b["price"],
+                  # the paper limit order (watch_fills): LIMIT_UNDER under the posted price; "wf" None while watched
+                  "lim": round(b["price"] - LIMIT_UNDER, 2), "wf": None})
     state["posted"] += new
     return new
+
+
+# Would a limit order have filled? (Nov 30, 2026.) The owner can't yet place real orders, so each posted pick is watched
+# on paper: a limit buy LIMIT_UNDER under the posted price, for the whole stake, left until CANCEL_LEAD minutes before
+# the start. It fills once Polymarket's price for the side (pp) is at or under the limit with the whole stake offered
+# near it (pd, dollars within 2c), read at every pass (about every 10 minutes): a brief dip between passes is missed, so
+# this undercounts fills, the safe way round. Filled ones make the limit-order record: bought at the limit, no fee.
+LIMIT_UNDER = 0.01
+CANCEL_LEAD = 30
+
+
+def watch_fills(posted, cands, now):
+    """Decide each watched posted pick ("wf" None): True once the limit would have filled, False at the cancel time."""
+    by = {c["key"]: c for c in cands}
+    for b in posted:
+        if "wf" not in b or b["wf"] is not None:
+            continue                      # posted before the watch began, or already decided
+        start = utc(b.get("start"))
+        if start is None:
+            continue
+        if now >= start - datetime.timedelta(minutes=CANCEL_LEAD):
+            b["wf"] = False               # cancelled unfilled
+            continue
+        c = by.get(b["key"])
+        if c and not c.get("lk") and c.get("pp") is not None and c["pp"] <= b["lim"] + 1e-9 \
+                and (c.get("pd") or 0) >= b["stake"] * UNIT_USD:
+            b["wf"], b["wf_at"], b["wf_px"] = True, now.strftime("%Y-%m-%dT%H:%MZ"), c["pp"]
+
+
+def limit_bets(posted):
+    """The limit-order record: the posted picks whose limit would have filled, bought at the limit with no fee
+    (a resting order is a maker's), graded like the rest."""
+    out = []
+    for b in posted:
+        if b.get("wf") is not True:
+            continue
+        x = dict(b, price=b["lim"], fee=0.0)
+        x.pop("fill", None)               # Filled / Not filled marks are for real orders
+        if b.get("res") == "hit":
+            x["pnl"] = round(b["stake"] * (1 - b["lim"]) / b["lim"], 4)
+        elif b.get("res") == "miss":
+            x["pnl"] = -b["stake"]
+        elif b.get("res") == "void":
+            x["pnl"] = 0.0
+        else:
+            x["pnl"] = None
+        out.append(x)
+    return out
+
+
+def limit_summary(posted):
+    lb = limit_bets(posted)
+    w = [b for b in posted if "wf" in b]
+    return {"watched": len(w), "filled": sum(1 for b in w if b["wf"] is True), "unfilled": sum(1 for b in w if b["wf"] is False),
+            "open": sum(1 for b in w if b["wf"] is None), "stats": stats(lb), "bank": dad_bank(lb)}
 
 
 # The owner marks each posted pick Filled or Not filled on the tab (Nov 30, 2026: limit orders may not fill); the
@@ -767,12 +824,14 @@ def update(state, cands, now, meta=None, results=None, depths=None, fills=None):
     add_fees(state["bets"])
     add_fees(state["posted"])
     apply_fills(state["posted"], fills)
+    watch_fills(state["posted"], cands, now)
     grade(state["bets"], results, today)
     grade(state["posted"], results, today)
     state["stats"] = stats(state["bets"], [d for d in plans if d < today])
     state["posted_stats"] = stats(state["posted"], [d for d in plans if d < today])
     state["season"] = season_stats(state)
     state["dad_bank"] = dad_bank(state["posted"])
+    state["limit"] = limit_summary(state["posted"])
     state["dad_bank_bt"], state["dad_bank_all"] = dad_banks_backtest(state)
     state["rules"] = {"target": TARGET, "edge_min": EDGE_MIN, "lookback": LOOKBACK, "min_n": MIN_N, "min_days": MIN_DAYS,
                       "min_roi": MIN_ROI, "lo_floor": LO_FLOOR, "shrink_n": SHRINK_N, "bank": BANK, "kelly": KELLY,

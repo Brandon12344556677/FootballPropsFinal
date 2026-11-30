@@ -588,6 +588,9 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     <div class="r4-chart" id="r4DadChart" style="margin-top:10px"></div>
     <p class="hint" id="r4DadChartNote"></p>
     <div class="edwrap" style="margin-top:10px"><table class="edges"><thead><tr><th>Month</th><th class="n">Started</th><th class="n">Ended</th><th class="n">Profit (yours)</th><th class="n">% gained from $5,000</th><th class="n">Lowest</th><th class="n">Bets</th><th class="n">Skipped, no cash</th></tr></thead><tbody id="r4DadRows"></tbody></table></div>
+    <h3 class="subh">With limit orders instead</h3>
+    <p class="hint" id="r4LimNote"></p>
+    <div class="kpis" id="r4Lim" aria-label="The $5,000 month with limit orders"></div>
     <details class="plpast"><summary><span id="r4DadDaysT">Day by day</span><span class="label" id="r4DadDaysN"></span></summary>
     <div class="edwrap"><table class="edges"><thead><tr><th>Day</th><th class="n">Bets</th><th class="n">Put in</th><th class="n">Won / lost</th><th class="n">Bank after</th><th class="n">Skipped, no cash</th></tr></thead><tbody id="r4DadDays"></tbody></table></div>
     </details>
@@ -1751,6 +1754,17 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     $('r4DadRows').innerHTML= rowsM.length? rowsM.slice().reverse().map(m=>`<tr${pm && m.month===pm.month? ' class="r4-best"' : ''}><td>${esc(mname(m.month))}${m.month===thisMonth? ' <small>so far</small>' : ''}</td><td class="n">${usd0(m.start)}</td><td class="n">${usd0(m.end)}</td>`+
       `<td class="n ${cls(m.profit)}"><b>${usdS(m.profit)}</b></td><td class="n ${cls(m.roi)}"><b>${gain(m.end)}</b></td><td class="n ${m.low<m.start? 'down' : ''}">${usd0(m.low)}${m.low<m.start? ` <small>(${gain(m.low)})</small>` : ''}</td><td class="n">${m.bets}</td><td class="n">${m.skipped||'–'}</td></tr>`).join('')
       : `<tr class="ed-wait"><td colspan="8">Nothing bought yet.</td></tr>`;
+    // limit orders instead (roi4.limit_summary): the posted picks a full-size limit 1c under would have filled, at the limit, no fee
+    {
+      const LM=d.limit||null, lbm=((LM||{}).bank||{}).months||[], lcur=lbm.find(m=>m.month===thisMonth), decided=LM? LM.filled+LM.unfilled : 0;
+      $('r4LimNote').textContent= LM && LM.watched? `The same posted picks, as if each were a limit order 1¢ under the posted price for the whole stake: no fee, but only the picks it would have filled (the price came down to the limit with the whole stake offered, checked about every 10 minutes from posting until 30 minutes before the start; brief dips are missed, so this undercounts). Same $5,000 a month.` :
+        'Starts with the next picks posted: each one is watched until 30 minutes before its start to see whether a full-size limit order 1¢ under the posted price would have filled.';
+      $('r4Lim').innerHTML= LM && LM.watched? [
+        ['Bank this month', lcur? usd0(lcur.end) : usd0(S0), lcur? `${usdS(lcur.profit)} · ${lcur.bets} bet${lcur.bets===1?'':'s'} filled` : 'no filled picks this month yet', lcur? cls(lcur.profit) : ''],
+        ['Would have filled', decided? `${LM.filled} of ${decided}` : '–', decided? `${Math.round(LM.filled/decided*100)}% of full-size orders${LM.open? ` · ${LM.open} still watched` : ''}` : `${LM.open} being watched`, ''],
+        ['ROI on filled picks', LM.stats && LM.stats.n? pct(LM.stats.roi) : '–', LM.stats && LM.stats.n? `${LM.stats.n} graded, no fee` : 'once filled picks are graded', LM.stats && LM.stats.n? cls(LM.stats.roi) : '']
+      ].map(([k,v,t,cl])=>`<div class="kpi"><span class="label">${k}</span><span class="v ${cl}">${v}</span><span class="s">${t}</span></div>`).join('') : '';
+    }
     const dd=pm? pm.days : [];
     $('r4DadDaysT').textContent= pm? `Day by day, ${mname(pm.month)}` : 'Day by day (pick a month)';
     $('r4DadDaysN').textContent= dd.length? `${dd.length} day${dd.length===1?'':'s'}` : '';
@@ -1862,6 +1876,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
       return `<article class="pl-card tp-card" data-pl="${i}"><h3>${i+1}. ${bet(b)}${thinTag(b)}${b.res? ' · '+(RES[b.res]||b.res)+(b.pnl? ' '+u(b.pnl) : '') : ''}</h3>`+
         `<div class="tp-meta">${esc(b.team||'')}${b.opp? ' vs '+esc(b.opp) : ''} · ${at(b.start)} · <b>Polymarket ${c(b.price)}, pays ${(1/b.price).toFixed(2)}x</b>${b.posted? ` · posted ${at(b.posted.replace(/Z$/,':00Z'))}` : ''} · model ${Math.round(b.prob*100)}%</div>`+
         `<div class="tp-meta r4-order">Limit order: <b>buy ${shares} shares at ${lim}¢</b> ($${cost.toFixed(2)}, wins $${(shares-cost).toFixed(2)} if it hits) · never above ${c(b.price)}</div>`+
+        ('wf' in b? `<div class="tp-meta">${b.wf===true? `✅ A full-size limit order would have filled (${c(b.wf_px)}, ${at(b.wf_at.replace(/Z$/,':00Z'))})` : b.wf===false? '❌ A full-size limit order would not have filled' : `⏳ Watching: fills if the price comes down to ${c(b.lim)} with $${(b.stake*unit).toFixed(0)} offered`}</div>` : '')+
         fillBtns(b)+
         `<div class="tp-meta">Stake ${usdC(b.stake)} · <span class="chip">${esc(segL(b.seg))}</span>${b.url? ` · <a href="${esc(b.url)}" target="_blank" rel="noopener">Open on Polymarket</a>` : ''}</div>`+
         `<div data-leg="0"><span class="pl-live"></span></div></article>`; }).join('')+`</div><p class="hint" style="margin-top:8px">Today: ${tp.length} pick${tp.length===1?'':'s'}, ${usdC(sum)} bet. More are posted as they fit, until 30 minutes before each game.</p>`
