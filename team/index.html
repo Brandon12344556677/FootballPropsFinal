@@ -590,19 +590,10 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     </details>
     <h3 class="subh">Today's picks <small class="hint" id="r4PostWhen"></small></h3>
     <p class="r4-note"><b>Buy each pick at the price it was posted at.</b> Picks go up from 11 AM ET (a few later in the day, as they fit), each with the Polymarket price at that moment, and the record below is graded at exactly that price. Buy when it's posted, at that price or lower.</p>
-    <p class="hint" id="r4PostNote"></p>
-    <p class="r4-unit"><label for="r4Unit">1 unit =</label> $<input id="r4Unit" type="number" min="0" step="1" inputmode="decimal" placeholder="100"> <span class="hint">stakes are shown in dollars too (kept on this device only)</span></p>
-    <div class="kpis" id="r4PostRoi" aria-label="Posted picks' ROI at the posted price"></div>
-    <p class="hint" id="r4PostRoiNote"></p>
     <div id="r4Posted"><p class="empty">Loading…</p></div>
-    <h3 class="subh">Month by month</h3>
-    <div class="edwrap"><table class="edges"><thead><tr><th>Month</th><th class="n">Bets</th><th class="n">Bet</th><th class="n">Profit</th><th class="n">ROI</th><th class="n">Bank at the end</th><th class="n">Skipped, no cash</th><th>Against 4%</th></tr></thead><tbody id="r4MonthRows"></tbody></table></div>
     <details class="plpast" id="r4PastBox"><summary><span>Past picks</span><span class="label" id="r4PastBoxN"></span></summary>
     <p class="r4-unit"><label for="r4PickMonth">Month</label> <select id="r4PickMonth"></select> <span class="hint" id="r4PickSum"></span></p>
     <div class="edwrap"><table class="edges"><thead><tr><th>Day</th><th>Pick</th><th class="n">Price</th><th class="n">Bet</th><th>Result</th><th class="n">Profit</th></tr></thead><tbody id="r4Picks"></tbody></table></div>
-    </details>
-    <details class="plpast"><summary><span>Past posted picks</span><span class="label" id="r4PostPastN"></span></summary>
-    <div class="edwrap"><table class="edges"><thead><tr><th>Day</th><th>Pick</th><th class="n">Posted at</th><th class="n">Stake</th><th>Result</th><th class="n">Units</th></tr></thead><tbody id="r4PostPast"></tbody></table></div>
     </details>
     <details class="plpast" id="r4More"><summary><span>More detail</span><span class="label">charts, backtest, how it picks</span></summary>
     <p class="r4-note"><b>Read this first.</b> 4% every day isn't reachable: one night's props win and lose together, so single days swing from −100% to +80%, and even a real edge loses about one month in three. These are <b>paper bets</b> until the end of the NFL season: nothing is bought, and the numbers are only as good as the prices recorded. Months before the track went live are the backtest.</p>
@@ -1615,7 +1606,6 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
       renderRoi4();
     } catch(err){}
   }
-  $('r4Unit').addEventListener('input',()=>{ try { localStorage.setItem('psa-r4-unit', $('r4Unit').value); } catch(e){} renderRoi4(); });
   $('r4PickMonth').addEventListener('change', renderRoi4);
   let R4dadSrc='all';
   $('r4DadPer').addEventListener('change', renderRoi4);
@@ -1659,21 +1649,11 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
         'At the end, the question is whether the live months together return 4%+ on the money bet. Judge the average, not any single month: even a real edge loses about one month in three.');
     const mbar=m=>{ const r=m.roi||0, w=Math.min(100, Math.abs(r)/MT*100); return `<span class="r4-bar"><i class="${m.pnl<0? 'down' : ''}" style="width:${w}%"></i></span>${r>=MT? 'Met' : m.pnl<0? 'Losing' : 'Short'}`; };
     // dollars at the unit size set under Today's picks ($100 a unit unless changed)
-    let DPU=0; try { DPU=+localStorage.getItem('psa-r4-unit')||0; } catch(e){}
-    if(!(DPU>0)) DPU=100;
-    const dol=v=>v==null? '' : (v>=0?'+':'−')+'$'+Math.abs(Math.round(v*DPU)).toLocaleString('en-US');
     const mname=k=>new Date(k+'-15T12:00:00Z').toLocaleString('en-US',{month:'long', year:'numeric'});
     // the headline is the $5,000 bank (roi4.dad_bank_all): the backtest until the posted picks began, then the posted picks,
     // $5,000 at the start of each month, a bet skipped when the cash isn't there. ROI = profit over the dollars that won or lost.
     const BK=d.dad_bank_all||{months:[]}, BKm=BK.months||[], BKu=BK.unit||100, BKs=BK.start||5000;
     const usdF=v=>Math.round(v)===0? '$0' : (v>0?'+':'−')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US'), usdP=v=>'$'+Math.round(v).toLocaleString('en-US');
-    const PPh=d.posted||[], firstPm=PPh.length? PPh.reduce((a,b)=>b.day<a? b.day : a, PPh[0].day).slice(0,7) : '';
-    const btag=m=> !firstPm || m.month<firstPm? 'backtest' : m.month===firstPm? 'backtest + posted' : 'posted';
-    const bR=m=>m.on_staked==null? 0 : m.on_staked;
-    const bbar=m=>{ const r=bR(m), w=Math.min(100, Math.abs(r)/MT*100); return `<span class="r4-bar"><i class="${m.profit<0? 'down' : ''}" style="width:${w}%"></i></span>${r>=MT? 'Met' : m.profit<0? 'Losing' : 'Short'}`; };
-    $('r4MonthRows').innerHTML= BKm.length? BKm.slice().reverse().map(m=>`<tr><td>${esc(mname(m.month))} <small>${btag(m)}${m.month===thisMonth? ' · so far' : ''}</small></td><td class="n">${m.bets}</td><td class="n">${usdP(m.staked)}</td>`+
-      `<td class="n ${cls(m.profit)}">${usdF(m.profit)}</td><td class="n ${bR(m)>=MT? 'up' : m.profit<0? 'down' : 'mid'}"><b>${m.on_staked==null? '–' : pct(m.on_staked)}</b></td><td class="n">${usdP(m.end)}</td><td class="n">${m.skipped||'–'}</td><td>${bbar(m)}</td></tr>`).join('')
-      : `<tr class="ed-wait"><td colspan="8">No graded bets yet.</td></tr>`;
     // the $5,000 month (roi4.dad_bank): $5,000 at the start of each month, no more money added; posted picks, the backtest,
     // or the backtest then the posted picks; one month (the bank day by day) or a whole year (each month's profit)
     const DBS={posted: d.dad_bank, bt: d.dad_bank_bt, all: d.dad_bank_all}, DB=DBS[R4dadSrc]||d.dad_bank||{months:[]};
@@ -1834,48 +1814,24 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     $('r4Rules').textContent= R.target? `Bets come only from the site's recorded picks that could really be bought ($25+ offered, a real price, no injury hold), at the price when the pick locks. Each morning a segment (each sport's Value spots, Top 25, or picks the model rates ${Math.round(R.edge_min*100)}+ points over the price) earns bets if, over the last ${R.lookback} days, it has ${R.min_n}+ graded picks on ${R.min_days}+ game days returning ${pct(R.min_roi,0)}+ with the low end of its range above ${pct(R.lo_floor,0)}. One bet per player, stat and game, and only with the whole stake offered within 2¢ of the price ($${R.unit_usd||100} a unit). Stake: quarter Kelly on the segment's past return, shrunk toward zero, ${R.min_bet}u to ${R.max_bet}u (1 unit = 1% of a ${R.bank}-unit bank), at most ${R.game_cap}u on one game and ${R.day_cap}u a day. The target: ${pct(R.month_target||0.04,0)}+ ROI each month (units won ÷ units bet that month), judged on the live months at the end of the paper trial (${R.review_on||''}). Frozen once made; a win pays stake × (1 − price) ÷ price, a loss costs the stake, a push or void returns it. Track started ${d.live_from||''}.` : '';
     // today's posted picks, to buy on Polymarket US by hand (posted from 11 AM ET, frozen at that price)
     const PPall=d.posted||[], PP=PPall.filter(b=>!b.thin), tp=PPall.filter(b=>b.day===today).sort((a,b)=>(a.start||'').localeCompare(b.start||'')||a.key.localeCompare(b.key));
-    const unit=DPU;   // $100 a unit unless changed
-    if(!$('r4Unit').dataset.init){ $('r4Unit').dataset.init='1'; if($('r4Unit').value==='') $('r4Unit').value=String(unit); }   // once, so clearing the box to type a new size works
-    const usd=x=>unit>0? ` ($${(x*unit).toFixed(2)})` : '';
+    const unit=R.unit_usd||100, usdC=x=>'$'+(x*unit).toFixed(2);   // the bank's unit: $100
     const at=s=>{ const t=Date.parse(s); return isFinite(t)? new Date(t).toLocaleString('en-US',{weekday:'short', hour:'numeric', minute:'2-digit'}) : ''; };
     const etNow=new Date().toLocaleTimeString('en-GB',{timeZone:'America/New_York', hour:'2-digit', minute:'2-digit'});
     const from=R.post_from||'11:00';
     $('r4PostWhen').textContent=`(posted from ${from} AM ET)`;
-    $('r4PostNote').innerHTML=`Each pick is posted at the Polymarket US price at that moment, with $${R.post_usd||25}+ offered there, for a game ${R.post_lead||30}+ minutes away, and never changed after. Graded at the posted price. <b>Test with small amounts:</b> these are paper results so far.`;
     const segL=k=>(seg[k]||{}).label||k;
     const thinTag=b=>b.thin? ` <span class="chip bad" title="Under $${R.unit_usd||100} a unit offered within 2¢ (${b.depth==null? 'not recorded' : '$'+Math.round(b.depth)}): left out of the record">thin, not counted</span>` : '';
     const sum=tp.reduce((a,b)=>a+b.stake,0);
-    // ROI at the price each pick was posted at (what you pay buying when it's posted), graded picks only
-    const atPx=(b,px)=>b.res==='hit'? b.stake*(1-px)/px : b.res==='miss'? -b.stake : 0;
-    const roiAt=(list,px)=>{ const g=list.filter(b=>b.res==='hit'||b.res==='miss'), st=g.reduce((a,b)=>a+b.stake,0), pn=g.reduce((a,b)=>a+atPx(b,px(b)),0);
-      return {n:g.length, all:list.length, open:list.filter(b=>!b.res).length, voids:list.filter(b=>b.res==='void').length, st, pn, roi: st? pn/st : null}; };
-    const roiTile=(k,r,whenNone)=>[k, r.n? pct(r.roi) : '–',
-      r.n? `${u(r.pn)} on ${r.st.toFixed(2)}u bet · ${r.n} of ${r.all} graded${r.open? ` · ${r.open} still open` : ''}${r.voids? ` · ${r.voids} void` : ''}` : whenNone,
-      r.n? (r.roi>=MT? 'up' : r.pn<0? 'down' : 'mid') : ''];
     const UU=R.unit_usd||100, thinN=[...(d.bets||[]), ...PPall].filter(b=>b.thin).length;
     $('r4Depth').textContent=`Every bet needs its whole stake offered within 2¢ of its price on its exchange ($${UU} a unit, so $${UU} for a 1-unit bet): in thinner markets a bet that size moves the price, and on the backtest those bets lost. The backtest was replayed under this rule (Nov 27).`+
       (thinN? ` ${thinN} earlier bet${thinN===1?' that didn\'t' : 's that didn\'t'} meet it ${thinN===1? 'is' : 'are'} left out of every number here and marked "thin" in the lists.` : '');
-    const firstPost=PP.length? PP.reduce((a,b)=>b.day<a? b.day : a, PP[0].day) : '';
-    const BB=(d.backtest||{}).bets||[], btFirst2=BB.length? BB.reduce((a,b)=>b.day<a? b.day : a, BB[0].day) : '';
-    $('r4PostRoi').innerHTML=[
-      roiTile('Today', roiAt(tp.filter(b=>!b.thin), b=>b.price), tp.length? 'none graded yet' : 'no posted picks today'),
-      roiTile('All posted picks', roiAt(PP, b=>b.price), 'starts with the first graded pick'),
-      roiTile('Backtest', roiAt(BB, b=>b.price), 'no backtest yet'),
-      roiTile('Backtest + posted', roiAt([...BB, ...PP], b=>b.price), 'no graded bets yet')
-    ].map(([k,v,t,cl])=>`<div class="kpi"><span class="label">${k}</span><span class="v ${cl}">${v}</span><span class="s">${t}</span></div>`).join('');
-    $('r4PostRoiNote').textContent=`ROI on the units bet, each pick bought at the price it was posted at. Graded picks only${firstPost? `, posted picks since ${md(firstPost)}` : ''}. The backtest${btFirst2? ` (from ${md(btFirst2)} until the track went live)` : ''} is priced at the price each pick was first suggested at.`;
     $('r4Posted').innerHTML= tp.length? `<p class="hint" id="r4Live"></p><div class="pl-cards" id="r4Cards">`+tp.map((b,i)=>{ const win=b.stake*(1-b.price)/b.price;
       return `<article class="pl-card tp-card" data-pl="${i}"><h3>${i+1}. ${bet(b)}${thinTag(b)}${b.res? ' · '+(RES[b.res]||b.res)+(b.pnl? ' '+u(b.pnl) : '') : ''}</h3>`+
         `<div class="tp-meta">${esc(b.team||'')}${b.opp? ' vs '+esc(b.opp) : ''} · ${at(b.start)} · <b>Polymarket ${c(b.price)}, pays ${(1/b.price).toFixed(2)}x</b>${b.posted? ` · posted ${at(b.posted.replace(/Z$/,':00Z'))}` : ''} · model ${Math.round(b.prob*100)}%</div>`+
-        `<div class="tp-meta">Stake <b>${b.stake.toFixed(2)}u${usd(b.stake)}</b> to win ${win.toFixed(2)}u${usd(win)} · <span class="chip">${esc(segL(b.seg))}</span>${b.url? ` · <a href="${esc(b.url)}" target="_blank" rel="noopener">Open on Polymarket</a>` : ''}</div>`+
-        `<div data-leg="0"><span class="pl-live"></span></div></article>`; }).join('')+`</div><p class="hint" style="margin-top:8px">Today: ${tp.length} pick${tp.length===1?'':'s'}, ${sum.toFixed(2)}u${usd(sum)} staked. More are posted as they fit, until 30 minutes before each game.</p>`
+        `<div class="tp-meta">Bet <b>${usdC(b.stake)}</b> to win ${usdC(win)} · <span class="chip">${esc(segL(b.seg))}</span>${b.url? ` · <a href="${esc(b.url)}" target="_blank" rel="noopener">Open on Polymarket</a>` : ''}</div>`+
+        `<div data-leg="0"><span class="pl-live"></span></div></article>`; }).join('')+`</div><p class="hint" style="margin-top:8px">Today: ${tp.length} pick${tp.length===1?'':'s'}, ${usdC(sum)} bet. More are posted as they fit, until 30 minutes before each game.</p>`
       : `<p class="empty">${!plan.length? "Today's plan is made at the first update of the day." : !ok.length? `No picks today: nothing has earned a bet (the list under "What qualified today" shows why). Right now only NFL picks the model rates 10+ points over are betting, so picks come on NFL game days (Thursday, Sunday, Monday).` : etNow<from.padStart(5,'0')? `Picks are posted from ${from} AM ET.` : 'Nothing fits yet. Picks are posted as soon as one does, until 30 minutes before each game.'}</p>`;
     if(window.psaParlayLive) window.psaParlayLive.track(tp.map(b=>({legs: [b], res: b.res})), {root: 'r4Cards', note: 'r4Live'});   // live box scores (parlaylive.js)
-    const pp=PPall.filter(b=>b.day!==today).sort((a,b)=>b.day.localeCompare(a.day));
-    $('r4PostPastN').textContent= pp.length? `${pp.length} pick${pp.length===1?'':'s'}` : '';
-    $('r4PostPast').innerHTML= pp.length? pp.slice(0,300).map(b=>`<tr><td>${esc(b.day)}</td><td>${bet(b)}${thinTag(b)}</td><td class="n">${c(b.price)}</td><td class="n">${b.stake.toFixed(2)}u</td><td>${b.res? RES[b.res] : 'Pending'}</td>`+
-        `<td class="n ${cls(b.pnl)}">${b.pnl==null? '–' : u(b.pnl)}</td></tr>`).join('')
-      : `<tr class="ed-wait"><td colspan="6">None yet.</td></tr>`;
     // past picks, one month at a time: the bets behind the month-by-month table (the backtest until the posted picks began, then the posted picks)
     const PPd=d.posted||[], firstPd=PPd.length? PPd.reduce((a,b)=>b.day<a? b.day : a, PPd[0].day) : null;
     const all=[...((d.backtest||{}).bets||[]).filter(b=>!firstPd || b.day<firstPd).map(b=>({...b, bt:1})), ...PPd].filter(b=>b.day!==today).sort((a,b)=>b.day.localeCompare(a.day));
