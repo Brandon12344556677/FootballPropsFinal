@@ -86,9 +86,12 @@ POST_USD = 25.0      # dollars offered near the Polymarket price for the side (t
 # size moves the price (the numbers are in the encrypted file, as always). Bets made before the rule that don't meet it
 # are kept in the file, marked "thin", and left out of every record (stats).
 UNIT_USD = 100.0
-# Taker fees (Nov 30, 2026: the owner asked for them in the whole 4% track; the public website stays before fees).
-# Per order at price p: FEE x contracts x p x (1 - p), rounded up to the cent, the same coefficients as arbs.FEE.
-FEE = {"P": 0.05, "K": 0.07}
+# Fees (Nov 30, 2026: the owner asked for them in the whole 4% track; the public website stays before fees).
+# Per order at price p: FEE x contracts x p x (1 - p), rounded up to the cent. Polymarket US: 0, as the owner places
+# each pick as a limit order under the cheapest seller, which rests on the book and pays no fee (Polymarket US charges
+# takers 0.11 in the app below $10k a month, 0.10, 0.09, 0.0695 by volume: docs.polymarket.us/fees). Kalshi: its 0.07
+# taker fee, for picks priced on Kalshi.
+FEE = {"P": 0.0, "K": 0.07}
 BACKTEST_V = 5       # bump when the rule changes what the backtest would have bet: the frozen backtest is replayed once
 # (3, Nov 30, 2026: priced at px0, the first recorded price; 4, the same day: back to the lock price, as px0 was often
 # far below anything buyable at 11 AM: NBA edge picks averaged 49c at px0, 72c at 11 AM and 71c at the lock;

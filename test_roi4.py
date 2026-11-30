@@ -56,8 +56,17 @@ class CandidateTest(unittest.TestCase):
 
 class FeeTest(unittest.TestCase):
     """Taker fees in the whole 4% track (Nov 30, 2026): FEE x contracts x p x (1 - p), rounded up to the cent."""
+    def setUp(self):
+        self.saved = roi4.FEE
+        roi4.FEE = {"P": 0.05, "K": 0.07}      # the math, with a nonzero Polymarket fee
+
+    def tearDown(self):
+        roi4.FEE = self.saved
+
+    def test_owner_pays_no_polymarket_fee(self):
+        self.assertEqual(self.saved, {"P": 0.0, "K": 0.07})   # limit orders on Polymarket US; Kalshi's taker fee
+
     def test_fee_math(self):
-        self.assertEqual(roi4.FEE, {"P": 0.05, "K": 0.07})
         self.assertEqual(roi4.fee_units(1.0, 0.50, "P"), 0.025)        # $100 at 50c on Polymarket US: $2.50
         self.assertEqual(roi4.fee_units(1.0, 0.50, "K"), 0.035)        # on Kalshi: $3.50
         self.assertEqual(roi4.fee_units(0.33, 0.61, "P"), 0.0065)      # $0.6435 rounds up to $0.65
@@ -219,15 +228,15 @@ class GradeTest(unittest.TestCase):
     def test_settle(self):
         b = self.bet(stake=1.0)
         self.assertTrue(roi4.grade([b], {b["key"]: "hit"}, "2026-11-16"))
-        self.assertAlmostEqual(b["pnl"], 0.45 / 0.55 - 0.0225, places=3)   # after the taker fee: 0.05 x (1 - 0.55) of the stake
-        self.assertEqual(b["fee"], 0.0225)
+        self.assertAlmostEqual(b["pnl"], 0.45 / 0.55, places=3)          # a Polymarket limit order: no fee
+        self.assertEqual(b["fee"], 0.0)
         self.assertFalse(roi4.grade([b], {b["key"]: "miss"}, "2026-11-16"))   # graded once, never rewritten
         m = self.bet(stake=0.6)
         roi4.grade([m], {m["key"]: "miss"}, "2026-11-16")
-        self.assertEqual((m["res"], m["pnl"]), ("miss", -0.6135))           # the stake and its $1.35 fee
+        self.assertEqual((m["res"], m["pnl"]), ("miss", -0.6))
         v = self.bet()
         roi4.grade([v], {v["key"]: "push"}, "2026-11-16")
-        self.assertEqual((v["res"], v["pnl"]), ("void", -0.0225))           # the stake comes back, the fee doesn't
+        self.assertEqual((v["res"], v["pnl"]), ("void", 0.0))
 
     def test_old_ungraded_void(self):
         b = self.bet()
