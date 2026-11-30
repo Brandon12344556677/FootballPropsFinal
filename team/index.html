@@ -573,6 +573,13 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     <p class="hint">Paper bets. 1 unit = 1% of a 100-unit bank; the goal is a <b>4%+ ROI every month</b>: at least 4% back on whatever was bet that month (units won ÷ units bet). Bank = units won as a share of the 100-unit bank. Dollar amounts are what you'd have made at <b id="r4DpuNote">$100</b> a unit (change it under Today's picks).</p>
     <div class="kpis kpis5" id="r4Top" aria-label="Today's and monthly results"></div>
     <p class="hint" id="r4Depth"></p>
+    <h3 class="subh">The $5,000 month</h3>
+    <p class="hint" id="r4DadNote"></p>
+    <div class="kpis" id="r4Dad" aria-label="The $5,000 month"></div>
+    <div class="edwrap" style="margin-top:10px"><table class="edges"><thead><tr><th>Month</th><th class="n">Started</th><th class="n">Ended</th><th class="n">Profit (yours)</th><th class="n">Return on the $5,000</th><th class="n">Lowest</th><th class="n">Bets</th><th class="n">Skipped, no cash</th></tr></thead><tbody id="r4DadRows"></tbody></table></div>
+    <details class="plpast"><summary><span>Day by day this month</span><span class="label" id="r4DadDaysN"></span></summary>
+    <div class="edwrap"><table class="edges"><thead><tr><th>Day</th><th class="n">Bets</th><th class="n">Put in</th><th class="n">Won / lost</th><th class="n">Bank after</th><th class="n">Skipped, no cash</th></tr></thead><tbody id="r4DadDays"></tbody></table></div>
+    </details>
     <h3 class="subh">Today's picks <small class="hint" id="r4PostWhen"></small></h3>
     <p class="r4-note"><b>Buy each pick at the price it was posted at.</b> Picks go up from 11 AM ET (a few later in the day, as they fit), each with the Polymarket price at that moment, and the record below is graded at exactly that price. Buy when it's posted, at that price or lower.</p>
     <p class="hint" id="r4PostNote"></p>
@@ -1650,6 +1657,23 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     const fin=sm.filter(m=>m.month<thisMonth), mroi=m=>m.roi||0, best=fin.length? fin.reduce((a,m)=>mroi(m)>mroi(a)? m : a) : null, worst=fin.length? fin.reduce((a,m)=>mroi(m)<mroi(a)? m : a) : null;
     const fs=fin.reduce((a,m)=>a+m.staked,0), fp=fin.reduce((a,m)=>a+m.pnl,0);
     const mk=(k,m,s)=>[k, m? pct(m.roi) : '–', m? s(m) : 'no finished month yet', m? cls(m.roi) : '', m? m.pnl : null];
+    // the $5,000 month (roi4.dad_bank): the posted picks bought with $5,000 at the start of each month, no more money added
+    const DB=d.dad_bank||{months:[]}, S0=DB.start||5000, UD=DB.unit||100, dm=DB.months||[], dcur=dm.find(m=>m.month===thisMonth);
+    const usd0=v=>'$'+Math.round(v).toLocaleString('en-US'), usdS=v=>(v>=0?'+':'−')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US');
+    $('r4DadNote').textContent=`Every month starts with ${usd0(S0)} and no more money goes in. Each posted pick is bought at its posted price, ${usd0(UD)} a unit, in the order posted; a pick is skipped when the cash isn't there (money riding on open bets counts as spent). Winnings come back once the game is graded. Whatever is above ${usd0(S0)} at the end of the month is the profit.`;
+    $('r4Dad').innerHTML=[
+      ['Bank now', dcur? usd0(dcur.end) : usd0(S0), dcur? `started ${mname(thisMonth)} at ${usd0(S0)}${dcur.riding? ` · ${usd0(dcur.riding)} riding on open bets` : ''}` : 'no posted picks this month yet', dcur? cls(dcur.profit) : ''],
+      ['Profit this month', dcur? usdS(dcur.profit) : '–', dcur? `${pct(dcur.roi)} on the ${usd0(S0)}${dcur.on_staked!=null? ` · ${pct(dcur.on_staked)} ROI on ${usd0(dcur.staked)} bet` : ''}` : 'yours to keep at the end of the month', dcur? cls(dcur.profit) : ''],
+      ['Lowest point', dcur? usd0(dcur.low) : '–', dcur? (dcur.low<S0? `${usdS(dcur.low-S0)} from the start, the worst it got` : 'never below the start') : 'the worst the bank got this month', dcur && dcur.low<S0? 'down' : ''],
+      ['Bets', dcur? String(dcur.bets) : '–', dcur? `${dcur.skipped? `${dcur.skipped} skipped for lack of cash` : 'none skipped for lack of cash'}` : 'posted picks bought this month', dcur && dcur.skipped? 'down' : '']
+    ].map(([k,v,t,cl])=>`<div class="kpi"><span class="label">${k}</span><span class="v ${cl}">${v}</span><span class="s">${t}</span></div>`).join('');
+    $('r4DadRows').innerHTML= dm.length? dm.slice().reverse().map(m=>`<tr><td>${esc(mname(m.month))}${m.month===thisMonth? ' <small>so far</small>' : ''}</td><td class="n">${usd0(m.start)}</td><td class="n">${usd0(m.end)}</td>`+
+      `<td class="n ${cls(m.profit)}"><b>${usdS(m.profit)}</b></td><td class="n ${cls(m.roi)}">${pct(m.roi)}</td><td class="n ${m.low<m.start? 'down' : ''}">${usd0(m.low)}</td><td class="n">${m.bets}</td><td class="n">${m.skipped||'–'}</td></tr>`).join('')
+      : `<tr class="ed-wait"><td colspan="8">Starts with the first posted pick.</td></tr>`;
+    const dd=dcur? dcur.days : [];
+    $('r4DadDaysN').textContent= dd.length? `${dd.length} day${dd.length===1?'':'s'}` : '';
+    $('r4DadDays').innerHTML= dd.length? dd.slice().reverse().map(x=>`<tr><td>${esc(x.day)}</td><td class="n">${x.bets}</td><td class="n">${usd0(x.staked)}</td><td class="n ${cls(x.pnl)}">${usdS(x.pnl)}</td><td class="n">${usd0(x.bal)}</td><td class="n">${x.skipped||'–'}</td></tr>`).join('')
+      : `<tr class="ed-wait"><td colspan="6">No posted picks this month yet.</td></tr>`;
     // today: the day's at-lock bets (the ones the monthly record counts), graded ones only, so the number isn't a guess before games end
     const tdy=(d.bets||[]).filter(b=>b.day===today && !b.thin), tg=tdy.filter(b=>b.res==='hit'||b.res==='miss'), tOpen=tdy.filter(b=>!b.res).length, tVoid=tdy.filter(b=>b.res==='void').length;
     const tSt=tg.reduce((a,b)=>a+b.stake,0), tPn=tg.reduce((a,b)=>a+(b.pnl||0),0), tRoi=tSt? tPn/tSt : null;
