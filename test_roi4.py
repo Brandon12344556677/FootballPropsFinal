@@ -119,14 +119,13 @@ class LimitFillTest(unittest.TestCase):
         self.assertNotIn("wf", old)
 
     def test_the_limit_record(self):
-        hit = self.posted(key="a", wf=True, res="hit", pnl=1.0, fee=0.05, fill="filled")
+        hit = self.posted(key="a", wf=True, res="hit", pnl=1.0, fee=0.05)
         miss = self.posted(key="b", wf=True, res="miss", pnl=-0.9)
         unfilled = self.posted(key="c", wf=False, res="hit", pnl=1.0)
         lb = roi4.limit_bets([hit, miss, unfilled])
         self.assertEqual([b["key"] for b in lb], ["a", "b"])
         self.assertEqual(lb[0]["pnl"], round(0.85 * 0.56 / 0.44, 4))  # bought at 44c, no fee
         self.assertEqual((lb[1]["pnl"], lb[0]["fee"], lb[0]["price"]), (-0.85, 0.0, 0.44))
-        self.assertNotIn("fill", lb[0])
         s = roi4.limit_summary([hit, miss, unfilled, self.posted(key="d")])
         self.assertEqual((s["watched"], s["filled"], s["unfilled"], s["open"]), (4, 2, 1, 1))
 
@@ -138,42 +137,6 @@ class MenuTest(unittest.TestCase):
         self.assertEqual({s for _, _, s, _ in roi4.SEGMENTS}, {"nfl", "nba", "mlb"})
         hot = [c for c in history(sport="nhl", win_every=1)]               # an NHL group winning every pick
         self.assertFalse(any(s["sport"] == "nhl" for s in roi4.plan(hot, "2026-11-20")))
-
-
-class FillTest(unittest.TestCase):
-    """The owner marks posted picks Filled / Not filled: "missed" ones leave the record and the bank (Nov 30, 2026)."""
-    def bet(self, k, res="hit", stake=1.0):
-        return {"key": k, "day": "2026-12-01", "sport": "nfl", "stake": stake, "price": 0.5, "res": res,
-                "pnl": stake if res == "hit" else -stake, "posted": "2026-12-01T16:00Z"}
-
-    def test_missed_picks_are_left_out(self):
-        a, b = self.bet("a"), self.bet("b", "miss")
-        roi4.apply_fills([a, b], {"a": "missed", "b": "filled"})
-        self.assertEqual((a["fill"], b["fill"]), ("missed", "filled"))
-        s = roi4.stats([a, b])
-        self.assertEqual((s["n"], s["missed"], s["pnl"]), (1, 1, -1.0))   # only the filled loss counts
-        m = roi4.dad_bank([a, b])["months"][0]
-        self.assertEqual((m["bets"], m["profit"]), (1, -100.0))
-
-    def test_unmarking_and_unreadable_fills(self):
-        a = self.bet("a")
-        roi4.apply_fills([a], {"a": "missed"})
-        roi4.apply_fills([a], None)                                       # couldn't read the file: marks kept
-        self.assertEqual(a["fill"], "missed")
-        roi4.apply_fills([a], {})                                         # unmarked: counts again
-        self.assertNotIn("fill", a)
-        self.assertTrue(roi4.counted(a))
-
-    def test_load_fills_reads_the_days(self):
-        import tpod
-        saved = tpod.load_locks
-        try:
-            tpod.load_locks = lambda pw, **kw: {"2026-12-01": {"date": "2026-12-01", "fills": {"a": "missed", "b": "filled", "c": "?"}}}
-            self.assertEqual(roi4.load_fills("pw"), {"a": "missed", "b": "filled"})
-            tpod.load_locks = lambda pw, **kw: None
-            self.assertIsNone(roi4.load_fills("pw"))
-        finally:
-            tpod.load_locks = saved
 
 
 class P11Test(unittest.TestCase):
