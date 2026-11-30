@@ -59,7 +59,7 @@ README.md has the full feature tour; this file is the working rules.
   what the team buys by hand, its own record and edge-tracker row "roi4-posted". `dad_bank` (since Nov 30, 2026): the posted picks bought with a real bankroll, $5,000 at the start of each month
   (`START_USD`, no money added, the profit kept), `UNIT_USD` a unit in posted order, a pick skipped when the cash isn't free (open bets tie it up);
   the tab's "The $5,000 month". The at-lock bets (at the lock price) are kept
-  only as a comparison under More detail. `season` = the backtest until the posted picks began, then the posted picks: the tab's headline.
+  only as a comparison under More detail. `season` = the backtest until the posted picks began, then the posted picks. The tab's headline (tiles, month table, Past picks) is `dad_bank_all`: those same bets through the $5,000-a-month bank, skipped bets marked (since Nov 30, 2026).
   Depth (since Nov 27, 2026): every bet, at-lock or posted, needs its whole stake in dollars offered within 2c on its exchange
   (`UNIT_USD` = $100 a unit, the owner's size; `deep_enough`). Older bets that broke it are kept, marked "thin" (`mark_thin`) and
   left out of every record and the edge tracker; `BACKTEST_V` bumps replay the frozen backtest once under a changed rule.

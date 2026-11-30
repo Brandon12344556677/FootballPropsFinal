@@ -413,6 +413,8 @@ class DadBankTest(unittest.TestCase):
                 self.b("2026-12-02", 5.0, "hit", posted="17:00")]
         m = roi4.dad_bank(bets)["months"][0]
         self.assertEqual((m["bets"], m["skipped"], m["low"], m["end"]), (2, 1, 1000.0, 1500.0))
+        self.assertEqual(m["skip"], [bets[1]["key"]])                     # the skipped bet, by key (Past picks marks it)
+        self.assertEqual(m["on_staked"], round(-3500 / 4500, 4))           # ROI on the $4,500 that won or lost
 
     def test_open_bets_tie_up_cash_and_each_day_spends_in_posted_order(self):
         bets = [self.b("2026-12-01", 30.0, None), self.b("2026-12-02", 15.0, "hit", posted="16:00"),
