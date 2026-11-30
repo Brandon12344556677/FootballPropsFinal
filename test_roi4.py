@@ -87,6 +87,15 @@ class FeeTest(unittest.TestCase):
         self.assertNotIn("fee", open_bet)                               # settle() charges it when graded
 
 
+class MenuTest(unittest.TestCase):
+    def test_no_nhl_or_tennis(self):
+        # Nov 30, 2026: the owner took NHL and tennis out of the rule (they lost at every price and fee tested)
+        self.assertEqual(roi4.RULE_SPORTS, ["nfl", "nba", "mlb"])
+        self.assertEqual({s for _, _, s, _ in roi4.SEGMENTS}, {"nfl", "nba", "mlb"})
+        hot = [c for c in history(sport="nhl", win_every=1)]               # an NHL group winning every pick
+        self.assertFalse(any(s["sport"] == "nhl" for s in roi4.plan(hot, "2026-11-20")))
+
+
 class FillTest(unittest.TestCase):
     """The owner marks posted picks Filled / Not filled: "missed" ones leave the record and the bank (Nov 30, 2026)."""
     def bet(self, k, res="hit", stake=1.0):

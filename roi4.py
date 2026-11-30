@@ -55,6 +55,9 @@ ET = ZoneInfo("America/New_York")
 UTC = datetime.timezone.utc
 FILES = edge_report.FILES
 SPORTS = ["nfl", "nba", "nhl", "mlb", "tennis"]
+# The sports the rule may bet (Nov 30, 2026: NHL and tennis out, the owner's call: they lost at every price and fee
+# tested, and NHL's only qualifying stretches were hot streaks that lost). Their picks are still read and graded.
+RULE_SPORTS = ["nfl", "nba", "mlb"]
 SPORT_NAME = {"nfl": "NFL", "nba": "NBA", "nhl": "NHL", "mlb": "MLB", "tennis": "Tennis"}
 
 TARGET = 0.04        # 4% back on every unit staked: what a day or a bet is judged against
@@ -93,11 +96,11 @@ UNIT_USD = 100.0
 # cheapest seller pays none but may not fill: set "P" to 0 once real limit orders are placed and marked Filled).
 # Kalshi's 0.07 is kept for reference; every bet is priced on Polymarket US since Nov 30, 2026.
 FEE = {"P": 0.11, "K": 0.07}
-BACKTEST_V = 6       # bump when the rule changes what the backtest would have bet: the frozen backtest is replayed once
+BACKTEST_V = 7       # bump when the rule changes what the backtest would have bet: the frozen backtest is replayed once
 # (3, Nov 30, 2026: priced at px0, the first recorded price; 4, the same day: back to the lock price, as px0 was often
 # far below anything buyable at 11 AM: NBA edge picks averaged 49c at px0, 72c at 11 AM and 71c at the lock;
 # 5, the same day: taker fees taken out of every bet and of the returns segments are judged on;
-# 6, the same day: Polymarket US prices only, with its 0.11 app taker fee)
+# 6, the same day: Polymarket US prices only, with its 0.11 app taker fee; 7: NHL and tennis out of the menu)
 SPORT_DATA = {"nfl": "data.json", "nba": "nba.json", "nhl": "nhl.json", "mlb": "mlb.json", "tennis": "tennis.json"}
 
 
@@ -109,7 +112,7 @@ def segments():
     """The fixed menu: (key, label, sport, test). Kept short on purpose: the more segments tried, the more
     of them look good by luck."""
     out = []
-    for s in SPORTS:
+    for s in RULE_SPORTS:
         out += [(f"{s}-edge", f"{SPORT_NAME[s]} picks the model rates {round(EDGE_MIN * 100)}+ points over the price", s,
                  lambda c: c["prob"] - c["pr"] >= EDGE_MIN),
                 (f"{s}-value", f"{SPORT_NAME[s]} Value spots", s, lambda c: "V" in c["lists"]),
