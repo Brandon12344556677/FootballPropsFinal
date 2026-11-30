@@ -85,7 +85,8 @@ POST_USD = 25.0      # dollars offered near the Polymarket price for the side (t
 # size moves the price (the numbers are in the encrypted file, as always). Bets made before the rule that don't meet it
 # are kept in the file, marked "thin", and left out of every record (stats).
 UNIT_USD = 100.0
-BACKTEST_V = 2       # bump when the rule changes what the backtest would have bet: the frozen backtest is replayed once
+BACKTEST_V = 3       # bump when the rule changes what the backtest would have bet: the frozen backtest is replayed once
+# (3, Nov 30, 2026: priced at the suggested price, px0, not the lock)
 SPORT_DATA = {"nfl": "data.json", "nba": "nba.json", "nhl": "nhl.json", "mlb": "mlb.json", "tennis": "tennis.json"}
 
 
@@ -123,15 +124,20 @@ def candidate(sport, p):
         return None
     if not depth.real_price(p):
         return None
-    pr = frac(p.get("price"))
-    if pr is None or not 0.10 <= pr <= 0.99:
+    # The owner buys when a pick is suggested (Nov 30, 2026: "I place the bets at 11 AM"), so every candidate is priced at
+    # the first price the site recorded it at (px0), the lock price only when there is none. "pl" keeps the lock price
+    # for the at-lock comparison bets.
+    pl = frac(p.get("price"))
+    p0 = frac(p.get("px0"))
+    pr = p0 if p0 is not None and 0.10 <= p0 <= 0.99 else pl
+    if pr is None or not 0.10 <= pr <= 0.99 or pl is None:
         return None
     day = edge_report.et_day(p)
     if not day or (sport == "nhl" and day < edge_report.NHL_REGULAR):
         return None
     return {"key": pick_key(sport, p), "sport": sport, "day": day, "gid": p.get("gid"), "pid": p.get("pid"),
             "player": p.get("player"), "stat": p.get("stat"), "line": p.get("line"), "side": p.get("side") or "over",
-            "pr": pr, "prob": float(p["prob"]), "lists": p.get("lists") or "", "vn": p.get("vn"),
+            "pr": pr, "pl": pl, "prob": float(p["prob"]), "lists": p.get("lists") or "", "vn": p.get("vn"),
             "start": p.get("start"), "lk": p.get("lk"), "res": p.get("res"),
             # for the methods study (roi4_study.py): both exchanges' prices and depth, the first and closing price, the model's range
             "pp": frac(p.get("pp")), "kp": frac(p.get("kp")), "pd": p.get("pd"), "kd": p.get("kd"),
@@ -597,9 +603,13 @@ def dad_banks_backtest(state):
 
 
 def season_stats(state):
-    """The at-lock record from the start of the backtest: the backtest's bets, then the live ones (each tagged)."""
-    bt = [dict(b, src="backtest") for b in (state.get("backtest") or {}).get("bets") or []]
-    return stats(bt + [dict(b, src="live") for b in state.get("bets") or []])
+    """The record from the start of the backtest, all at the price a pick was suggested at: the backtest's bets (at
+    each pick's first recorded price) until the posted picks began, then the posted picks (at the posted price).
+    Before Nov 30, 2026 this was the backtest and the live at-lock bets."""
+    bt = (state.get("backtest") or {}).get("bets") or []
+    posted = state.get("posted") or []
+    first = min((b["day"] for b in posted), default=None)
+    return stats([dict(b, src="backtest") for b in bt if first is None or b["day"] < first] + [dict(b, src="live") for b in posted])
 
 
 def update(state, cands, now, meta=None, results=None, depths=None):
@@ -629,7 +639,8 @@ def update(state, cands, now, meta=None, results=None, depths=None):
     if today not in plans:
         plans[today] = slim_plan(plan(graded, today))
     post(state, cands, now, meta)
-    state["bets"] += choose([c for c in cands if c["day"] == today and bettable(c, now)], plans[today], state["bets"])
+    # the at-lock comparison bets stay at the lock price (not shown on the tab's main view since Nov 30, 2026)
+    state["bets"] += choose([dict(c, pr=c["pl"]) for c in cands if c["day"] == today and bettable(c, now)], plans[today], state["bets"])
     by_key = {c["key"]: c for c in cands}
     for b in state["bets"]:   # pending bets made before Nov 23, 2026 lack the game details the live tracker needs
         c = by_key.get(b["key"])

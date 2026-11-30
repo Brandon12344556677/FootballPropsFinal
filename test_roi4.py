@@ -44,12 +44,18 @@ class CandidateTest(unittest.TestCase):
 
     def test_nfl_cents_and_day(self):
         c = roi4.candidate("nfl", pick(price=55, px0=54, start=None, date="2026-11-16"))
-        self.assertAlmostEqual(c["pr"], 0.55)
+        self.assertAlmostEqual(c["pr"], 0.54)    # bought at the suggested price (px0), Nov 30, 2026
+        self.assertAlmostEqual(c["pl"], 0.55)    # the lock price, kept for the at-lock comparison
         self.assertEqual(c["day"], "2026-11-16")
 
+    def test_suggested_price_else_the_lock(self):
+        self.assertEqual(roi4.candidate("nfl", pick(price=0.60, px0=0.50))["pr"], 0.50)
+        self.assertEqual(roi4.candidate("nfl", pick(price=0.60, px0=None))["pr"], 0.60)      # no first price recorded
+        self.assertEqual(roi4.candidate("nfl", pick(price=0.30, px0=0.08))["pr"], 0.30)      # a first price under 10c: the lock price
+
     def test_dedupe_keeps_best_line(self):
-        a = cand(line=3.5, price=0.70, prob=0.80)
-        b = cand(line=4.5, price=0.55, prob=0.72)
+        a = cand(line=3.5, price=0.70, px0=0.70, prob=0.80)
+        b = cand(line=4.5, price=0.55, px0=0.55, prob=0.72)
         other = cand(pid="P2")
         kept = roi4.dedupe([a, b, other])
         self.assertEqual(len(kept), 2)
@@ -305,7 +311,7 @@ class PostTest(unittest.TestCase):
         roi4.update(st, past + [dict(c, res="hit")], self.NOW + datetime.timedelta(hours=6), self.META)
         self.assertEqual(st["posted"][0]["res"], "hit")
         self.assertEqual(st["posted_stats"]["n"], 1)
-        self.assertEqual(st["season"]["n"], st["backtest"]["stats"]["n"])   # season = backtest + live at-lock bets (none yet)
+        self.assertEqual(st["season"]["n"], st["backtest"]["stats"]["n"] + 1)   # season = backtest + the posted picks (Nov 30, 2026)
         rows = edge_report.roi4_rows(st, "posted", "roi4-posted")
         self.assertEqual([r["sport"] for r in rows], ["roi4-posted"])
 
