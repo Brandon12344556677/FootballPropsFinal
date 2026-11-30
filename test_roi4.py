@@ -14,6 +14,7 @@ def pick(**kw):
          "pd": 5000, "kd": 5000,   # dollars offered within 2c: deep enough for any stake
          "date": "2026-11-15", "start": "2026-11-15T18:00Z", "lk": None, "res": None}
     p.update(kw)
+    p.setdefault("pp", p["price"])    # Polymarket's price for the side: every candidate is priced there (Nov 30, 2026)
     return p
 
 
@@ -38,7 +39,7 @@ def history(sport="nfl", days=12, per_day=30, win_every=2, price=0.55, prob=0.70
 class CandidateTest(unittest.TestCase):
     def test_only_buyable_picks(self):
         self.assertIsNotNone(roi4.candidate("nfl", pick()))
-        for bad in ({"th": 1}, {"vn": None}, {"hd": "X (day-to-day)"}, {"pj": 1}, {"prob": None}, {"src": "sim"},
+        for bad in ({"pp": None}, {"pd": 10}, {"hd": "X (day-to-day)"},     # no Polymarket price; under $25 offered there {"pj": 1}, {"prob": None}, {"src": "sim"},
                     {"price": 0.05, "px0": 0.05}, {"price": 0.80, "px0": 0.30}, {"price": None}):
             self.assertIsNone(roi4.candidate("nfl", pick(**bad)), bad)
 
@@ -63,8 +64,8 @@ class FeeTest(unittest.TestCase):
     def tearDown(self):
         roi4.FEE = self.saved
 
-    def test_owner_pays_no_polymarket_fee(self):
-        self.assertEqual(self.saved, {"P": 0.0, "K": 0.07})   # limit orders on Polymarket US; Kalshi's taker fee
+    def test_paper_pays_the_app_taker_fee(self):
+        self.assertEqual(self.saved, {"P": 0.11, "K": 0.07})  # bought at the posted price in the app, below $10k a month
 
     def test_fee_math(self):
         self.assertEqual(roi4.fee_units(1.0, 0.50, "P"), 0.025)        # $100 at 50c on Polymarket US: $2.50
@@ -228,15 +229,15 @@ class GradeTest(unittest.TestCase):
     def test_settle(self):
         b = self.bet(stake=1.0)
         self.assertTrue(roi4.grade([b], {b["key"]: "hit"}, "2026-11-16"))
-        self.assertAlmostEqual(b["pnl"], 0.45 / 0.55, places=3)          # a Polymarket limit order: no fee
-        self.assertEqual(b["fee"], 0.0)
+        self.assertAlmostEqual(b["pnl"], 0.45 / 0.55 - 0.0495, places=3)   # Polymarket's app taker fee: 0.11 x (1 - 0.55)
+        self.assertEqual(b["fee"], 0.0495)
         self.assertFalse(roi4.grade([b], {b["key"]: "miss"}, "2026-11-16"))   # graded once, never rewritten
         m = self.bet(stake=0.6)
         roi4.grade([m], {m["key"]: "miss"}, "2026-11-16")
-        self.assertEqual((m["res"], m["pnl"]), ("miss", -0.6))
+        self.assertEqual((m["res"], m["pnl"]), ("miss", -0.6297))          # the stake and its $2.97 fee
         v = self.bet()
         roi4.grade([v], {v["key"]: "push"}, "2026-11-16")
-        self.assertEqual((v["res"], v["pnl"]), ("void", 0.0))
+        self.assertEqual((v["res"], v["pnl"]), ("void", -0.0495))          # the stake comes back, the fee doesn't
 
     def test_old_ungraded_void(self):
         b = self.bet()
@@ -250,7 +251,7 @@ class ThinAfterBetTest(unittest.TestCase):
     def test_a_pick_that_goes_thin_still_grades(self):
         # the Nov 26, 2026 case: posted at 44c, then thin at the lock (th 1, no depth), graded hit in the picks file
         b = roi4.choose([cand()], PLAN, [])[0]
-        thin = pick(th=1, res="hit")
+        thin = pick(pd=None, res="hit")                                # no depth recorded at the lock
         self.assertIsNone(roi4.candidate("nfl", thin))                 # no longer a candidate...
         doc = {"cols": list(thin), "picks": [list(thin.values())]}
         results = roi4.all_results({"nfl": doc})
@@ -287,8 +288,9 @@ class DepthTest(unittest.TestCase):
         self.assertEqual(len(ok), 1)
         self.assertEqual(ok[0]["depth"], 100.0)
         self.assertEqual(roi4.choose([cand(pd=99)], PLAN, []), [])   # a dollar short: no bet
-        self.assertEqual(roi4.choose([cand(pd=None)], PLAN, []), [])  # depth not recorded: no bet
-        self.assertEqual(len(roi4.choose([cand(vn="K", pd=None, kd=300)], PLAN, [])), 1)   # Kalshi bets use Kalshi's depth
+        self.assertEqual(roi4.choose([dict(cand(), pd=None)], PLAN, []), [])   # depth not recorded: no bet
+        self.assertEqual(cand(vn="K", kp=0.50)["pr"], 0.55)              # priced on Polymarket even when Kalshi was cheaper
+        self.assertEqual(cand(vn="K")["vn"], "P")
 
     def test_old_thin_bets_are_left_out_of_the_record(self):
         deep, thin = roi4.choose([cand()], PLAN, [])[0], roi4.choose([cand(pid="P2")], PLAN, [])[0]
@@ -391,10 +393,12 @@ class PostTest(unittest.TestCase):
     def test_only_buyable_on_polymarket_and_not_too_late(self):
         st = self.state()
         base = dict(date="2026-11-15", start="2026-11-15T18:00Z", prob=0.70)
-        for bad in ({"pp": None}, {"pp": 0.55, "pd": 10}, {"pp": 0.55, "pd": 400, "lk": "2026-11-15T17:35Z"},
+        for bad in ({"pp": 0.55, "pd": 400, "lk": "2026-11-15T17:35Z"},
                     {"pp": 0.55, "pd": 400, "start": "2026-11-15T16:20Z"}, {"pp": 0.65, "pd": 400},     # 15 minutes away; 5 points over only
                     {"pp": 0.55, "pd": 400, "date": "2026-11-16", "start": "2026-11-16T18:00Z"}):
             self.assertEqual(roi4.post(st, [cand(**dict(base, **bad))], self.NOW, self.META), [], bad)
+        for bad in ({"pp": None}, {"pd": 10}):                            # no Polymarket price, or under $25 there: not even a candidate
+            self.assertIsNone(roi4.candidate("nfl", pick(**dict(base, **bad))), bad)
 
     def test_graded_and_counted_apart(self):
         c = cand(date="2026-11-15", start="2026-11-15T18:00Z", pp=0.55, pd=400, prob=0.70)

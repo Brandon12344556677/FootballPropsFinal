@@ -87,15 +87,17 @@ POST_USD = 25.0      # dollars offered near the Polymarket price for the side (t
 # are kept in the file, marked "thin", and left out of every record (stats).
 UNIT_USD = 100.0
 # Fees (Nov 30, 2026: the owner asked for them in the whole 4% track; the public website stays before fees).
-# Per order at price p: FEE x contracts x p x (1 - p), rounded up to the cent. Polymarket US: 0, as the owner places
-# each pick as a limit order under the cheapest seller, which rests on the book and pays no fee (Polymarket US charges
-# takers 0.11 in the app below $10k a month, 0.10, 0.09, 0.0695 by volume: docs.polymarket.us/fees). Kalshi: its 0.07
-# taker fee, for picks priced on Kalshi.
-FEE = {"P": 0.0, "K": 0.07}
-BACKTEST_V = 5       # bump when the rule changes what the backtest would have bet: the frozen backtest is replayed once
+# Per order at price p: FEE x contracts x p x (1 - p), rounded up to the cent. Polymarket US: 0.11, its app taker fee
+# below $10k a month (0.10, 0.09, 0.0695 above: docs.polymarket.us/fees). The track is a paper proof of concept, so it
+# assumes each pick is bought at the posted price, which always fills and pays the taker fee (a limit order under the
+# cheapest seller pays none but may not fill: set "P" to 0 once real limit orders are placed and marked Filled).
+# Kalshi's 0.07 is kept for reference; every bet is priced on Polymarket US since Nov 30, 2026.
+FEE = {"P": 0.11, "K": 0.07}
+BACKTEST_V = 6       # bump when the rule changes what the backtest would have bet: the frozen backtest is replayed once
 # (3, Nov 30, 2026: priced at px0, the first recorded price; 4, the same day: back to the lock price, as px0 was often
 # far below anything buyable at 11 AM: NBA edge picks averaged 49c at px0, 72c at 11 AM and 71c at the lock;
-# 5, the same day: taker fees taken out of every bet and of the returns segments are judged on)
+# 5, the same day: taker fees taken out of every bet and of the returns segments are judged on;
+# 6, the same day: Polymarket US prices only, with its 0.11 app taker fee)
 SPORT_DATA = {"nfl": "data.json", "nba": "nba.json", "nhl": "nhl.json", "mlb": "mlb.json", "tennis": "tennis.json"}
 
 
@@ -127,25 +129,27 @@ def candidate(sport, p):
     """A recorded pick as a bet candidate, or None if it couldn't really have been bought."""
     if p.get("src") != "live" or p.get("prob") is None:
         return None
-    if p.get("th") or p.get("vn") not in ("P", "K") or p.get("hd") or p.get("pj"):
-        return None            # thin (<$25 offered), no venue, waiting on injury news, unconfirmed price jump
+    if p.get("hd") or p.get("pj"):
+        return None            # waiting on injury news, unconfirmed price jump
+    # Polymarket US only (Nov 30, 2026: the owner bets there): its price for the side, POST_USD+ offered near it;
+    # deep_enough() then asks for the whole stake within 2c of that price
+    pp = frac(p.get("pp"))
+    if pp is None or not 0.10 <= pp <= 0.99 or (p.get("pd") or 0) < POST_USD:
+        return None
     if sport in ("nhl", "mlb") and depth.unchecked(p):
         return None
     if not depth.real_price(p):
         return None
-    # The owner buys at 11 AM ET (Nov 30, 2026). A candidate is priced at the lock price here, the closest stand-in for
-    # 11 AM (prices barely move after 11 AM); update() swaps in the price recorded at 11 AM (state["p11"], record_p11)
-    # wherever there is one. "pl" keeps the lock price for the at-lock comparison bets.
-    pl = frac(p.get("price"))
-    pr = pl
-    if pr is None or not 0.10 <= pr <= 0.99:
-        return None
+    # The owner buys at 11 AM ET (Nov 30, 2026). A candidate is priced at Polymarket's last price before the lock, the
+    # closest stand-in for 11 AM (prices barely move after 11 AM); update() swaps in the price recorded at 11 AM
+    # (state["p11"], record_p11) wherever there is one. "pl" keeps it for the at-lock comparison bets.
+    pl = pr = pp
     day = edge_report.et_day(p)
     if not day or (sport == "nhl" and day < edge_report.NHL_REGULAR):
         return None
     return {"key": pick_key(sport, p), "sport": sport, "day": day, "gid": p.get("gid"), "pid": p.get("pid"),
             "player": p.get("player"), "stat": p.get("stat"), "line": p.get("line"), "side": p.get("side") or "over",
-            "pr": pr, "pl": pl, "prob": float(p["prob"]), "lists": p.get("lists") or "", "vn": p.get("vn"),
+            "pr": pr, "pl": pl, "prob": float(p["prob"]), "lists": p.get("lists") or "", "vn": "P",
             "start": p.get("start"), "lk": p.get("lk"), "res": p.get("res"),
             # for the methods study (roi4_study.py): both exchanges' prices and depth, the first and closing price, the model's range
             "pp": frac(p.get("pp")), "kp": frac(p.get("kp")), "pd": p.get("pd"), "kd": p.get("kd"),
