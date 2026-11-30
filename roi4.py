@@ -391,8 +391,7 @@ def grade(bets, results, today):
 def stats(bets, days_planned=()):
     """Every number the tab shows, from graded bets."""
     thin = sum(1 for b in bets if b.get("thin"))
-    missed = sum(1 for b in bets if b.get("fill") == "missed")
-    bets = [b for b in bets if counted(b)]   # thin (made before the depth rule) and not-filled bets: left out of every record
+    bets = [b for b in bets if not b.get("thin")]   # bets made before the depth rule that broke it: left out of every record
     done = [b for b in bets if b.get("res") in ("hit", "miss")]
     byday = {}
     for b in done:
@@ -441,7 +440,7 @@ def stats(bets, days_planned=()):
         "best_day": rois[-1] if rois else None, "worst_day": rois[0] if rois else None,
         "median_day": rois[len(rois) // 2] if rois else None,
         "max_dd": round(dd, 2), "losing_days_run": worst_run, "losing_bets_run": loss_streak,
-        "voids": sum(1 for b in bets if b.get("res") == "void"), "thin": thin, "missed": missed,
+        "voids": sum(1 for b in bets if b.get("res") == "void"), "thin": thin,
         "by_sport": {k: {"n": v["n"], "hit": round(v["hit"] / v["n"], 4), "staked": round(v["staked"], 2),
                          "pnl": round(v["pnl"], 2), "roi": round(v["pnl"] / v["staked"], 4) if v["staked"] else None}
                      for k, v in sorted(sport.items())},
@@ -627,7 +626,6 @@ def limit_bets(posted):
         if b.get("wf") is not True:
             continue
         x = dict(b, price=b["lim"], fee=0.0)
-        x.pop("fill", None)               # Filled / Not filled marks are for real orders
         if b.get("res") == "hit":
             x["pnl"] = round(b["stake"] * (1 - b["lim"]) / b["lim"], 4)
         elif b.get("res") == "miss":
@@ -647,42 +645,6 @@ def limit_summary(posted):
             "open": sum(1 for b in w if b["wf"] is None), "stats": stats(lb), "bank": dad_bank(lb)}
 
 
-# The owner marks each posted pick Filled or Not filled on the tab (Nov 30, 2026: limit orders may not fill); the
-# dashboard saves {date, fills: {key: "filled" | "missed"}} to roi4_fills.enc on team-data. "missed" picks are left out
-# of every record and the bank; unmarked picks count as filled.
-FILLS_URL = "https://api.github.com/repos/Brandon12344556677/FootballPropsFinal/contents/roi4_fills.enc?ref=team-data"
-
-
-def load_fills(password):
-    """{pick key: "filled" | "missed"} from roi4_fills.enc, {} when there's no file yet, None when it can't be read
-    (read like tpod's locks, through the GitHub API)."""
-    import tpod
-    days = tpod.load_locks(password, url=FILLS_URL, what="4% return fills", key="fills")
-    if days is None:
-        return None
-    out = {}
-    for d in days.values():
-        out.update({k: v for k, v in (d.get("fills") or {}).items() if v in ("filled", "missed")})
-    return out
-
-
-def apply_fills(posted, fills):
-    """Each posted pick's mark ("fill"); None (unreadable) keeps the marks from the last run."""
-    if fills is None:
-        return
-    for b in posted:
-        v = fills.get(b["key"])
-        if v:
-            b["fill"] = v
-        else:
-            b.pop("fill", None)
-
-
-def counted(b):
-    """In the record: not thin, and not marked not filled."""
-    return not b.get("thin") and b.get("fill") != "missed"
-
-
 START_USD = 5000.0   # the owner's monthly stake (Nov 30, 2026): $5,000 at the start of each month, the profit kept, no more money added
 
 
@@ -693,7 +655,7 @@ def dad_bank(posted, start=START_USD, unit=UNIT_USD):
     Thin bets are left out, as in every record. Each month lists the bets it skipped ("skip": their keys), and its ROI
     ("on_staked") is the profit over the dollars on bets that won or lost, like every ROI on the tab.
     Returns {"start", "unit", "months": [...]}."""
-    bets = sorted((b for b in posted if counted(b)), key=lambda b: (b["day"], b.get("posted") or "", b["key"]))
+    bets = sorted((b for b in posted if not b.get("thin")), key=lambda b: (b["day"], b.get("posted") or "", b["key"]))
     months = []
     for month in sorted({b["day"][:7] for b in bets}):
         bal, riding, low, days, skip, settled = start, 0.0, start, [], [], 0.0
@@ -781,7 +743,7 @@ def apply_p11(state, cands):
     return out
 
 
-def update(state, cands, now, meta=None, results=None, depths=None, fills=None):
+def update(state, cands, now, meta=None, results=None, depths=None):
     """One pass: freeze the backtest (first run), plan today, post today's Polymarket picks (from 11 AM ET), add the
     at-lock bets, grade both. Returns True on a change."""
     meta = meta or {}
@@ -823,7 +785,8 @@ def update(state, cands, now, meta=None, results=None, depths=None, fills=None):
     results = dict({c["key"]: c["res"] for c in cands}, **(results or {}))   # every live pick's result (all_results), not just the buyable ones
     add_fees(state["bets"])
     add_fees(state["posted"])
-    apply_fills(state["posted"], fills)
+    for b in state["posted"]:
+        b.pop("fill", None)               # Filled / Not filled marks (Nov 30, 2026 only): the two $5,000 records replace them
     watch_fills(state["posted"], cands, now)
     grade(state["bets"], results, today)
     grade(state["posted"], results, today)
@@ -881,7 +844,7 @@ def main():
             state = json.loads(team_stats.decrypt(f.read().strip(), password))
     except FileNotFoundError:
         state = {}
-    if not update(state, cands, now, load_meta(), all_results(docs), all_depths(docs), load_fills(password)):
+    if not update(state, cands, now, load_meta(), all_results(docs), all_depths(docs)):
         print(f"4% return: no change ({len(state.get('bets') or [])} live bets)")
         return 0
     state["gen"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
