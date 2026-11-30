@@ -87,6 +87,50 @@ class FeeTest(unittest.TestCase):
         self.assertNotIn("fee", open_bet)                               # settle() charges it when graded
 
 
+class LimitFillTest(unittest.TestCase):
+    """Would a full-size limit order 1c under the posted price have filled? Watched on paper each pass (Nov 30, 2026)."""
+    START = datetime.datetime(2026, 12, 6, 18, 0, tzinfo=UTC)
+
+    def posted(self, **kw):
+        b = {"key": "k", "day": "2026-12-06", "sport": "nfl", "stake": 0.85, "price": 0.45, "lim": 0.44, "wf": None,
+             "start": "2026-12-06T18:00Z", "res": None, "pnl": None, "posted": "2026-12-06T16:00Z"}
+        b.update(kw)
+        return b
+
+    def at(self, minutes_before):
+        return self.START - datetime.timedelta(minutes=minutes_before)
+
+    def test_fills_when_the_price_comes_down_with_the_whole_stake(self):
+        b = self.posted()
+        roi4.watch_fills([b], [{"key": "k", "pp": 0.45, "pd": 900}], self.at(120))
+        self.assertIsNone(b["wf"])                                   # still at the posted price: waiting
+        roi4.watch_fills([b], [{"key": "k", "pp": 0.44, "pd": 50}], self.at(100))
+        self.assertIsNone(b["wf"])                                   # at the limit, but only $50 of the $85 offered
+        roi4.watch_fills([b], [{"key": "k", "pp": 0.44, "pd": 85}], self.at(90))
+        self.assertEqual((b["wf"], b["wf_px"]), (True, 0.44))       # $85 offered at 44c: filled
+        roi4.watch_fills([b], [], self.at(10))
+        self.assertTrue(b["wf"])                                     # decided once
+
+    def test_cancelled_unfilled_and_old_picks_untouched(self):
+        b, old = self.posted(), self.posted(key="old")
+        del old["wf"]                                                # posted before the watch began
+        roi4.watch_fills([b, old], [{"key": "k", "pp": 0.43, "pd": 900}], self.at(30))
+        self.assertFalse(b["wf"])                                    # 30 minutes before the start: cancelled
+        self.assertNotIn("wf", old)
+
+    def test_the_limit_record(self):
+        hit = self.posted(key="a", wf=True, res="hit", pnl=1.0, fee=0.05, fill="filled")
+        miss = self.posted(key="b", wf=True, res="miss", pnl=-0.9)
+        unfilled = self.posted(key="c", wf=False, res="hit", pnl=1.0)
+        lb = roi4.limit_bets([hit, miss, unfilled])
+        self.assertEqual([b["key"] for b in lb], ["a", "b"])
+        self.assertEqual(lb[0]["pnl"], round(0.85 * 0.56 / 0.44, 4))  # bought at 44c, no fee
+        self.assertEqual((lb[1]["pnl"], lb[0]["fee"], lb[0]["price"]), (-0.85, 0.0, 0.44))
+        self.assertNotIn("fill", lb[0])
+        s = roi4.limit_summary([hit, miss, unfilled, self.posted(key="d")])
+        self.assertEqual((s["watched"], s["filled"], s["unfilled"], s["open"]), (4, 2, 1, 1))
+
+
 class MenuTest(unittest.TestCase):
     def test_no_nhl_or_tennis(self):
         # Nov 30, 2026: the owner took NHL and tennis out of the rule (they lost at every price and fee tested)
@@ -396,6 +440,7 @@ class PostTest(unittest.TestCase):
         self.assertEqual(b["url"], "https://polymarket.us/event/nfl-aaa-bbb-2026-11-15")
         self.assertEqual(b["start"], "2026-11-15T18:00Z")                 # NFL kickoff from slate.json
         self.assertEqual(b["max"], 0.60)                                  # model 70%: still 10 points over at 60c
+        self.assertEqual((b["lim"], b["wf"]), (0.54, None))                # the paper limit order, 1c under, watched
         self.assertEqual(roi4.post(st, [dict(c, pp=0.40)], self.NOW + datetime.timedelta(minutes=10), self.META), [])   # frozen, never twice
         self.assertEqual(st["posted"][0]["price"], 0.55)
 
