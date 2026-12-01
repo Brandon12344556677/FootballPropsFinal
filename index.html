@@ -176,8 +176,11 @@ h2 i{color:var(--green)}
 .joinpm-btns{display:flex;flex-wrap:wrap;gap:10px}
 .joinpm-btn.alt{background:transparent;color:var(--ps-text);border:1px solid rgba(var(--ps-green-rgb),.6)}
 .joinpm-note{margin:8px 0 0;font-size:13px;color:var(--ps-muted);max-width:52ch}
-.joinpm-qr{flex:none;width:132px;height:132px;border-radius:10px;background:#fff;padding:6px}
-@media (max-width:620px){.joinpm-qr,.joinpm-scan{display:none}.joinpm-box{justify-content:center;text-align:center}.joinpm-btns{justify-content:center}.joinpm-note{margin-left:auto;margin-right:auto}}
+.joinpm-qrs{flex:none;display:flex;gap:12px}
+.joinpm-qrs figure{margin:0;text-align:center}
+.joinpm-qrs figcaption{margin-top:6px;font-size:12px;font-weight:700;color:var(--ps-soft)}
+.joinpm-qr{display:block;width:112px;height:112px;border-radius:10px;background:#fff;padding:6px}
+@media (max-width:620px){.joinpm-qrs,.joinpm-scan{display:none}.joinpm-box{justify-content:center;text-align:center}.joinpm-btns{justify-content:center}.joinpm-note{margin-left:auto;margin-right:auto}}
 .pickbar .wrap{display:grid;gap:10px}
 /* wide screens: sport tiles and the player search share one row, so both picks fit on the first screen */
 @media (min-width:1000px){.pickbar .wrap{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}.pickbar .wrap>*{grid-column:1/-1}
@@ -386,7 +389,7 @@ footer .fine a{color:#8394ab}
   <!-- POLYMARKET OFFER: our referral link (polymarket.us/join/propstreaklab, the owner's $25 sign-up offer) as a button,
        and a QR code (polymarket-qr.svg, a static file: no outside service) to open it on a phone, with the squad invite beside it
        (clicks count as click/polymarket-signup-squad/home). The QR is hidden on
-       phones, where the button is the way in. Referral disclosure here and in terms.html section 3. -->
+       phones, where the buttons are the way in. The squad invite has its own QR beside it (polymarket-squad-qr.svg). Referral disclosure here and in terms.html section 3. -->
   <section class="joinpm" aria-label="Polymarket sign-up offer">
     <div class="wrap">
       <div class="joinpm-box">
@@ -395,9 +398,12 @@ footer .fine a{color:#8394ab}
             <a class="joinpm-btn" href="https://polymarket.us/join/propstreaklab" target="_blank" rel="noopener sponsored">Get $25 free on Polymarket →</a>
             <a class="joinpm-btn alt" href="https://polymarket.us/squad/join/CDU9RMD97K7O1G95yAao?referrer=propstreaklab" target="_blank" rel="noopener sponsored" data-place="squad">👥 Join our squad →</a>
           </div>
-          <p class="joinpm-note"><span class="joinpm-scan">On a computer? Scan the code to open the $25 offer on your phone. </span>18+. Polymarket's offer and terms apply; the squad is our group inside the Polymarket app. These are our referral links: we may get a reward if you sign up or join, at no cost to you, and they never change a pick.</p>
+          <p class="joinpm-note"><span class="joinpm-scan">On a computer? Scan a code to open it on your phone. </span>18+. Polymarket's offer and terms apply; the squad is our group inside the Polymarket app. These are our referral links: we may get a reward if you sign up or join, at no cost to you, and they never change a pick.</p>
         </div>
-        <img class="joinpm-qr" src="polymarket-qr.svg" width="132" height="132" alt="QR code that opens polymarket.us/join/propstreaklab" loading="lazy">
+        <div class="joinpm-qrs">
+          <figure><img class="joinpm-qr" src="polymarket-qr.svg" width="112" height="112" alt="QR code that opens polymarket.us/join/propstreaklab ($25 free)" loading="lazy"><figcaption>$25 free</figcaption></figure>
+          <figure><img class="joinpm-qr" src="polymarket-squad-qr.svg" width="112" height="112" alt="QR code that opens our Polymarket squad invite" loading="lazy"><figcaption>Join our squad</figcaption></figure>
+        </div>
       </div>
     </div>
   </section>
