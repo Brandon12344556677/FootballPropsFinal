@@ -400,6 +400,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     <button role="tab" id="tab-d7" data-r="d7" aria-selected="false">7 days</button>
     <button role="tab" id="tab-d30" data-r="d30" aria-selected="true">30 days</button>
     <button role="tab" id="tab-d90" data-r="d90" aria-selected="false">90 days</button>
+    <button role="tab" id="tab-dall" data-r="dall" aria-selected="false">All time</button>
   </div>
 
   <section data-view="overview" class="kpis kpis5" aria-label="Headline numbers">
@@ -1013,10 +1014,11 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     }
   }
 
+  function rangeData(){ return snap && (snap[range] || (range==='dall'? snap.d90 : null)); }
   function series(){
     if (range === 'd1' || range === 'y1') return {kind:'hour', pts:((snap[range]||{}).hourly||[]).map((n,i)=>({label: (i%12||12)+(i<12?' am':' pm'), n}))};
     const days = {d7:7,d30:30,d90:90}[range];
-    const daily = (snap.d90.daily||[]).slice(-days);
+    const daily = range==='dall'? (rangeData()||{}).daily||[] : (snap.d90.daily||[]).slice(-days);
     return {kind:'day', pts: daily.map(d => ({label: new Date(d.day+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}), n:d.n}))};
   }
   // GoatCounter buckets days and hours in the account's time zone (snap.tz, e.g. America/New_York)
@@ -1090,9 +1092,9 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
 
   function render(){
     if (!snap) return;
-    const R = snap[range]; if (!R) { if (range === 'y1') { $('kVisits').textContent = '–'; $('kVisitsS').textContent = 'Yesterday shows after the next stats update'; } return; }
+    const R = rangeData(); if (!R) { if (range === 'y1') { $('kVisits').textContent = '–'; $('kVisitsS').textContent = 'Yesterday shows after the next stats update'; } return; }
     const total = R.total || 0;
-    const days = {d1:1,y1:1,d7:7,d30:30,d90:90}[range];
+    const days = {d1:1,y1:1,d7:7,d30:30,d90:90}[range] || Math.max(1, (R.daily||[]).length);   // all time: every day since the first visit
     const refs = mergeRefs(R.toprefs);   // shares below are of all visits, like GoatCounter's own dashboard
     const sys = clean(R.systems), sysTotal = sys.reduce((a,b)=>a+b.n,0);
     const mobile = sys.filter(s=>/ios|android|ipados/i.test(s.name)).reduce((a,b)=>a+b.n,0);
@@ -1104,7 +1106,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     $('kAll').textContent = A ? fmt(A.total||0) : '–';
     $('kAllS').textContent = A ? (A.since ? 'since ' + new Date(A.since+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : 'every visit so far') : 'Shows after the next stats update';
     const ch = prevChange(); const kv = $('kVisitsS'); kv.textContent=''; kv.className='s';
-    if (ch === null) kv.textContent = range==='d90' ? 'Last 90 days' : 'No earlier period to compare';
+    if (ch === null) kv.textContent = range==='d90' ? 'Last 90 days' : range==='dall' ? (A && A.since ? 'Since ' + new Date(A.since+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : 'Every visit so far') + (snap.dall? '' : ' (90 days until the next stats update)') : 'No earlier period to compare';
     else { kv.textContent = (ch>=0?'▲ ':'▼ ') + Math.abs(ch) + '% vs previous ' + (days===1?'day':days+' days'); kv.classList.add(ch>=0?'up':'down'); }
     $('kAvg').textContent = days===1 ? fmt(total) : fmt(Math.round(total/days));
     $('kAvgS').textContent = range==='d1' ? 'So far today (' + tzAbbr() + ')' : range==='y1' ? 'All of yesterday (' + tzAbbr() + ')' : 'Average over ' + days + ' days';
@@ -1214,10 +1216,10 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
 
   // ---------- sponsor snapshot: last 30 days, ready to paste into an email ----------
   const RANGE_DAYS = {d1:1, y1:1, d7:7, d30:30, d90:90};
-  const RANGE_NAME = {d1:'today', y1:'yesterday', d7:'last 7 days', d30:'last 30 days', d90:'last 90 days'};
+  const RANGE_NAME = {d1:'today', y1:'yesterday', d7:'last 7 days', d30:'last 30 days', d90:'last 90 days', dall:'all time'};
   function sponsorFacts(){
-    const R = snap[range]; if (!R) return [];   // follows the date range picked above
-    const nDays = RANGE_DAYS[range] || 30;
+    const R = rangeData(); if (!R) return [];   // follows the date range picked above
+    const nDays = RANGE_DAYS[range] || (range==='dall'? Math.max(1, (R.daily||[]).length) : 30);
     const total = R.total || 0;
     const locs = clean(R.locations), locN = locs.reduce((a,b)=>a+b.n,0), loc = locs[0];   // a share: see list()
     const sys = clean(R.systems), sysN = sys.reduce((a,b)=>a+b.n,0), mob = sys.filter(s=>/ios|android|ipados/i.test(s.name)).reduce((a,b)=>a+b.n,0);

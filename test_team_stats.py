@@ -1,4 +1,5 @@
 """Tests for team_stats.py: GoatCounter row cleanup and the encryption the /team/ page decrypts."""
+import datetime as dt
 import json
 import os
 import shutil
@@ -241,6 +242,17 @@ class ToVisits(unittest.TestCase):
         self.assertEqual([r["n"] for r in out], [16, 13, 12])        # shares of 42, not raw hit counts
         self.assertLessEqual(sum(r["n"] for r in out), 43)
         self.assertEqual(team_stats.to_visits([{"name": "x", "n": 5}], 42), [{"name": "x", "n": 5}])   # already fits
+
+class AllTimeRangeTest(unittest.TestCase):
+    def test_days_since_the_first_visit(self):
+        # Dec 1, 2026: the dashboard's All time range runs from the first day with a visit, in the site's time zone
+        now = dt.datetime(2026, 12, 1, 3, 0)                        # naive UTC: still Nov 30 in New York
+        ny = dt.timezone(dt.timedelta(hours=-5))
+        self.assertEqual(team_stats.all_time_days({"since": "2026-09-10"}, now, ny), 82)
+        self.assertEqual(team_stats.all_time_days({"since": "2026-09-10"}, now), 83)   # already Dec 1 in UTC
+        self.assertIsNone(team_stats.all_time_days({"since": None}, now))
+        self.assertIsNone(team_stats.all_time_days(None, now))
+
 
 if __name__ == "__main__":
     unittest.main()

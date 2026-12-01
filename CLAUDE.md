@@ -72,7 +72,8 @@ README.md has the full feature tour; this file is the working rules.
   A pending pick whose Polymarket US market is no longer listed loses its Polymarket price (`depth.drop_vanished`; the builders record every listed prop per game).
   A Polymarket US side marked not tradable (every NBA player prop's under, Oct 22-28, 2026) gets no Polymarket price (`depth.tradable_sides`/`side_ok`).
   `depth.guard` holds a 30c+ price jump until a second run confirms it (the `pj` pick column).
-- `team_stats.py` → `team/stats.enc`: GoatCounter visitor totals (and traffic spikes), encrypted with the
+- `team_stats.py` → `team/stats.enc`: GoatCounter visitor totals (and traffic spikes; ranges today, yesterday, 7/30/90 days and, since Dec 1, 2026,
+  all time from the first visit, `dall`, the dashboard's All time button), encrypted with the
   `TEAM_DASH_PASSWORD` secret, for the password-protected team dashboard `team/index.html`
   (hand-written, noindex, not in the sitemap). Totals only — no IPs or per-visitor data.
   The dashboard is split into tabs (Overview, Audience, Picks & edges, Spreads, Arbitrage, 4% return, Secret methods, Social, Sponsors, Affiliates, Expenses: each panel has
