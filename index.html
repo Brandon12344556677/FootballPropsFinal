@@ -161,7 +161,7 @@ h2 i{color:var(--green)}
 .todaynote{color:var(--muted);font-size:13.5px;margin:14px 0 0}
 @media(max-width:760px){#today{padding:44px 0 0}.todayfeed{margin-top:20px}}
 
-/* social links (footer) */
+/* social links (top of the page, under the headline) */
 .social{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:34px}
 .social a{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:#fff;border:1px solid rgba(255,255,255,.18);
   border-radius:999px;padding:11px 20px;font-family:var(--body);font-weight:600;font-size:14.5px;transition:all .15s ease}
@@ -173,9 +173,11 @@ h2 i{color:var(--green)}
 .joinpm-box{display:flex;align-items:center;gap:18px;justify-content:space-between;border:1px solid var(--ps-line);border-radius:16px;background:var(--ps-surface);padding:14px 18px;max-width:760px;margin:0 auto}
 .joinpm-btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:999px;background:var(--ps-green);color:var(--ps-bg);font-weight:800;font-size:17px;text-decoration:none}
 .joinpm-btn:hover{filter:brightness(1.08)}
+.joinpm-btns{display:flex;flex-wrap:wrap;gap:10px}
+.joinpm-btn.alt{background:transparent;color:var(--ps-text);border:1px solid rgba(var(--ps-green-rgb),.6)}
 .joinpm-note{margin:8px 0 0;font-size:13px;color:var(--ps-muted);max-width:52ch}
 .joinpm-qr{flex:none;width:132px;height:132px;border-radius:10px;background:#fff;padding:6px}
-@media (max-width:620px){.joinpm-qr,.joinpm-scan{display:none}.joinpm-box{justify-content:center;text-align:center}.joinpm-note{margin-left:auto;margin-right:auto}}
+@media (max-width:620px){.joinpm-qr,.joinpm-scan{display:none}.joinpm-box{justify-content:center;text-align:center}.joinpm-btns{justify-content:center}.joinpm-note{margin-left:auto;margin-right:auto}}
 .pickbar .wrap{display:grid;gap:10px}
 /* wide screens: sport tiles and the player search share one row, so both picks fit on the first screen */
 @media (min-width:1000px){.pickbar .wrap{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}.pickbar .wrap>*{grid-column:1/-1}
@@ -212,29 +214,6 @@ html[data-view] .pickbar .pstrust .tr-res{display:inline-flex}
 .psearch li a[aria-selected="true"],.psearch li a:hover{background:rgba(var(--ps-green-rgb),.12)}
 .psearch li small{color:var(--muted);font-size:13px;white-space:nowrap}
 .psearch li.empty{padding:10px 12px;color:var(--muted);font-size:14px}
-.joinrow{padding:10px 0 0}
-.joinrow .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;align-items:stretch}
-.squadcard{display:flex;align-items:center;gap:14px;padding:8px 16px 8px 8px;border-radius:16px;background:var(--surface);
-  border:1px solid rgba(var(--ps-green-rgb),.35);color:#fff;text-decoration:none;min-width:0}
-.squadcard:hover{border-color:var(--green)}
-.squadqr{flex:none;width:60px;height:60px;border-radius:8px;background:#fff}
-.squadcopy{display:grid;gap:2px;flex:1;min-width:0}
-.squadcard .kicker{margin:0}
-.squadcard b{font-family:var(--display);font-weight:800;letter-spacing:-.02em;font-size:clamp(17px,1.7vw,20px);line-height:1.15}
-.squadcard b i{color:var(--green)}
-.squadcard .sub{margin:0;font-size:13px;line-height:1.35;color:var(--muted)}
-.squadcard .sub .disc{display:block;margin-top:3px;font-family:inherit;font-weight:600;font-size:13px;letter-spacing:0;color:var(--soft)}   /* the referral disclosure: plain, not hidden in grey */
-.squadcard .btn{flex:none}
-@media (max-width:620px){.squadqr{display:none}.squadcard{padding:12px 14px}}
-#email{min-width:0}
-#email .emailbox{height:100%;box-sizing:border-box;grid-template-columns:1fr;padding:8px 14px;gap:6px;border-radius:16px;border-color:rgba(var(--ps-green-rgb),.35)}
-#email .emailcopy{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-#email .emailcopy h2{font-size:clamp(17px,1.7vw,20px);margin:0;line-height:1.15}
-#email .kicker{margin:0}
-#email .emailform{gap:6px 10px}
-#email .emailform input[type=email]{padding:7px 12px}
-#email .emailform .btn{padding-top:7px;padding-bottom:7px}
-#email .emailfine{font-size:12px}
 .emailbox{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px}
 @media (max-width:760px){.emailbox{grid-template-columns:1fr;padding:18px}}
 .emailcopy{min-width:0}
@@ -334,8 +313,8 @@ html[data-view] .pickbar .pstrust .tr-res{display:inline-flex}
 @media (max-width:860px){.calgrid{grid-template-columns:minmax(0,1fr)}.calfig{max-width:460px}}
 @media (max-width:620px){#calib{padding:44px 0 0}.caltable{font-size:13.5px}.caltable th,.caltable td{padding:9px 5px}}
 .sports .sport{min-width:0}
-footer .social{justify-content:flex-start;margin:0 0 18px}
-footer .social a{padding:8px 16px;font-size:14px}
+.social.top{justify-content:flex-start;margin:12px 0 0;gap:8px;background:none}
+.social.top a{padding:6px 14px;font-size:14px}
 
 /* footer */
 footer{margin-top:80px;border-top:1px solid rgba(255,255,255,.07);padding:36px 0 60px;color:var(--muted);font-size:13.5px}
@@ -396,18 +375,27 @@ footer .fine a{color:#8394ab}
       <h1 id="pickbar-h">Today's best player props, <i>graded in public</i>.</h1>
       <p class="lede">A model checks every player's game log against the market price for the NFL, NBA, NHL and MLB. Free, no account. <span class="pickbar-more"><a href="guides/">New to props? Start here →</a></span></p>
       <div id="pstrust" class="pstrust" hidden></div>
+      <div class="social top" aria-label="Follow us">
+      <a href="https://www.instagram.com/propstreaklab" target="_blank" rel="noopener">📸 Instagram</a>
+      <a href="https://www.tiktok.com/@propstreaklab" target="_blank" rel="noopener">🎵 TikTok</a>
+      <a href="https://x.com/propstreaklab" target="_blank" rel="noopener">𝕏 Twitter</a>
+      </div>
     </div>
   </section>
 
   <!-- POLYMARKET OFFER: our referral link (polymarket.us/join/propstreaklab, the owner's $25 sign-up offer) as a button,
-       and a QR code (polymarket-qr.svg, a static file: no outside service) to open it on a phone. The QR is hidden on
+       and a QR code (polymarket-qr.svg, a static file: no outside service) to open it on a phone, with the squad invite beside it
+       (clicks count as click/polymarket-signup-squad/home). The QR is hidden on
        phones, where the button is the way in. Referral disclosure here and in terms.html section 3. -->
   <section class="joinpm" aria-label="Polymarket sign-up offer">
     <div class="wrap">
       <div class="joinpm-box">
         <div class="joinpm-text">
-          <a class="joinpm-btn" href="https://polymarket.us/join/propstreaklab" target="_blank" rel="noopener sponsored">Get $25 free on Polymarket →</a>
-          <p class="joinpm-note"><span class="joinpm-scan">On a computer? Scan the code to open it on your phone. </span>18+. Polymarket's offer and terms apply. This is our referral link: we may get a reward if you sign up, at no cost to you, and it never changes a pick.</p>
+          <div class="joinpm-btns">
+            <a class="joinpm-btn" href="https://polymarket.us/join/propstreaklab" target="_blank" rel="noopener sponsored">Get $25 free on Polymarket →</a>
+            <a class="joinpm-btn alt" href="https://polymarket.us/squad/join/CDU9RMD97K7O1G95yAao?referrer=propstreaklab" target="_blank" rel="noopener sponsored" data-place="squad">👥 Join our squad →</a>
+          </div>
+          <p class="joinpm-note"><span class="joinpm-scan">On a computer? Scan the code to open the $25 offer on your phone. </span>18+. Polymarket's offer and terms apply; the squad is our group inside the Polymarket app. These are our referral links: we may get a reward if you sign up or join, at no cost to you, and they never change a pick.</p>
         </div>
         <img class="joinpm-qr" src="polymarket-qr.svg" width="132" height="132" alt="QR code that opens polymarket.us/join/propstreaklab" loading="lazy">
       </div>
@@ -458,38 +446,6 @@ footer .fine a{color:#8394ab}
       <div class="app todayfeed"><div class="pickgrid" id="todaygrid"><div class="pickcard skel"><div class="pc-top"><span class="sk sk-av"></span><div class="pc-who"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div><span class="sk sk-ring"></span></div><span class="sk sk-l3"></span><span class="sk sk-l4"></span></div><div class="pickcard skel"><div class="pc-top"><span class="sk sk-av"></span><div class="pc-who"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div><span class="sk sk-ring"></span></div><span class="sk sk-l3"></span><span class="sk sk-l4"></span></div><div class="pickcard skel"><div class="pc-top"><span class="sk sk-av"></span><div class="pc-who"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div><span class="sk sk-ring"></span></div><span class="sk sk-l3"></span><span class="sk sk-l4"></span></div><div class="pickcard skel"><div class="pc-top"><span class="sk sk-av"></span><div class="pc-who"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div><span class="sk sk-ring"></span></div><span class="sk sk-l3"></span><span class="sk sk-l4"></span></div><div class="pickcard skel"><div class="pc-top"><span class="sk sk-av"></span><div class="pc-who"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div><span class="sk sk-ring"></span></div><span class="sk sk-l3"></span><span class="sk sk-l4"></span></div><div class="pickcard skel"><div class="pc-top"><span class="sk sk-av"></span><div class="pc-who"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div><span class="sk sk-ring"></span></div><span class="sk sk-l3"></span><span class="sk sk-l4"></span></div></div><button type="button" class="btn ghost seeall" id="todayall" hidden></button><div id="todaylock"></div></div>
       <p class="todaynote" id="todaynote"></p>
       <p class="todaynote"><a href="games/">Browse every game's props →</a> · <a href="best/">Today's best props by sport →</a></p>
-    </div>
-  </section>
-
-  <!-- JOIN: the team's Polymarket squad and the daily picks email, side by side below the picks.
-       Squad clicks count as click/polymarket-signup-squad/home (app.js outbound clicks). -->
-  <section class="joinrow" aria-label="Join the community">
-    <div class="wrap">
-      <a class="squadcard" href="https://polymarket.us/squad/join/CDU9RMD97K7O1G95yAao?referrer=propstreaklab" target="_blank" rel="noopener" data-place="squad">
-        <img class="squadqr" src="polymarket-squad-qr.svg" width="60" height="60" alt="QR code: scan with your phone to join the squad">
-        <span class="squadcopy">
-          <span class="kicker">Polymarket group</span>
-          <b>Join our <i>squad</i> on Polymarket</b>
-          <span class="sub">Our group inside the Polymarket app. Polymarket is a separate service with its own age and location rules. <b class="disc">We may earn a referral reward if you join through this link. It never changes the model or the picks.</b></span>
-        </span>
-        <span class="btn btn-go">Join →</span>
-      </a>
-      <!-- DAILY EMAIL: sign-up for the daily picks email (Buttondown; post_daily.py sends it). Hidden until NEWSLETTER is set below. -->
-      <div id="email" aria-labelledby="email-h" hidden>
-        <div class="emailbox">
-          <div class="emailcopy">
-            <p class="kicker">Free daily email</p>
-            <h2 id="email-h">Today's best picks, <i>in your inbox</i></h2>
-          </div>
-          <form class="emailform" id="emailform" method="post" target="_blank" rel="noopener">
-            <label class="sr" for="emailaddr">Email address</label>
-            <input id="emailaddr" type="email" name="email" required placeholder="you@example.com" autocomplete="email">
-            <input type="hidden" name="tag" value="site">
-            <button class="btn btn-go" type="submit">Send me the picks</button>
-            <p class="emailfine">Around 11 AM ET, one a day, unsubscribe any time. Never sold. <a href="privacy.html">Privacy</a></p>
-          </form>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -560,14 +516,8 @@ footer .fine a{color:#8394ab}
       <a class="brand" href="./"><svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f2038"/><path d="M32,6 Q32,32 54,32 Q32,32 32,58 Q32,32 10,32 Q32,32 32,6 Z" fill="#22d07f"/></svg><b>Prop <i>Streak</i> Lab</b></a>
       <nav aria-label="Footer">
         <a href="./nfl.html">NFL</a><a href="./nba.html">NBA</a><a href="./nhl.html">NHL</a><a href="./mlb.html">MLB</a><a href="./tennis.html">Tennis</a>
-        <a href="players/">Players</a><a href="record.html">The record</a><a href="methodology.html">How the model works</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="cookies.html">Cookies Policy</a><a href="games/">Games</a><a href="best/">Best props</a><a href="#email">Free daily email</a><a href="guides/">Guides</a>
-        <a href="mailto:info@propstreaklab.com">Contact</a>
+        <a href="players/">Players</a><a href="record.html">The record</a><a href="methodology.html">How the model works</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="cookies.html">Cookies Policy</a><a href="games/">Games</a><a href="best/">Best props</a><a href="        <a href="mailto:info@propstreaklab.com">Contact</a>
       </nav>
-    </div>
-    <div class="social" aria-label="Follow us">
-      <a href="https://www.instagram.com/propstreaklab" target="_blank" rel="noopener">📸 Instagram</a>
-      <a href="https://www.tiktok.com/@propstreaklab" target="_blank" rel="noopener">🎵 TikTok</a>
-      <a href="https://x.com/propstreaklab" target="_blank" rel="noopener">𝕏 Twitter</a>
     </div>
     <p class="fine">Informational and entertainment use only — not betting or financial advice. Prop Streak Lab does not accept bets or facilitate wagering. Not affiliated with or endorsed by the NFL, NBA, NHL, MLB, ATP, WTA, any team, Polymarket or Kalshi. © 2026 Prop Streak Lab.</p>
     <p class="fine">Data accuracy: stats, lines, injury reports and prices come from third-party sources (nflverse, ESPN, Polymarket, Kalshi) and may be delayed, incomplete, or occasionally wrong. Model outputs are estimates, not guarantees — verify independently before relying on anything here.</p>
@@ -746,18 +696,6 @@ footer .fine a{color:#8394ab}
       else if(e.key==='Escape'){ list.hidden=true; inp.setAttribute('aria-expanded','false'); } });
     list.addEventListener('click', e=>{ const a=e.target.closest('a[id^="psr"]'); if(!a) return; e.preventDefault(); go(hits[+a.id.slice(3)]); });
     document.addEventListener('click', e=>{ if(!e.target.closest('.psearch')){ list.hidden=true; inp.setAttribute('aria-expanded','false'); } });
-  })();
-
-  // DAILY EMAIL: the Buttondown newsletter's username (buttondown.com/<name>). Empty keeps the sign-up box hidden.
-  const NEWSLETTER='PropStreakLab';
-  (function(){
-    const sec=document.getElementById('email'), f=document.getElementById('emailform'); if(!sec || !NEWSLETTER) return;
-    f.action=`https://buttondown.com/api/emails/embed-subscribe/${encodeURIComponent(NEWSLETTER)}`;
-    const cameByLink=location.hash==='#email';   // arrived from a "Free daily email" link on another page
-    f.addEventListener('submit', ()=>{ const from=cameByLink? 'link' : location.hash==='#email'? 'home-link' : 'home';
-      const gc=window.goatcounter; if(gc && gc.count) gc.count({path:'click/email-list/'+from, title:'Joined the email list ('+from+')', event:true});
-      setTimeout(()=>{ f.querySelector('.emailfine').textContent='Check your inbox for a confirmation link.'; }, 300); });
-    sec.hidden=false;
   })();
 
   // LIVE NOW: today's listed picks and your tracked bets, from ESPN's live box scores (app.js PSLive)
