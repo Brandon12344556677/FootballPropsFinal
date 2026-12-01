@@ -31,8 +31,8 @@ README.md has the full feature tour; this file is the working rules.
 - `edge_report.py` → `team/edges.enc` (every pass: which strategies make money, encrypted like the stats);
   `site_checks.py` (own daily workflow: search basics, keeps a "Site checks" GitHub issue).
   Polymarket and Kalshi links are plain links (no referral codes) since Oct 13, 2026, except the home page's
-  "Get $25 free on Polymarket" button and QR code (`polymarket-qr.svg`, hand-made, no outside service) to polymarket.us/join/propstreaklab
-  (Nov 30, 2026, disclosed beside it and in terms.html section 3) and the "Join our squad" button beside it with its own QR code (`polymarket-squad-qr.svg`; Dec 1, 2026; was its own row).
+  "Get $25 free on Polymarket" box (button and QR code) (`polymarket-qr.svg`, hand-made, no outside service) to polymarket.us/join/propstreaklab
+  (Nov 30, 2026, disclosed beside it and in terms.html section 3) and the "Join our squad" box beside it with its own button and QR code (`polymarket-squad-qr.svg`; Dec 1, 2026), one referral disclosure under both.
   The social links (Instagram, TikTok, X) sit under the home page's headline since Dec 1, 2026 (were in the footer).
   `dashboard_check.py` (in watchdog.yml, with each watchdog check: the team dashboard's page, encrypted numbers, edge tracker; "Team dashboard" issue).
   Private edge-tracker strategies live encrypted in `rules.enc` on `team-data` (the dashboard's Secret methods tab, `team/rules.js`; `team/methodtoday.js` lists today's picks that fit each one, followed live through `parlaylive.js`; the rules and each one's record from the edge tracker on every past pick that fits, with its record since the day it was added shown apart; read by `edge_report.py` load_private and rule_test, which also filter on list, model edge, positions, a price drop since the first price, and a start day); never put them back in the public code.
@@ -76,9 +76,11 @@ README.md has the full feature tour; this file is the working rules.
   all time from the first visit, `dall`, the dashboard's All time button), encrypted with the
   `TEAM_DASH_PASSWORD` secret, for the password-protected team dashboard `team/index.html`
   (hand-written, noindex, not in the sitemap). Totals only — no IPs or per-visitor data.
-  The dashboard is split into tabs (Overview, Audience, Picks & edges, Spreads, Arbitrage, 4% return, Secret methods, Social, Sponsors, Affiliates, Expenses: each panel has
+  The dashboard is split into tabs (Overview, Audience, Picks & edges, Arbitrage, 4% return, Social, Sponsors, Affiliates, Expenses: each panel has
   `data-view`). Sign-ups, Parlays, Parlay of the Day and 3 Picks of the Day were removed Dec 1, 2026 (Sign-ups' tracked links, clicks and link builder
-  moved to Audience; its email panel went with the newsletter). parlay.py and tpod.py still run and feed the edge tracker; their tabs are gone. `app.js` feeds it anonymous GoatCounter events, `time/<range>`, `click/<what>/<page>`, `view/<n>`, `visitor/new|returning`
+  moved to Audience; its email panel went with the newsletter). parlay.py and tpod.py still run and feed the edge tracker; their tabs are gone. Spreads and Secret methods were removed the same day: spreads.py still
+  runs, and the private strategies in rules.enc are still graded (kept off Picks & edges) but can no longer be seen or edited on the dashboard (rules.js,
+  methodtoday.js and spreadlive.js are no longer loaded). `app.js` feeds it anonymous GoatCounter events, `time/<range>`, `click/<what>/<page>`, `view/<n>`, `visitor/new|returning`
   (the visitor's n-th page today: page views and unique visitors) and `ref/<code>/visit|new`; their labels are mirrored in `team_stats.py`
   (TIME_RANGES, CLICK_RE, VIEW_RE, REF_RE) and `team/index.html`. `view/<n>` and `ref/` are disclosed in privacy.html and cookies.html.
 - Affiliate program (private: no public page; the team recruits affiliates and they sign an agreement): links are `/?ref=<code>`. `app.js` sends `ref/<code>/visit` on
