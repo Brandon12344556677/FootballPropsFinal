@@ -380,6 +380,15 @@ def all_time(token, now):
             "since": days[0] if days else None}
 
 
+def all_time_days(all_, now, tz=dt.timezone.utc):
+    """Days from the first day with a visit (all_time's "since") to today, in the site's time zone, or None."""
+    since = (all_ or {}).get("since")
+    if not since:
+        return None
+    today = now.replace(tzinfo=dt.timezone.utc).astimezone(tz).date()
+    return max(1, (today - dt.date.fromisoformat(since)).days + 1)
+
+
 def main():
     token = os.environ.get("GOATCOUNTER_TOKEN", "").strip()
     password = os.environ.get("TEAM_DASH_PASSWORD", "")
@@ -397,6 +406,13 @@ def main():
         snap["all"] = all_time(token, now)                # the Overview's All time tile
     except Exception as e:  # noqa: BLE001 — the tile just keeps its last number until the next pass
         print(f"team stats: all-time total skipped ({type(e).__name__})")
+    # The "All time" range (Dec 1, 2026): every breakdown, from the first day with a visit to now
+    days = all_time_days(snap.get("all"), now, tz)
+    if days:
+        try:
+            snap["dall"] = range_stats(token, now, days, tz)
+        except Exception as e:  # noqa: BLE001 — the dashboard falls back to 90 days without it
+            print(f"team stats: all-time range skipped ({type(e).__name__})")
     snap["spikes"] = spikes(snap)
     snap["email"] = email_stats(os.environ.get("BUTTONDOWN_API_KEY", "").strip())
     if unchanged(snap, password):
