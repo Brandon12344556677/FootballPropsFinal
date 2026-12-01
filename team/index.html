@@ -110,20 +110,16 @@ footer p{margin:0;max-width:80ch}
 .views button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #app[data-cur="overview"] [data-view]:not([data-view="overview"]){display:none!important}
 #app[data-cur="audience"] [data-view]:not([data-view="audience"]){display:none!important}
-#app[data-cur="signups"] [data-view]:not([data-view="signups"]){display:none!important}
 #app[data-cur="picks"] [data-view]:not([data-view="picks"]){display:none!important}
-#app[data-cur="parlays"] [data-view]:not([data-view="parlays"]){display:none!important}
-#app[data-cur="potd"] [data-view]:not([data-view="potd"]){display:none!important}
 #app[data-cur="spreads"] [data-view]:not([data-view="spreads"]){display:none!important}
 #app[data-cur="arbs"] [data-view]:not([data-view="arbs"]){display:none!important}
 #app[data-cur="roi4"] [data-view]:not([data-view="roi4"]){display:none!important}
 #app[data-cur="secret"] [data-view]:not([data-view="secret"]){display:none!important}
-#app[data-cur="tpod"] [data-view]:not([data-view="tpod"]){display:none!important}
 #app[data-cur="social"] [data-view]:not([data-view="social"]){display:none!important}
 #app[data-cur="sponsors"] [data-view]:not([data-view="sponsors"]){display:none!important}
 #app[data-cur="expenses"] [data-view]:not([data-view="expenses"]){display:none!important}
 #app[data-cur="affiliates"] [data-view]:not([data-view="affiliates"]){display:none!important}
-#app[data-cur="picks"] #tabs, #app[data-cur="parlays"] #tabs, #app[data-cur="potd"] #tabs, #app[data-cur="spreads"] #tabs, #app[data-cur="arbs"] #tabs, #app[data-cur="roi4"] #tabs, #app[data-cur="secret"] #tabs, #app[data-cur="tpod"] #tabs, #app[data-cur="social"] #tabs, #app[data-cur="expenses"] #tabs, #app[data-cur="affiliates"] #tabs{display:none}
+#app[data-cur="picks"] #tabs, #app[data-cur="spreads"] #tabs, #app[data-cur="arbs"] #tabs, #app[data-cur="roi4"] #tabs, #app[data-cur="secret"] #tabs, #app[data-cur="social"] #tabs, #app[data-cur="expenses"] #tabs, #app[data-cur="affiliates"] #tabs{display:none}
 /* expenses (expenses.js) */
 .exform{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end}
 .exform label{display:grid;gap:4px;font-size:13px;color:var(--muted);min-width:0}
@@ -377,15 +373,11 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
   <nav class="views" role="tablist" aria-label="Dashboard sections" id="views">
     <button role="tab" data-v="overview">Overview</button>
     <button role="tab" data-v="audience">Audience</button>
-    <button role="tab" data-v="signups">Sign-ups</button>
     <button role="tab" data-v="picks">Picks &amp; edges</button>
-    <button role="tab" data-v="parlays">Parlays</button>
-    <button role="tab" data-v="potd">Parlay of the Day</button>
     <button role="tab" data-v="spreads">Spreads</button>
     <button role="tab" data-v="arbs">Arbitrage</button>
     <button role="tab" data-v="roi4">4% return</button>
     <button role="tab" data-v="secret">Secret methods</button>
-    <button role="tab" data-v="tpod">3 Picks of the Day</button>
     <button role="tab" data-v="social">Social</button>
     <button role="tab" data-v="sponsors">Sponsors</button>
     <button role="tab" data-v="affiliates">Affiliates</button>
@@ -503,64 +495,6 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     <div class="edwrap"><table class="edges"><thead><tr><th>Strategy</th><th class="n">Picks</th><th class="n">Hit</th><th class="n">Return</th><th class="n">Likely range</th><th class="n">Last 7 days</th><th>Verdict</th></tr></thead><tbody id="edRows"></tbody></table></div>
   </section>
 
-  <section data-view="parlays" class="panel" id="psPanel" hidden>
-    <div class="panel-h"><h2>Parlays at a glance</h2><span class="label" id="psUpd">Team only · 1 unit a parlay</span></div>
-    <p class="hint">Every graded model parlay (NHL, NBA and NFL sets), each counted as a 1-unit bet at the legs’ prices multiplied. Hit rate is what happened; Model expected is the average chance the model gave them. Voids (every leg dropped) don’t count.</p>
-    <div class="edwrap"><table class="edges pst"><thead><tr><th>Set</th><th class="n">Graded</th><th class="n">Hit</th><th class="n">Model expected</th><th class="n">Avg pays</th><th class="n">Profit</th><th class="n">Return</th><th class="n" title="Days whose parlays are all graded that ended in profit">Profitable days</th><th class="n">Last 7 days</th><th>Today</th></tr></thead><tbody id="psRows"></tbody></table></div>
-    <h3 class="subh">By payout band</h3>
-    <div class="edwrap"><table class="edges pst"><thead><tr><th>Band</th><th class="n">NHL</th><th class="n">NBA</th><th class="n">NFL</th><th class="n">All</th></tr></thead><tbody id="psBands"></tbody></table></div>
-    <p class="hint" style="margin-top:6px">Each cell: hits of graded, and profit in units. All: the three sets together. A 3-3.5x parlay needs to hit about 1 in 3 to break even, a 4-4.5x one about 1 in 4.</p>
-  </section>
-
-  <section data-view="parlays" class="panel" id="plPanel" hidden>
-    <div class="panel-h"><h2>Model parlays (NHL)</h2><span class="label" id="plUpd">Team only</span></div>
-    <p class="hint">Up to three a day from 11 AM ET, NHL picks at Polymarket prices: one paying 3-3.5x, one 3.5-4x and one 4-4.5x, each 35-55% by the model, no player in two of them. Frozen once made and graded as a 1-unit bet at the legs’ prices multiplied (a book’s same-game parlay pays less). Team only.</p>
-    <div id="plToday"></div>
-    <div class="kpis" id="plKpis" style="margin-top:12px"></div>
-    <details class="plpast"><summary><span>Past parlays</span><span class="label" id="plPastN"></span></summary>
-    <div class="edwrap"><table class="edges"><thead><tr><th>Day</th><th>Legs</th><th class="n">Model</th><th class="n">Pays</th><th>Result</th><th class="n">Units</th></tr></thead><tbody id="plRows"></tbody></table></div>
-    </details>
-  </section>
-
-  <section data-view="parlays" class="panel" id="nbPanel" hidden>
-    <div class="panel-h"><h2>Model parlays (NBA)</h2><span class="label" id="nbUpd">Team only</span></div>
-    <p class="hint">Up to three a day from 11 AM ET, NBA picks at Polymarket prices, the same rules as the NHL set and its own record: one paying 3-3.5x, one 3.5-4x and one 4-4.5x, each 35-55% by the model, no player in two of them. Frozen once made and graded as a 1-unit bet at the legs’ prices multiplied (a book’s same-game parlay pays less). Team only.</p>
-    <div id="nbToday"></div>
-    <div class="kpis" id="nbKpis" style="margin-top:12px"></div>
-    <details class="plpast"><summary><span>Past parlays</span><span class="label" id="nbPastN"></span></summary>
-    <div class="edwrap"><table class="edges"><thead><tr><th>Day</th><th>Legs</th><th class="n">Model</th><th class="n">Pays</th><th>Result</th><th class="n">Units</th></tr></thead><tbody id="nbRows"></tbody></table></div>
-    </details>
-  </section>
-
-  <section data-view="parlays" class="panel" id="nfPanel" hidden>
-    <div class="panel-h"><h2>Model parlays (NFL)</h2><span class="label" id="nfUpd">Team only</span></div>
-    <p class="hint">Up to three a day from 11 AM ET, NFL picks at Polymarket prices, the same rules as the NHL set and its own record (tracking only; most days have no NFL games): one paying 3-3.5x, one 3.5-4x and one 4-4.5x, each 35-55% by the model, no player in two of them. Frozen once made and graded as a 1-unit bet at the legs’ prices multiplied (a book’s same-game parlay pays less). Team only.</p>
-    <div id="nfToday"></div>
-    <div class="kpis" id="nfKpis" style="margin-top:12px"></div>
-    <details class="plpast"><summary><span>Past parlays</span><span class="label" id="nfPastN"></span></summary>
-    <div class="edwrap"><table class="edges"><thead><tr><th>Day</th><th>Legs</th><th class="n">Model</th><th class="n">Pays</th><th>Result</th><th class="n">Units</th></tr></thead><tbody id="nfRows"></tbody></table></div>
-    </details>
-  </section>
-
-  <section data-view="potd" class="panel" id="pdPanel" hidden>
-    <div class="panel-h"><h2>Parlay of the Day</h2><span class="label" id="pdUpd">Team only</span></div>
-    <p class="hint">One a day from 11 AM ET, 2-4 legs from any sport at Polymarket prices, paying 3x or more and over 50% by the model. No NHL assists (Polymarket won’t parlay them); NBA unders only when Polymarket sells them with $25+ offered, like every leg; and never a player from today’s 3 Picks of the Day (those come first). Frozen once made (Lock it below and no update can remake it) and graded as a 1-unit bet at the legs’ prices multiplied (a book’s same-game parlay pays less). Some days nothing fits: over 50% at 3x+ means the model rates it at least 1.5 times the market. Posted on Instagram as Parlay Payday (day 1: Oct 28, 2026; the record here starts that day). Team only.</p>
-    <div id="pdToday"></div>
-    <p class="tp-lock"><button class="btn" type="button" id="pdLockBtn" hidden>Lock today's parlay</button> <span class="hint" id="pdLockMsg"></span></p>
-    <div class="tp-copy" id="pdCopy" hidden>
-      <h3 class="subh">Parlay Payday script (Instagram)</h3>
-      <textarea id="pdScript" rows="7" readonly></textarea>
-      <p><button class="btn" type="button" id="pdScriptBtn">Copy script</button></p>
-      <h3 class="subh">Caption</h3>
-      <textarea id="pdCaption" rows="6" readonly></textarea>
-      <p><button class="btn" type="button" id="pdCaptionBtn">Copy caption</button></p>
-    </div>
-    <div class="kpis" id="pdKpis" style="margin-top:12px"></div>
-    <details class="plpast"><summary><span>Past parlays</span><span class="label" id="pdPastN"></span></summary>
-    <div class="edwrap"><table class="edges"><thead><tr><th>Day</th><th>Legs</th><th class="n">Model</th><th class="n">Pays</th><th>Result</th><th class="n">Units</th></tr></thead><tbody id="pdRows"></tbody></table></div>
-    </details>
-  </section>
-
   <section data-view="spreads" class="panel" id="sdPanel">
     <div class="panel-h"><h2>Game spreads (private test)</h2><span class="label" id="sdUpd">Team only · 1 unit a pick</span></div>
     <p class="hint">Full-game spreads on Polymarket US in every sport, picked by a team-strength model built from final scores (spreads.py). A pick when the model is 5-15 points above a price of 35-65¢ with $25+ offered, at most one a game, from 11 AM ET; frozen once made and graded from the final score (overtime counts). Model expected is the average chance the model gave the picks.</p>
@@ -667,26 +601,6 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     </details>
   </section>
 
-  <section data-view="tpod" class="panel" id="tpPanel">
-    <div class="panel-h"><h2>3 Picks of the Day</h2><span class="label" id="tpUpd">Team only · for TikTok</span></div>
-    <p class="hint">Three picks a day from the Secret methods, made from 11 AM ET and never changed after: fitting a method that's in profit in that sport (30+ graded picks there), priced 35-75¢ (pays about 1.33x-2.9x), the model at 60%+ and 5+ points over the price, no injury news, a price that hasn't dropped, three different games. The script and caption never name a method. Once you've filmed, press <b>Lock today's picks</b>: the updates then keep that day's picks exactly as they are (needs GitHub connected, as in Expenses).</p>
-    <div id="tpToday"><p class="empty">Loading…</p></div>
-    <div class="tp-copy" id="tpCopy" hidden>
-      <p class="tp-lock"><button class="btn" type="button" id="tpLockBtn" hidden>Lock today's picks</button> <span class="hint" id="tpLockMsg"></span></p>
-      <h3 class="subh">Video script</h3>
-      <textarea id="tpScript" rows="7" readonly></textarea>
-      <p><button class="btn" type="button" id="tpScriptBtn">Copy script</button></p>
-      <h3 class="subh">Caption</h3>
-      <textarea id="tpCaption" rows="6" readonly></textarea>
-      <p><button class="btn" type="button" id="tpCaptionBtn">Copy caption</button></p>
-    </div>
-    <h3 class="subh">Record</h3>
-    <div class="kpis" id="tpKpis"></div>
-    <details class="plpast"><summary><span>Past days</span><span class="label" id="tpPastN"></span></summary>
-    <div class="edwrap"><table class="edges pst"><thead><tr><th>Day</th><th>Picks</th><th class="n">Units</th></tr></thead><tbody id="tpRows"></tbody></table></div>
-    </details>
-  </section>
-
   <section data-view="secret" class="panel" id="smRecPanel">
     <div class="panel-h"><h2>Secret methods: record</h2><span class="label" id="smUpd">Encrypted, team only</span></div>
     <p class="hint">How each private method performs, graded by the edge tracker every update: every pick that fit it, each a 1-unit bet at its price. Each row counts every past pick that fits the method, including the ones it was found on. Under the name: the day it was added and its record since then, the live test of whether it really works (the number buyers would have seen). Likely range: where the true return probably is; a range above 0 is an edge holding up.</p>
@@ -763,20 +677,14 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     <section data-view="audience" class="panel"><div class="panel-h"><h2>Time on page</h2><span class="label" id="timeMid">Page views</span></div><ul class="list" id="lTime"></ul></section>
     <section data-view="audience" class="panel"><div class="panel-h"><h2>Pages</h2><span class="label">Visits</span></div><ul class="list" id="lPages"></ul></section>
     <section data-view="audience" class="panel"><div class="panel-h"><h2>Where visitors come from</h2><span class="label">Visits</span></div><ul class="list" id="lRefs"></ul></section>
-    <section data-view="signups" class="panel">
-      <div class="panel-h"><h2>Email sign-ups</h2><span class="label" id="emLabel">This range</span></div>
-      <div class="stats em" id="em"></div>
-      <ul class="list" id="lEmail" style="margin-top:12px"></ul>
-      <p class="hint" id="emNote" style="margin-top:10px"></p>
-    </section>
-    <section data-view="signups" class="panel"><div class="panel-h"><h2>Tracked links</h2><span class="label">Visits from each link</span></div><ul class="list" id="lCamp"></ul></section>
+    <section data-view="audience" class="panel"><div class="panel-h"><h2>Tracked links</h2><span class="label">Visits from each link</span></div><ul class="list" id="lCamp"></ul></section>
     <section data-view="audience" class="panel"><div class="panel-h"><h2>Countries</h2><span class="label">Share of visits</span></div><ul class="list" id="lLoc"></ul></section>
     <section data-view="audience" class="panel"><div class="panel-h"><h2>Operating systems</h2><span class="label">Share of visits</span></div><ul class="list" id="lSys"></ul></section>
     <section data-view="audience" class="panel"><div class="panel-h"><h2>Browsers</h2><span class="label">Share of visits</span></div><ul class="list" id="lBrw"></ul></section>
     <section data-view="audience" class="panel"><div class="panel-h"><h2>Screen sizes</h2><span class="label">Share of visits</span></div><ul class="list" id="lSize"></ul></section>
     
-    <section data-view="signups" class="panel"><div class="panel-h"><h2>Clicks to Polymarket, Kalshi and other sites</h2><span class="label" id="clickRate">Clicks</span></div><ul class="list" id="lClicks"></ul></section>
-    <section data-view="signups" class="panel">
+    <section data-view="audience" class="panel"><div class="panel-h"><h2>Clicks to Polymarket, Kalshi and other sites</h2><span class="label" id="clickRate">Clicks</span></div><ul class="list" id="lClicks"></ul></section>
+    <section data-view="audience" class="panel">
       <div class="panel-h"><h2>Link builder</h2><span class="label">Tag every post</span></div>
       <form class="form" id="lb" autocomplete="off">
         <div class="two">
@@ -981,7 +889,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
       snap = await load(pw);
       password = pw; store.set('psa-pw', pw);
       $('lock').hidden = true; $('app').hidden = false;
-      setRange(range); freshness(); loadHealth(); renderSpikes(); loadAgents(); loadEdges(pw); loadParlays(pw); loadParlays(pw, 'nb', 'parlays_nba.enc'); loadParlays(pw, 'nf', 'parlays_nfl.enc'); loadParlays(pw, 'pd', 'parlay_potd.enc'); loadSpreads(pw); loadArbs(pw); loadRoi4(pw); loadTpod(pw);
+      setRange(range); freshness(); loadHealth(); renderSpikes(); loadAgents(); loadEdges(pw); loadSpreads(pw); loadArbs(pw); loadRoi4(pw);
       window.dispatchEvent(new CustomEvent('psa-unlock', {detail: {pw}}));   // expenses.js
       clearInterval(timer);
       timer = setInterval(refresh, 5*60*1000);
@@ -996,7 +904,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
   }
   async function refresh(){
     if (!password) return;
-    try { snap = await load(password); freshness(); render(); loadHealth(); renderSpikes(); loadAgents(); loadEdges(password); loadParlays(password); loadParlays(password, 'nb', 'parlays_nba.enc'); loadParlays(password, 'nf', 'parlays_nfl.enc'); loadParlays(password, 'pd', 'parlay_potd.enc'); loadSpreads(password); loadArbs(password); loadRoi4(password); loadTpod(password); window.dispatchEvent(new Event('psa-refresh')); } catch(e){ if (e.code === 'wrong') lock(); }
+    try { snap = await load(password); freshness(); render(); loadHealth(); renderSpikes(); loadAgents(); loadEdges(password); loadSpreads(password); loadArbs(password); loadRoi4(password); window.dispatchEvent(new Event('psa-refresh')); } catch(e){ if (e.code === 'wrong') lock(); }
   }
   function lock(){
     password = null; snap = null; store.del('psa-pw'); clearInterval(timer);
@@ -1221,7 +1129,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     const clicks = clickRows(R.clicks), signups = clicks.filter(c => isSignup(c.what)).reduce((a,b)=>a+b.n,0);
     $('clickRate').textContent = signups && total ? `Sign-up clicks: ${(signups/total*100).toFixed(1)}% of visits` : 'Clicks';
     list($('lClicks'), clicks, clicks.reduce((a,b)=>a+b.n,0), {empty:'No clicks yet. Clicks on the Polymarket and Kalshi sign-up buttons, market links and your social profiles start counting as visitors load the updated site.'});
-    renderViews(R, days); renderEmail(R); renderWeek(); renderGoals(); renderSports(R); renderReturning(R); renderHeat(); renderSponsor(); buildLink(); renderAffiliates();
+    renderViews(R, days); renderWeek(); renderGoals(); renderSports(R); renderReturning(R); renderHeat(); renderSponsor(); buildLink(); renderAffiliates();
 
     // plain-language suggestions computed from this range
     const acts = [];
@@ -1362,7 +1270,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
 
 
   // ---------- section menu: Overview / Audience / Sign-ups / Picks / Parlays / Spreads / Arbitrage / Secret methods / 3 Picks / Social / Sponsors ----------
-  const VIEWS = ['overview','audience','signups','picks','parlays','potd','spreads','arbs','roi4','secret','tpod','social','sponsors','affiliates','expenses'];
+  const VIEWS = ['overview','audience','picks','spreads','arbs','roi4','secret','social','sponsors','affiliates','expenses'];
   function setView(v, push){
     if (!VIEWS.includes(v)) v = 'overview';
     $('app').dataset.cur = v;
@@ -1377,25 +1285,6 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
   (function(){ let v = location.hash.slice(1); if (!VIEWS.includes(v)) { try { v = localStorage.getItem('psa-view') || ''; } catch(e){ v = ''; } } setView(v); })();
 
   // ---------- email sign-ups: form submits from GoatCounter ("click/email-list/<from>"), confirmed
-  // subscribers from Buttondown (team_stats.py "email") ----------
-  const EMAIL_FROM = {link:'From a "Free daily email" link on another page', 'home-link':'From the link at the top of the home page', home:'Scrolled to the box on the home page', start:'The ad landing page (/start)'};
-  function renderEmail(R){
-    const rows = (R.clicks||[]).filter(c => c.what === 'email-list');
-    const total = rows.reduce((a,b)=>a+b.n,0), E = snap.email || null;
-    const fromLinks = rows.filter(r => r.page !== 'home').reduce((a,b)=>a+b.n,0);
-    const facts = [
-      ['Sign-ups', fmt(total), 'email address entered (this range)'],
-      ['From the email links', fmt(fromLinks), total ? pct(fromLinks, total) + '% of sign-ups' : 'the "Free daily email" links'],
-      ['Subscribers', E && E.subscribers != null ? fmt(E.subscribers) : '–', E && E.subscribers != null ? `confirmed, all time${E.pending ? ' · ' + fmt(E.pending) + ' waiting to confirm' : ''}` : 'needs Buttondown access, see below'],
-    ];
-    $('em').innerHTML = facts.map(([k,v,sub]) => `<div class="stat"><span class="label">${esc(k)}</span><span class="v">${esc(v)}</span><span class="s">${esc(sub)}</span></div>`).join('');
-    list($('lEmail'), rows.map(r => ({name: EMAIL_FROM[r.page] || r.page, n: r.n})).sort((a,b)=>b.n-a.n), total,
-         {empty: 'No sign-ups in this range yet. Each email entered in the sign-up box counts here.'});
-    $('emNote').textContent = (E && E.subscribers != null ? '' :
-      'To see confirmed subscribers here, open Buttondown → API → Keys, edit the "Prop Streak Lab site" key and set Subscribers to "Read". ') +
-      'Sign-ups count people who entered an email; they become subscribers once they click the confirmation link Buttondown sends.';
-  }
-
   // ---------- agents: traffic spikes, today's report, edge tracker, social posts ----------
   const SP = {nfl:'🏈 NFL', nba:'🏀 NBA', nhl:'🏒 NHL', mlb:'⚾ MLB'};
   const etDay = () => new Date().toLocaleDateString('en-CA', {timeZone:'America/New_York'});
@@ -1537,44 +1426,6 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     } catch(err){}
   }
 
-  // ---------- model parlays: team/parlays.enc (NHL) and team/parlays_nba.enc (NBA) (parlay.py), same password ----------
-  // The Parlays tab: a summary of every set (psPanel), then each set's own panel.
-  var PLDATA={};   // P ('pl' NHL, 'nb' NBA, 'nf' NFL) -> {days, gen}; var: loadParlays can run before this line of the script
-  // Profitable days: of the days whose bets are all graded, how many ended in profit (1 unit a bet).
-  // bets: [{date, res, units}]; a day with a bet still open isn't counted yet, pushes and voids are 0.
-  function profDays(bets){
-    const by={};
-    bets.forEach(b=>{ const d=by[b.date]=by[b.date]||{open:false, n:0, units:0};
-      if(!b.res) d.open=true; else if(b.res==='hit'||b.res==='miss'){ d.n++; d.units+=+b.units||0; } });
-    const days=Object.values(by).filter(d=>!d.open&&d.n);
-    return {n: days.length, up: days.filter(d=>d.units>0.0001).length};
-  }
-  const profTxt=p=>p.n? `${p.up} of ${p.n} (${Math.round(p.up/p.n*100)}%)` : '–';
-  const parlayBets=days=>days.filter(e=>e.legs).map(e=>({date:e.date, res:e.res, units:e.units}));
-  function renderParlaySummary(){
-    const SETS=[['pl','NHL'],['nb','NBA'],['nf','NFL']].filter(([P])=>PLDATA[P]), BANDS=['3-3.5x','3.5-4x','4-4.5x'];
-    if(!SETS.length) return;
-    const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
-    const week=new Date(Date.now()-7*864e5).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
-    const pc=v=>Math.round(v*100)+'%', u=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2)+'u', cls=v=>v>0?'up':v<0?'down':'';
-    const graded=days=>days.filter(e=>e.res==='hit'||e.res==='miss');
-    const stats=days=>{ const g=graded(days), w=g.filter(e=>e.res==='hit').length, units=g.reduce((s,e)=>s+(+e.units||0),0);
-      return {n:g.length, w, units, model: g.length? g.reduce((s,e)=>s+e.model,0)/g.length : null, pays: g.length? g.reduce((s,e)=>s+1/e.price,0)/g.length : null}; };
-    const row=(name, days, sets=1)=>{ const a=stats(days), wk=stats(days.filter(e=>e.date>=week)), td=days.filter(e=>e.date===today);
-      const made=td.filter(e=>e.legs), open=made.filter(e=>!e.res).length, hit=made.filter(e=>e.res==='hit').length, miss=made.filter(e=>e.res==='miss').length;
-      const tdTxt= !days.length? 'None yet' : !made.length && td.filter(e=>e.closed).length>=sets? 'No parlays' : made.length? `${made.length} made`+(hit? ` · ${hit} hit` : '')+(miss? ` · ${miss} missed` : '')+(open? ` · ${open} open` : '') : 'From 11 AM ET';
-      return `<tr><td><b>${name}</b></td><td class="n">${a.n}</td><td class="n">${a.n? `${a.w} (${pc(a.w/a.n)})` : '–'}</td><td class="n">${a.model==null? '–' : pc(a.model)}</td>`+
-        `<td class="n">${a.pays==null? '–' : a.pays.toFixed(2)+'x'}</td><td class="n ${cls(a.units)}">${a.n? u(a.units) : '–'}</td><td class="n ${cls(a.units)}">${a.n? (a.units>=0?'+':'−')+Math.abs(a.units/a.n*100).toFixed(1)+'%' : '–'}</td>`+
-        `<td class="n">${profTxt(profDays(parlayBets(days)))}</td><td class="n ${cls(wk.units)}">${wk.n? `${wk.w}/${wk.n} · ${u(wk.units)}` : '–'}</td><td>${esc(tdTxt)}</td></tr>`; };
-    const all=SETS.flatMap(([P])=>PLDATA[P].days);
-    $('psRows').innerHTML=SETS.map(([P,name])=>row(name, PLDATA[P].days)).join('')+(SETS.length>1? row('All', all, SETS.length) : '');
-    const cell=days=>{ const a=stats(days); return a.n? `${a.w}/${a.n} · <span class="${cls(a.units)}">${u(a.units)}</span>` : '–'; };
-    const inBand=b=>days=>days.filter(e=>e.band===b);
-    $('psBands').innerHTML=BANDS.map((name,b)=>`<tr><td>${name}</td>${['pl','nb','nf'].map(P=>`<td class="n">${PLDATA[P]? cell(inBand(b)(PLDATA[P].days)) : '–'}</td>`).join('')}<td class="n">${cell(inBand(b)(all))}</td></tr>`).join('');
-    const gens=SETS.map(([P])=>Date.parse(PLDATA[P].gen)).filter(isFinite);
-    if(gens.length) $('psUpd').textContent='Team only · 1 unit a parlay · updated '+new Date(Math.max(...gens)).toLocaleString('en-US',{month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
-    $('psPanel').hidden=false;
-  }
   // ---------- game spreads: team/spreads.enc (spreads.py), same password ----------
   async function loadSpreads(pw){
     try {
@@ -1929,140 +1780,6 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
       if(d.gen) $('abUpd').textContent='Team only · updated '+when(d.gen);
     } catch(err){}
   }
-  // ---------- 3 Picks of the Day: team/tpod.enc (tpod.py, run by build_today.py), same password ----------
-  async function loadTpod(pw){
-    try {
-      const r=await fetch('tpod.enc?t='+Date.now(),{cache:'no-store'});
-      if(!r.ok && r.status!==404) return;
-      const d= r.ok? await decrypt(await r.text(), pw) : {days: []}, days=d.days||[];
-      const SPN={nba:'NBA', nfl:'NFL', nhl:'NHL', mlb:'MLB'}, RES={hit:'✅ Hit', miss:'❌ Miss', push:'Push', void:'Void'};
-      const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}), day=days.find(x=>x.date===today);
-      const when=s=>{ const t=Date.parse(s); return isFinite(t)? new Date(t).toLocaleTimeString('en-US',{hour:'numeric', minute:'2-digit'}) : ''; };
-      const bet=p=>`${esc(p.player)} ${esc(p.side)} ${esc(p.line)} ${esc(String(p.statText||p.stat).toLowerCase())}`;
-      // data-pl: each pick tracked on its own (parlaylive.js)
-      const card=(p,i)=>`<article class="pl-card tp-card" data-pl="${i}"><h3>${i+1}. ${bet(p)} ${p.res? '· '+(RES[p.res]||p.res) : ''}</h3>`+
-        `<div class="tp-meta">${esc(SPN[p.sport]||p.sport)} · ${esc(p.team)} vs ${esc(p.opp)} · ${when(p.start)} · <b>${Math.round(p.price*100)}¢, pays ${(1/p.price).toFixed(2)}x</b> · model ${Math.round(p.prob*100)}% <span class="chip">${esc(p.method||'')}</span>${p.tier? ' <span class="chip bad">Fill-in</span>' : ''}</div>`+
-        `<div class="tp-say" data-say="${esc(p.player)}" data-sport="${esc(p.sport)}"></div>`+   // how to say the name (pronounce.js)
-        `<div data-leg="0"><span class="pl-live"></span></div>`+
-        `<ul>${(p.why||[]).map(w=>`<li>${esc(w)}</li>`).join('')}</ul></article>`;
-      $('tpToday').innerHTML= !day||!(day.picks||[]).length ? `<p class="empty">No picks yet today. They're made from 11 AM ET once picks fit a proven Secret method (60%+ by the model, 35-75¢). On a light night there may be fewer than three, or none.</p>` :
-        `<p class="hint" id="tpLive"></p><div class="pl-cards" id="tpPicks">${day.picks.map((p,i)=>card(p,i)).join('')}</div>`+(day.picks.length<3? '<p class="empty" style="margin-top:8px">The rest are made as more picks qualify, until 7:30 PM ET.</p>' : '');
-      if(window.psaSay) window.psaSay.fill($('tpPicks'));
-      if(window.psaParlayLive)   // live box scores (parlaylive.js): each pick as a one-leg parlay
-        window.psaParlayLive.track(day? (day.picks||[]).map(p=>({legs: [p], res: p.res})) : [], {root: 'tpPicks', note: 'tpLive'});
-      tpLock(day, today);
-      $('tpCopy').hidden=!day; if(day){ $('tpScript').value=day.script||''; $('tpCaption').value=day.caption||''; }
-      const rec=d.record||{n:0}, pc=v=>Math.round(v*100)+'%';
-      const done=days.flatMap(x=>x.picks||[]).filter(p=>p.res==='hit'||p.res==='miss'), staked=done.length;
-      $('tpKpis').innerHTML=[['Picks record', rec.n? `${rec.hit}-${rec.miss}` : '–', rec.n? pc(rec.hit/rec.n)+' hit' : 'starts after the first games'],
-        ['Picks profit', rec.n? (rec.units>=0?'+':'−')+Math.abs(rec.units).toFixed(2)+'u' : '–', staked? 'Return '+(rec.units>=0?'+':'−')+Math.abs(rec.units/staked*100).toFixed(1)+'%' : '1 unit a pick'],
-        ['Profitable days', profTxt(profDays(days.flatMap(x=>(x.picks||[]).map(p=>({date:x.date, res:p.res, units: p.res==='hit'? 1/p.price-1 : p.res==='miss'? -1 : 0}))))), 'once the day is all graded'],
-        ['Series total', rec.n? (v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2)+'u')(rec.units||0) : '–',   // the picks: the number the video reads out
-          'the picks, from day 1 (as in the video)']]
-        .map(([k,v,sub])=>`<div class="kpi"><span class="label">${k}</span><span class="v sm">${v}</span><span class="s">${sub}</span></div>`).join('');
-      const past=days.filter(x=>x.date!==today).slice().reverse();
-      $('tpPastN').textContent= past.length? `${past.length} day${past.length===1?'':'s'}` : '';
-      const u=x=>(x.picks||[]).reduce((s,p)=>s+(p.res==='hit'? 1/p.price-1 : p.res==='miss'? -1 : 0),0);
-      $('tpRows').innerHTML= past.length? past.map(x=>`<tr><td>${esc(x.date)}</td><td>${(x.picks||[]).map(p=>bet(p)+' <small>'+(p.res? RES[p.res]||p.res : 'Pending')+'</small>').join('<br>')}</td>`+
-        `<td class="n">${(v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2))(u(x))}</td></tr>`).join('')
-        : '<tr class="ed-wait"><td colspan="3">The first day shows here tomorrow.</td></tr>';
-      if(d.gen) $('tpUpd').textContent='Team only · for TikTok · updated '+new Date(d.gen).toLocaleString('en-US',{month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
-    } catch(err){}
-  }
-  [['tpScriptBtn','tpScript'],['tpCaptionBtn','tpCaption'],['pdScriptBtn','pdScript'],['pdCaptionBtn','pdCaption']].forEach(([b,t])=>{ const el=$(b); if(el) el.addEventListener('click', async ()=>{
-    const ok=await copyText($(t).value, $(t)); el.textContent= ok? 'Copied' : 'Press Ctrl+C'; setTimeout(()=>{ el.textContent= b.endsWith('ScriptBtn')? 'Copy script' : 'Copy caption'; }, 2000); }); });
-  // Lock: today's picks as filmed, saved to tpod_locks.enc on team-data (expenses.js storage); tpod.py keeps a locked day as it is.
-  // Parlay of the Day has the same button (potd_locks.enc, parlay.py). o: the button and note ids, the file, what one lock
-  // holds (the day's picks or its parlay), and the words.
-  const tpAt=s=>{ const t=Date.parse(s); return isFinite(t)? 'at '+new Date(t).toLocaleTimeString('en-US',{hour:'numeric', minute:'2-digit'}) : ''; };
-  function dayLock(o){
-    const L={day: null, date: null, lock: null};
-    async function state(known){
-      const btn=$(o.btn), m=$(o.msg), day=L.day;
-      if(!btn) return;
-      btn.hidden=!(day && o.has(day));
-      if(btn.hidden){ m.textContent=''; return; }
-      let lock=known;
-      if(lock===undefined){
-        lock= day.locked? {at: day.locked} : null;   // what the last update saw, unless the storage says otherwise
-        try { if(window.psaTeamData && window.psaTeamData.ready()) lock=((await window.psaTeamData.read(o.file)).items||[]).find(x=>x.date===L.date)||null; }
-        catch(e){}
-      }
-      L.lock=lock;
-      btn.textContent= lock? 'Unlock' : o.label;
-      btn.classList.toggle('ghost-btn', !!lock);
-      m.textContent= !lock? o.hint :
-        `🔒 Locked ${tpAt(lock.at)}. ` + (day.locked? `The updates keep ${o.what} for today.` : `The next update (within about 10 minutes) holds ${o.what}, and puts ${o.it} back if ${o.it} changed.`);
-    }
-    if($(o.btn)) $(o.btn).addEventListener('click', async ()=>{
-      const btn=$(o.btn), m=$(o.msg), day=L.day, unlock=!!L.lock;
-      if(!day) return;
-      if(!window.psaTeamData || !window.psaTeamData.canSave()){ m.textContent='Connect GitHub in the Expenses tab first: the lock is saved to the team storage.'; return; }
-      if(unlock && !confirm(`Unlock today? Until you lock again, an update may change ${o.what}.`)) return;
-      const keep=new Date(Date.now()-14*864e5).toLocaleDateString('en-CA',{timeZone:'America/New_York'});   // the last two weeks are plenty
-      const lock=Object.assign({date: L.date, at: new Date().toISOString()}, o.save(day));
-      btn.disabled=true; m.textContent= unlock? 'Unlocking…' : 'Locking…';
-      try {
-        await window.psaTeamData.update(o.file, doc=>{ doc.items=(doc.items||[]).filter(x=>x.date!==L.date && x.date>=keep); if(!unlock) doc.items.push(lock); return doc; });
-        if(unlock) day.locked=null;
-        await state(unlock? null : lock);
-      } catch(e){ m.textContent= e.status===401? 'GitHub said the token is wrong or expired: reconnect it in Expenses.' :
-                    e.status===403||e.status===404? 'This GitHub token can’t save to the repo.' : 'Couldn’t save just now. Try again.'; }
-      btn.disabled=false;
-    });
-    return (day, date)=>{ L.day=day; L.date=date; state(); };
-  }
-  const tpLock=dayLock({btn: 'tpLockBtn', msg: 'tpLockMsg', file: 'tpod_locks.enc', has: d=>(d.picks||[]).length, save: d=>({picks: d.picks}),
-    label: "Lock today's picks", hint: "Press after filming: today's picks then stay exactly as they are.", what: 'these picks', it: 'them'});
-  const pdLock=dayLock({btn: 'pdLockBtn', msg: 'pdLockMsg', file: 'potd_locks.enc', has: e=>(e.legs||[]).length, save: e=>({parlay: e}),
-    label: "Lock today's parlay", hint: 'Press once you’ve posted or placed it: today’s parlay then stays exactly as it is.', what: 'this parlay', it: 'it'});
-  async function loadParlays(pw, P='pl', file='parlays.enc'){   // P: the panel's id prefix (pl NHL, nb NBA, nf NFL, pd Parlay of the Day)
-    const opt= P==='pd'? {per: 1, none: 'no games today, or no 2-4 leg combination paid 3x+ at over 50% by the model'} : {}, per=opt.per||3;   // Parlay of the Day: one a day
-    try {
-      const r=await fetch(file+'?t='+Date.now(),{cache:'no-store'});
-      if(r.status===404){   // a new set before its first file (made at its first parlay, or 7:30 PM ET on a day without one)
-        $(P+'Today').innerHTML='<p class="empty">No parlays from this set yet. The first are made from 11 AM ET on its next game day.</p>';
-        $(P+'Kpis').innerHTML=''; $(P+'Rows').innerHTML='<tr class="ed-wait"><td colspan="6">The first results show up the day after the first parlay.</td></tr>';
-        $(P+'Panel').hidden=false; if(P!=='pd'){ PLDATA[P]={days: [], gen: null}; renderParlaySummary(); } else pdLock(null, null); return;
-      }
-      if(!r.ok) return;
-      const d=await decrypt(await r.text(), pw), days=(d.days||[]).slice().reverse();
-      if(P!=='pd'){ PLDATA[P]={days: d.days||[], gen: d.gen}; renderParlaySummary(); }   // the summary: the three model sets
-      const SP={nfl:'NFL', nba:'NBA', nhl:'NHL', mlb:'MLB'}, STAT={g:'goals', a:'assists', pts:'points', sog:'shots on goal', tb:'total bases', h:'hits', k:'strikeouts',
-        reb:'rebounds', ast:'assists', tpm:'threes', stl:'steals', blk:'blocks', pra:'pts+reb+ast', pr:'pts+reb', pa:'pts+ast', ra:'reb+ast',
-        pass_yds:'passing yards', pass_att:'pass attempts', pass_cmp:'completions', pass_td:'passing TDs', rush_yds:'rushing yards', rec:'receptions', rec_yds:'receiving yards', rec_td:'receiving TDs', rush_rec_yds:'rush+rec yards'};
-      const pc=v=>Math.round(v*100)+'%', x=q=>(1/q).toFixed(2)+'x';
-      const when=s=>{ const t=Date.parse(s); return isFinite(t)? new Date(t).toLocaleTimeString('en-US',{hour:'numeric', minute:'2-digit'}) : ''; };
-      const legTxt=l=>`${esc(SP[l.sport]||l.sport)} · <b>${esc(l.player)}</b> ${esc(l.side)} ${esc(l.line)} ${esc(STAT[l.stat]||l.stat)}`;
-      const RES={hit:'✅ Hit', miss:'❌ Miss', push:'Push', dnp:'DNP', void:'Void'};
-      const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}), mine=days.filter(e=>e.date===today).reverse(), made=mine.filter(e=>e.legs);
-      const leg=(l,j)=>`<li data-leg="${j}"><span class="pl-sp">${esc(SP[l.sport]||l.sport)}</span><span class="pl-who"><b>${esc(l.player)}</b> ${esc(l.side)} ${esc(l.line)} ${esc(STAT[l.stat]||l.stat)}<small>${esc(l.team)} vs ${esc(l.opp)} · ${when(l.start)} · ${esc(l.venue)}${l.res? ' · '+(RES[l.res]||l.res) : ''}</small><span class="pl-live"></span></span><span class="pl-num">${pc(l.prob)}</span><span class="pl-num">${Math.round(l.price*100)}¢</span></li>`;
-      $(P+'Today').innerHTML = mine.some(e=>e.closed) ? `<p class="empty">No parlay today: ${opt.none||'no games today, or no combination fit a payout band at 35-55% by the model'}.</p>` :
-        (made.length? `<p class="hint" id="${P}Live"></p><div class="pl-cards">`+made.map((t,i)=>`<article class="pl-card" data-pl="${i}"><header><b>Parlay #${t.n||1}${t.res? ' · '+RES[t.res] : ''}${t.locked? ' · 🔒 Locked' : ''} <span class="pl-livehd"></span></b><span class="pl-chips"><span>Model <b>${pc(t.model)}</b></span><span>Market <b>${pc(t.price)}</b></span><span class="pay">Pays <b>${x(t.price)}</b></span></span></header>`+
-          `<ul class="pl-legs"><li class="pl-head"><span class="pl-sp"></span><span>Leg</span><span class="pl-num">Model</span><span class="pl-num">Price</span></li>${t.legs.map(leg).join('')}</ul></article>`).join('')+`</div>` : '')+
-        (made.length<per ? `<p class="empty" style="margin-top:10px">${made.length? 'The rest are made as more games get prices, until 7:30 PM ET.' : per===1? 'Today’s parlay is made from 11 AM ET, or later once one fits, until 7:30 PM ET.' : 'Today’s parlays are made from 11 AM ET.'}</p>` : '');
-      const done=days.filter(e=>e.res==='hit'||e.res==='miss'), units=done.reduce((s,e)=>s+e.units,0), wins=done.filter(e=>e.res==='hit').length;
-      const avgModel=done.length? done.reduce((s,e)=>s+e.model,0)/done.length : null;
-      $(P+'Kpis').innerHTML=[['Parlays graded', fmt(done.length)], ['Hit', done.length? `${wins} (${pc(wins/done.length)})` : '–'],
-        ['Model expected', avgModel==null? '–' : pc(avgModel)],
-        ['Profit', done.length? (units>=0?'+':'−')+Math.abs(units).toFixed(2)+'u' : '–', done.length? 'Return '+(units>=0?'+':'−')+Math.abs(units/done.length*100).toFixed(1)+'%' : ''],
-        ['Profitable days', profTxt(profDays(parlayBets(days))), 'days that ended up, once all graded']]
-        .map(([k,v,sub])=>`<div class="kpi"><span class="label">${k}</span><span class="v sm">${v}</span><span class="s">${sub||''}</span></div>`).join('');
-      const past=days.filter(e=>e.date!==today);
-      const np=past.filter(e=>e.legs).length; $(P+'PastN').textContent= np? `${np} parlay${np===1?'':'s'}` : '';
-      $(P+'Rows').innerHTML=past.length? past.slice(0,30).map(e=> e.closed? `<tr><td>${esc(e.date)}</td><td colspan="5" class="hint">No parlays</td></tr>` :
-        `<tr><td>${esc(e.date)}${e.n? ' #'+e.n : ''}</td><td>${e.legs.map(l=>legTxt(l)+(l.res? ' <small>'+(RES[l.res]||l.res)+'</small>' : '')).join('<br>')}</td><td class="n">${pc(e.model)}</td><td class="n">${x(e.price)}</td>`+
-        `<td>${e.res? RES[e.res] : 'Pending'}</td><td class="n ${e.units>0?'up':e.units<0?'down':''}">${e.units==null? '–' : (e.units>=0?'+':'−')+Math.abs(e.units).toFixed(2)}</td></tr>`).join('')
-        : `<tr class="ed-wait"><td colspan="6">The first results show up the day after the first parlay.</td></tr>`;
-      if(window.psaParlayLive) window.psaParlayLive.track(mine.some(e=>e.closed)? [] : made, {root: P+'Today', note: P+'Live'});   // live box scores (parlaylive.js)
-      if(P==='pd'){ pdLock(made[0]||null, today);   // the Lock button: today's one parlay
-        const said=mine.find(e=>e.script);   // Parlay Payday: today's script and caption (parlay.py payday_script)
-        $('pdCopy').hidden=!said; if(said){ $('pdScript').value=said.script; $('pdCaption').value=said.caption||''; } }
-      $(P+'Upd').textContent='Team only · updated '+new Date(d.gen).toLocaleString('en-US',{month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
-      $(P+'Panel').hidden=false;
-    } catch(err){}
-  }
-
   // ---------- results image: today.json's latest graded day per sport, drawn on a 1080x1920 canvas ----------
   let imgBlob=null;
   async function makeImage(){
@@ -2551,6 +2268,5 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
 <script src="methodtoday.js?v=20261021a"></script>
 <script src="parlaylive.js?v=20261021a"></script>
 <script src="spreadlive.js?v=20261020a"></script>
-<script src="pronounce.js?v=20261023a"></script>
 </body>
 </html>

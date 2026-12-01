@@ -75,8 +75,9 @@ README.md has the full feature tour; this file is the working rules.
 - `team_stats.py` → `team/stats.enc`: GoatCounter visitor totals (and traffic spikes), encrypted with the
   `TEAM_DASH_PASSWORD` secret, for the password-protected team dashboard `team/index.html`
   (hand-written, noindex, not in the sitemap). Totals only — no IPs or per-visitor data.
-  The dashboard is split into tabs (Overview, Audience, Sign-ups, Picks & edges, Parlays, Parlay of the Day, Spreads, Arbitrage, 4% return, Secret methods, 3 Picks of the Day, Social, Sponsors, Affiliates, Expenses: each panel has
-  `data-view`). `app.js` feeds it anonymous GoatCounter events, `time/<range>`, `click/<what>/<page>`, `view/<n>`, `visitor/new|returning`
+  The dashboard is split into tabs (Overview, Audience, Picks & edges, Spreads, Arbitrage, 4% return, Secret methods, Social, Sponsors, Affiliates, Expenses: each panel has
+  `data-view`). Sign-ups, Parlays, Parlay of the Day and 3 Picks of the Day were removed Dec 1, 2026 (Sign-ups' tracked links, clicks and link builder
+  moved to Audience; its email panel went with the newsletter). parlay.py and tpod.py still run and feed the edge tracker; their tabs are gone. `app.js` feeds it anonymous GoatCounter events, `time/<range>`, `click/<what>/<page>`, `view/<n>`, `visitor/new|returning`
   (the visitor's n-th page today: page views and unique visitors) and `ref/<code>/visit|new`; their labels are mirrored in `team_stats.py`
   (TIME_RANGES, CLICK_RE, VIEW_RE, REF_RE) and `team/index.html`. `view/<n>` and `ref/` are disclosed in privacy.html and cookies.html.
 - Affiliate program (private: no public page; the team recruits affiliates and they sign an agreement): links are `/?ref=<code>`. `app.js` sends `ref/<code>/visit` on
