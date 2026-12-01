@@ -585,6 +585,9 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     <details class="plpast"><summary><span id="r4DadDaysT">Day by day</span><span class="label" id="r4DadDaysN"></span></summary>
     <div class="edwrap"><table class="edges"><thead><tr><th>Day</th><th class="n">Bets</th><th class="n">Put in</th><th class="n">Won / lost</th><th class="n">Bank after</th><th class="n">Skipped, no cash</th></tr></thead><tbody id="r4DadDays"></tbody></table></div>
     </details>
+    <h3 class="subh">Its picks today: buy at the posted price <small class="hint" id="r4PostWhen"></small></h3>
+    <p class="hint">Chosen by the rule judged <b>with</b> Polymarket's taker fee, so only groups that still clear 4% after it: often few picks, some days none. Each is bought at the posted price (from 11 AM ET), fee included. Never pay above the posted price.</p>
+    <div id="r4Posted"><p class="empty">Loading…</p></div>
     <h3 class="subh">The $5,000 month: only limit orders</h3>
     <p class="hint" id="r4LimBNote"></p>
     <p class="r4-unit"><label for="r4LimBPer">Show</label> <select id="r4LimBPer"></select></p>
@@ -595,12 +598,12 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     <details class="plpast"><summary><span id="r4LimBDaysT">Day by day</span><span class="label" id="r4LimBDaysN"></span></summary>
     <div class="edwrap"><table class="edges"><thead><tr><th>Day</th><th class="n">Bets</th><th class="n">Put in</th><th class="n">Won / lost</th><th class="n">Bank after</th><th class="n">Skipped, no cash</th></tr></thead><tbody id="r4LimBDays"></tbody></table></div>
     </details>
-    <h3 class="subh">Today's picks <small class="hint" id="r4PostWhen"></small></h3>
-    <p class="r4-note"><b>Two sets of picks, one for each $5,000 section.</b> Both go up from 11 AM ET (a few later in the day, as they fit) at the Polymarket price at that moment, chosen by the same rule. <b>Buy at the posted price</b>: the rule judged with Polymarket's taker fee, so only groups that still clear 4% after it; each is bought at the posted price, fee included. <b>Limit orders</b>: the rule judged without fees, as a limit order pays none, so usually more picks; each is a limit buy 1¢ under the posted price for the whole stake, and counts only if it would have filled. Never pay above the posted price.</p>
-    <h3 class="subh">Buy at the posted price <small class="hint">(the first $5,000 section)</small></h3>
-    <div id="r4Posted"><p class="empty">Loading…</p></div>
-    <h3 class="subh">Limit orders <small class="hint">(the second $5,000 section)</small></h3>
+    <h3 class="subh">Its picks today: limit orders</h3>
+    <p class="hint">Chosen by the same rule judged <b>without</b> fees (a limit order pays none), so usually more picks. Each is a limit buy 1¢ under the posted price for the whole stake, watched until 30 minutes before the start: ✅ would have filled (counted, no fee), ❌ would not have filled (not counted), ⏳ still watching.</p>
     <div id="r4PostedL"><p class="empty">Loading…</p></div>
+    <details class="plpast"><summary><span>Earlier limit-order picks</span><span class="label" id="r4LimPastN"></span></summary>
+    <div class="edwrap"><table class="edges"><thead><tr><th>Day</th><th>Pick</th><th class="n">Posted</th><th class="n">Limit</th><th>Filled?</th><th>Result</th><th class="n">Profit</th></tr></thead><tbody id="r4LimPast"></tbody></table></div>
+    </details>
     <details class="plpast" id="r4PastBox"><summary><span>Past picks</span><span class="label" id="r4PastBoxN"></span></summary>
     <p class="r4-unit"><label for="r4PickMonth">Month</label> <select id="r4PickMonth"></select> <span class="hint" id="r4PickSum"></span></p>
     <div class="edwrap"><table class="edges"><thead><tr><th>Day</th><th>Pick</th><th class="n">Price</th><th class="n">Bet</th><th>Result</th><th class="n">Profit</th></tr></thead><tbody id="r4Picks"></tbody></table></div>
@@ -1869,6 +1872,14 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     const tpl=(d.posted_lim||[]).filter(b=>b.day===today).sort((a,b)=>(a.start||'').localeCompare(b.start||'')||a.key.localeCompare(b.key));
     $('r4Posted').innerHTML=cardsHTML(tp, 'buy', 'r4Cards', 'r4Live', plan);
     $('r4PostedL').innerHTML=cardsHTML(tpl, 'lim', 'r4CardsL', 'r4LiveL', (d.plans_lim||{})[today]);
+    // earlier limit-order picks: filled or not, and what the filled ones made (at the limit, no fee, $100 a unit)
+    const lp=(d.posted_lim||[]).filter(b=>b.day!==today && b.day>=R4_FROM).sort((a,b)=>b.day.localeCompare(a.day)||a.key.localeCompare(b.key));
+    $('r4LimPastN').textContent= lp.length? `${lp.length} pick${lp.length===1?'':'s'} · ${lp.filter(b=>b.wf===true).length} filled` : '';
+    $('r4LimPast').innerHTML= lp.length? lp.map(b=>{ const filled=b.wf===true, pnl= !filled || !b.res? null : b.res==='hit'? b.stake*(1-b.lim)/b.lim : b.res==='miss'? -b.stake : 0;
+      return `<tr><td>${esc(b.day)}</td><td>${bet(b)}</td><td class="n">${c(b.price)}</td><td class="n">${b.lim!=null? c(b.lim) : '–'}</td>`+
+        `<td>${b.wf===true? '✅ Filled' : b.wf===false? '❌ Not filled' : 'wf' in b? '⏳ Watching' : '–'}</td><td>${b.res? RES[b.res] : 'Pending'}</td>`+
+        `<td class="n ${pnl==null? '' : cls(pnl)}">${pnl==null? '–' : (pnl>=0?'+':'−')+'$'+Math.abs(pnl*unit).toFixed(2)}</td></tr>`; }).join('')
+      : `<tr class="ed-wait"><td colspan="7">The first limit-order picks are posted from Dec 1, 2026.</td></tr>`;
     if(window.psaParlayLive){   // live box scores (parlaylive.js), each list on its own
       window.psaParlayLive.track(tp.map(b=>({legs: [b], res: b.res})), {root: 'r4Cards', note: 'r4Live'});
       window.psaParlayLive.track(tpl.map(b=>({legs: [b], res: b.res})), {root: 'r4CardsL', note: 'r4LiveL'});
