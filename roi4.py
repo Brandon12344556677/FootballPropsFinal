@@ -75,7 +75,7 @@ BANK = 100.0         # units: the stake is a fraction of this
 KELLY = 0.25         # quarter Kelly
 MIN_BET, MAX_BET = 0.10, 1.00
 GAME_CAP = 5.0       # units on one game
-DAY_CAP = 25.0       # units in a day
+DAY_CAP = 10.0       # units in a day ($1,000 at $100 a unit; 25 before Dec 1, 2026: the owner's call, so one bad NFL Sunday can't sink the $5,000 month)
 VOID_AFTER = 5       # days
 NFL_BET_MIN = 15     # NFL picks carry no start time: bet only within this many minutes of the lock
 # Posted picks (since Nov 17, 2026): the same plan, posted from POST_FROM ET for buying on Polymarket US by hand, at the
@@ -96,11 +96,11 @@ UNIT_USD = 100.0
 # cheapest seller pays none but may not fill: set "P" to 0 once real limit orders are placed and marked Filled).
 # Kalshi's 0.07 is kept for reference; every bet is priced on Polymarket US since Nov 30, 2026.
 FEE = {"P": 0.11, "K": 0.07}
-BACKTEST_V = 7       # bump when the rule changes what the backtest would have bet: the frozen backtest is replayed once
+BACKTEST_V = 8       # bump when the rule changes what the backtest would have bet: the frozen backtest is replayed once
 # (3, Nov 30, 2026: priced at px0, the first recorded price; 4, the same day: back to the lock price, as px0 was often
 # far below anything buyable at 11 AM: NBA edge picks averaged 49c at px0, 72c at 11 AM and 71c at the lock;
 # 5, the same day: taker fees taken out of every bet and of the returns segments are judged on;
-# 6, the same day: Polymarket US prices only, with its 0.11 app taker fee; 7: NHL and tennis out of the menu)
+# 6, the same day: Polymarket US prices only, with its 0.11 app taker fee; 7: NHL and tennis out of the menu; 8: 10 units a day, was 25)
 SPORT_DATA = {"nfl": "data.json", "nba": "nba.json", "nhl": "nhl.json", "mlb": "mlb.json", "tennis": "tennis.json"}
 
 

@@ -130,6 +130,12 @@ class LimitFillTest(unittest.TestCase):
         self.assertEqual((s["watched"], s["filled"], s["unfilled"], s["open"]), (4, 2, 1, 1))
 
 
+class DayCapTest(unittest.TestCase):
+    def test_a_day_risks_at_most_1000_dollars(self):
+        # Dec 1, 2026: 10 units a day ($1,000 at $100 a unit), so one bad NFL Sunday can't sink the $5,000 month
+        self.assertEqual((roi4.DAY_CAP, roi4.DAY_CAP * roi4.UNIT_USD, roi4.GAME_CAP), (10.0, 1000.0, 5.0))
+
+
 class MenuTest(unittest.TestCase):
     def test_no_nhl_or_tennis(self):
         # Nov 30, 2026: the owner took NHL and tennis out of the rule (they lost at every price and fee tested)
