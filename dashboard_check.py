@@ -43,7 +43,7 @@ EDGES_MAX_H = 72       # with no readable picks to compare against, warn after t
 RECENT_PICKS = ["/nhl_picks_recent.json", "/mlb_picks_recent.json", "/nba_picks_recent.json"]
 RANGES = ("d1", "d7", "d30", "d90")
 RANGE_KEYS = ("total", "daily", "pages", "toprefs", "clicks", "views")
-PAGE_IDS = ("lockForm", "pw", "app", "views", "tabs", "chart", "sp", "em", "edRows", "posts", "health")
+PAGE_IDS = ("lockForm", "pw", "app", "views", "tabs", "chart", "sp", "lClicks", "edRows", "posts", "health")
 TODAY_KEYS = ("gen", "picks", "last", "promo", "flags", "fast", "live")
 HINTS = {
     "page": "The dashboard page itself is broken: the last PR that changed team/index.html (or team/ads.js) is the usual cause.",
