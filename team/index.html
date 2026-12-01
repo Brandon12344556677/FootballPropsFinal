@@ -111,15 +111,13 @@ footer p{margin:0;max-width:80ch}
 #app[data-cur="overview"] [data-view]:not([data-view="overview"]){display:none!important}
 #app[data-cur="audience"] [data-view]:not([data-view="audience"]){display:none!important}
 #app[data-cur="picks"] [data-view]:not([data-view="picks"]){display:none!important}
-#app[data-cur="spreads"] [data-view]:not([data-view="spreads"]){display:none!important}
 #app[data-cur="arbs"] [data-view]:not([data-view="arbs"]){display:none!important}
 #app[data-cur="roi4"] [data-view]:not([data-view="roi4"]){display:none!important}
-#app[data-cur="secret"] [data-view]:not([data-view="secret"]){display:none!important}
 #app[data-cur="social"] [data-view]:not([data-view="social"]){display:none!important}
 #app[data-cur="sponsors"] [data-view]:not([data-view="sponsors"]){display:none!important}
 #app[data-cur="expenses"] [data-view]:not([data-view="expenses"]){display:none!important}
 #app[data-cur="affiliates"] [data-view]:not([data-view="affiliates"]){display:none!important}
-#app[data-cur="picks"] #tabs, #app[data-cur="spreads"] #tabs, #app[data-cur="arbs"] #tabs, #app[data-cur="roi4"] #tabs, #app[data-cur="secret"] #tabs, #app[data-cur="social"] #tabs, #app[data-cur="expenses"] #tabs, #app[data-cur="affiliates"] #tabs{display:none}
+#app[data-cur="picks"] #tabs, #app[data-cur="arbs"] #tabs, #app[data-cur="roi4"] #tabs, #app[data-cur="social"] #tabs, #app[data-cur="expenses"] #tabs, #app[data-cur="affiliates"] #tabs{display:none}
 /* expenses (expenses.js) */
 .exform{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end}
 .exform label{display:grid;gap:4px;font-size:13px;color:var(--muted);min-width:0}
@@ -374,10 +372,8 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     <button role="tab" data-v="overview">Overview</button>
     <button role="tab" data-v="audience">Audience</button>
     <button role="tab" data-v="picks">Picks &amp; edges</button>
-    <button role="tab" data-v="spreads">Spreads</button>
     <button role="tab" data-v="arbs">Arbitrage</button>
     <button role="tab" data-v="roi4">4% return</button>
-    <button role="tab" data-v="secret">Secret methods</button>
     <button role="tab" data-v="social">Social</button>
     <button role="tab" data-v="sponsors">Sponsors</button>
     <button role="tab" data-v="affiliates">Affiliates</button>
@@ -496,18 +492,6 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     <div class="edwrap"><table class="edges"><thead><tr><th>Strategy</th><th class="n">Picks</th><th class="n">Hit</th><th class="n">Return</th><th class="n">Likely range</th><th class="n">Last 7 days</th><th>Verdict</th></tr></thead><tbody id="edRows"></tbody></table></div>
   </section>
 
-  <section data-view="spreads" class="panel" id="sdPanel">
-    <div class="panel-h"><h2>Game spreads (private test)</h2><span class="label" id="sdUpd">Team only · 1 unit a pick</span></div>
-    <p class="hint">Full-game spreads on Polymarket US in every sport, picked by a team-strength model built from final scores (spreads.py). A pick when the model is 5-15 points above a price of 35-65¢ with $25+ offered, at most one a game, from 11 AM ET; frozen once made and graded from the final score (overtime counts). Model expected is the average chance the model gave the picks.</p>
-    <div class="edwrap"><table class="edges pst"><thead><tr><th>Sport</th><th class="n">Graded</th><th class="n">Hit</th><th class="n">Model expected</th><th class="n">Avg price</th><th class="n">Profit</th><th class="n">Return</th><th class="n">Last 7 days</th><th>Today</th></tr></thead><tbody id="sdSum"></tbody></table></div>
-    <h3 class="subh">Today</h3>
-    <div class="edwrap"><table class="edges pst"><thead><tr><th>Game</th><th>Pick</th><th class="n">Price</th><th class="n">Model</th><th class="n">Edge</th><th>Starts</th><th>Live</th><th>Result</th></tr></thead><tbody id="sdToday"></tbody></table></div>
-    <p class="hint" id="sdLive"></p>
-    <details class="plpast"><summary><span>Past picks</span><span class="label" id="sdPastN"></span></summary>
-    <div class="edwrap"><table class="edges pst"><thead><tr><th>Day</th><th>Game</th><th>Pick</th><th class="n">Price</th><th class="n">Model</th><th>Final</th><th>Result</th><th class="n">Units</th></tr></thead><tbody id="sdRows"></tbody></table></div>
-    </details>
-  </section>
-
   <section data-view="roi4" class="panel" id="r4Panel">
     <div class="panel-h"><h2>4% return</h2><span class="label" id="r4Upd">Team only · paper bets</span></div>
     <h3 class="subh">The $5,000 month: buying at the posted price</h3>
@@ -599,46 +583,6 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     </details>
     <details class="plpast"><summary><span>Last 30 days</span><span class="label" id="abLogN"></span></summary>
     <div class="edwrap"><table class="edges pst"><thead><tr><th>First seen</th><th>Prop</th><th>Over / under</th><th class="n">Updates seen</th><th class="n">Best return</th><th class="n">Best profit</th><th>Last seen</th></tr></thead><tbody id="abLog"></tbody></table></div>
-    </details>
-  </section>
-
-  <section data-view="secret" class="panel" id="smRecPanel">
-    <div class="panel-h"><h2>Secret methods: record</h2><span class="label" id="smUpd">Encrypted, team only</span></div>
-    <p class="hint">How each private method performs, graded by the edge tracker every update: every pick that fit it, each a 1-unit bet at its price. Each row counts every past pick that fits the method, including the ones it was found on. Under the name: the day it was added and its record since then, the live test of whether it really works (the number buyers would have seen). Likely range: where the true return probably is; a range above 0 is an edge holding up.</p>
-    <div class="edwrap"><table class="edges pst"><thead><tr><th>Method</th><th class="n">Picks</th><th class="n">Hit</th><th class="n">Avg price</th><th class="n">Units</th><th class="n">Return</th><th class="n">Likely range</th><th class="n">Last 7 days</th><th>Verdict</th></tr></thead><tbody id="smRows"><tr class="ed-wait"><td colspan="9">Loading…</td></tr></tbody></table></div>
-  </section>
-
-  <section data-view="secret" class="panel" id="smTodayPanel">
-    <div class="panel-h"><h2>Secret methods: today's picks</h2><span class="label" id="smTodayUpd">Team only</span></div>
-    <p class="hint">Every pick on today's slate (ET) that fits each method, followed live from ESPN box scores: these are the picks the edge tracker will grade for it, each a 1-unit bet at its price. A pick's price can still move until it locks shortly before its game, so a pick can join or leave a method until then. Picks reload every 5 minutes; live numbers every 30 seconds.</p>
-    <div id="smToday"><p class="empty">Loading…</p></div>
-  </section>
-
-  <section data-view="secret" class="panel" id="prPanel">
-    <div class="panel-h"><h2>Private strategies</h2><span class="label">Encrypted, team only</span></div>
-    <p class="hint">Rules the edge tracker grades without them being in the public code. They're saved encrypted with the team password and show up in the tracker from the next update. Empty fields mean any. Saving uses the GitHub connection from the Expenses tab.</p>
-    <ul class="list" id="prList"><li class="empty">Loading…</li></ul>
-    <p><button type="button" class="ghost" id="prImport" hidden>Import the current private rules (the three unders rules)</button></p>
-    <form class="exform" id="prForm" autocomplete="off">
-      <label class="wide">Name<input id="prLabel" maxlength="80" placeholder="e.g. NHL assist unders priced 65-80c"></label>
-      <label>Sport<select id="prSport"><option value="">Any sport</option><option value="nfl">NFL</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="mlb">MLB</option></select></label>
-      <label>Side<select id="prSide"><option value="">Overs and unders</option><option value="over">Overs</option><option value="under">Unders</option></select></label>
-      <label>Stat code<input id="prStat" maxlength="12" placeholder="e.g. a, tb, pts"></label>
-      <label>Line<input id="prLine" inputmode="decimal" placeholder="e.g. 1.5"></label>
-      <label>Price from (¢)<input id="prMin" inputmode="numeric" placeholder="e.g. 50"></label>
-      <label>Price under (¢)<input id="prMax" inputmode="numeric" placeholder="e.g. 65"></label>
-      <label>List<select id="prList2"><option value="">Any list</option><option value="V">Value spots only</option><option value="T">Top 25 only</option></select></label>
-      <label>Model over price from (pts)<input id="prEmin" inputmode="numeric" placeholder="e.g. 15"></label>
-      <label>Model over price under (pts)<input id="prEmax" inputmode="numeric" placeholder="e.g. 40"></label>
-      <label>Leave out positions<input id="prXpos" maxlength="20" placeholder="e.g. C"></label>
-      <label>Skip if price dropped (¢)<input id="prDrop" inputmode="numeric" placeholder="e.g. 3"></label>
-      <div><button class="btn" type="submit" id="prSave">Add strategy</button> <button class="ghost" type="button" id="prCancel">Clear</button></div>
-    </form>
-    <p id="prMsg" role="status"></p>
-    <details class="plpast"><summary><span>Import methods</span><span class="label">paste a list</span></summary>
-      <p class="hint">Paste a list of methods (the text block shared in a private chat, as JSON) and click Import. They're added like the form adds them: encrypted, and graded from today. A method with the same name as one already here is skipped.</p>
-      <textarea id="prPaste" rows="6" spellcheck="false" placeholder='[{"label": "...", "sport": "nhl", "side": "under"}]'></textarea>
-      <p><button class="btn" type="button" id="prPasteBtn">Import</button></p>
     </details>
   </section>
 
@@ -890,7 +834,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
       snap = await load(pw);
       password = pw; store.set('psa-pw', pw);
       $('lock').hidden = true; $('app').hidden = false;
-      setRange(range); freshness(); loadHealth(); renderSpikes(); loadAgents(); loadEdges(pw); loadSpreads(pw); loadArbs(pw); loadRoi4(pw);
+      setRange(range); freshness(); loadHealth(); renderSpikes(); loadAgents(); loadEdges(pw); loadArbs(pw); loadRoi4(pw);
       window.dispatchEvent(new CustomEvent('psa-unlock', {detail: {pw}}));   // expenses.js
       clearInterval(timer);
       timer = setInterval(refresh, 5*60*1000);
@@ -905,7 +849,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
   }
   async function refresh(){
     if (!password) return;
-    try { snap = await load(password); freshness(); render(); loadHealth(); renderSpikes(); loadAgents(); loadEdges(password); loadSpreads(password); loadArbs(password); loadRoi4(password); window.dispatchEvent(new Event('psa-refresh')); } catch(e){ if (e.code === 'wrong') lock(); }
+    try { snap = await load(password); freshness(); render(); loadHealth(); renderSpikes(); loadAgents(); loadEdges(password); loadArbs(password); loadRoi4(password); window.dispatchEvent(new Event('psa-refresh')); } catch(e){ if (e.code === 'wrong') lock(); }
   }
   function lock(){
     password = null; snap = null; store.del('psa-pw'); clearInterval(timer);
@@ -1272,7 +1216,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
 
 
   // ---------- section menu: Overview / Audience / Sign-ups / Picks / Parlays / Spreads / Arbitrage / Secret methods / 3 Picks / Social / Sponsors ----------
-  const VIEWS = ['overview','audience','picks','spreads','arbs','roi4','secret','social','sponsors','affiliates','expenses'];
+  const VIEWS = ['overview','audience','picks','arbs','roi4','social','sponsors','affiliates','expenses'];
   function setView(v, push){
     if (!VIEWS.includes(v)) v = 'overview';
     $('app').dataset.cur = v;
@@ -1402,7 +1346,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
       const arw=(cur, prev, shown, day)=>{ if(cur==null || prev==null) return ''; const a=shown(cur), b=shown(prev); if(a===b) return '';
         const up=a>b; return ` <span class="arw ${up?'up':'down'}" title="${up?'Up':'Down'} from ${esc(String(b))}${day? ' before the '+esc(day)+' results' : ''}">${up?'▲':'▼'}</span>`; };
       const pctShown=v=>Math.round(v*1000)/10, hitShown=v=>Math.round(v*100);
-      // private strategies (rules.enc, keys "private-...") show in the Secret methods tab, the rest here
+      // private strategies (rules.enc, keys "private-...") stay off this list (the Secret methods tab that showed them was removed Dec 1, 2026)
       const isPriv=s=>s.private || String(s.key||'').startsWith('private');
       const day=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short', day:'numeric'});
       // a private rule's start day and its record on the picks before it (what it was found on), under its name
@@ -1413,55 +1357,11 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
         `<td class="n ${cls(s.roi)}"><b>${p(s.roi)}</b>${arw(s.roi, s.prev&&s.prev.roi, pctShown, s.prev_day)}</td><td class="n">${p(s.lo)} to ${p(s.hi)}</td><td class="n ${cls(s.roi7)}">${p(s.roi7)}${arw(s.roi7, s.prev&&s.prev.roi7, pctShown, s.prev_day)}${s.n7? ' <small>('+s.n7+')</small>' : ''}</td>`+
         `<td><span class="chip ${s.verdict==='Edge holding'?'do':s.verdict==='Losing'?'bad':''}">${esc(s.verdict)}</span></td></tr>`;
       $('edRows').innerHTML=(e.strategies||[]).filter(s=>!isPriv(s)).map(rowHtml).join('');
-      // Secret methods: the same numbers plus average price and units, the backtest under the name
-      const u=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'u';
-      const smRow=s=> !s.n ? `<tr class="ed-wait"><td>${esc(s.label)}${sub(s)}</td><td class="n">0</td><td class="n" colspan="6">waiting for its first graded picks</td><td><span class="chip">Waiting</span></td></tr>` :
-        `<tr><td>${esc(s.label)}${sub(s)}</td><td class="n">${fmt(s.n)}</td><td class="n">${Math.round(s.hit*100)}%</td><td class="n">${s.px==null? '–' : Math.round(s.px*100)+'¢'}</td>`+
-        `<td class="n ${cls(s.units)}">${s.units==null? '–' : u(s.units)}</td><td class="n ${cls(s.roi)}"><b>${p(s.roi)}</b>${arw(s.roi, s.prev&&s.prev.roi, pctShown, s.prev_day)}</td>`+
-        `<td class="n">${p(s.lo)} to ${p(s.hi)}</td><td class="n ${cls(s.roi7)}">${p(s.roi7)}${s.n7? ' <small>('+s.n7+')</small>' : ''}</td>`+
-        `<td><span class="chip ${s.verdict==='Edge holding'?'do':s.verdict==='Losing'?'bad':''}">${esc(s.verdict)}</span></td></tr>`;
-      const priv=(e.strategies||[]).filter(isPriv);
-      $('smRows').innerHTML= priv.length? priv.map(smRow).join('') : '<tr class="ed-wait"><td colspan="9">No private methods graded yet. Add one below; it shows here from the next update.</td></tr>';
       $('edUpd').textContent=`${fmt(e.picks)} graded picks · updated ${new Date(e.generated_at).toLocaleString('en-US',{month:'short', day:'numeric', hour:'numeric', minute:'2-digit'})}`;
-      $('smUpd').textContent='Encrypted, team only · updated '+new Date(e.generated_at).toLocaleString('en-US',{month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
       $('edPanel').hidden=false;
     } catch(err){}
   }
 
-  // ---------- game spreads: team/spreads.enc (spreads.py), same password ----------
-  async function loadSpreads(pw){
-    try {
-      const r=await fetch('spreads.enc?t='+Date.now(),{cache:'no-store'});
-      if(!r.ok && r.status!==404) return;
-      const d= r.ok? await decrypt(await r.text(), pw) : {picks: []}, picks=(d.picks||[]).slice();
-      const SPN={nba:'NBA', nfl:'NFL', nhl:'NHL', mlb:'MLB'}, RES={hit:'✅ Hit', miss:'❌ Miss', void:'Void'};
-      const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
-      const week=new Date(Date.now()-7*864e5).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
-      const pc=v=>Math.round(v*100)+'%', c=v=>Math.round(v*100)+'¢', u=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2)+'u', cls=v=>v>0?'up':v<0?'down':'';
-      const ln=v=>(v>0?'+':'')+v, pickTxt=p=>`<b>${esc(p.team)} ${esc(ln(p.line))}</b>`;
-      const when=s=>{ const t=Date.parse(s); return isFinite(t)? new Date(t).toLocaleTimeString('en-US',{hour:'numeric', minute:'2-digit'}) : ''; };
-      const stats=list=>{ const g=list.filter(p=>p.res==='hit'||p.res==='miss'), w=g.filter(p=>p.res==='hit').length, units=g.reduce((s,p)=>s+(+p.units||0),0);
-        return {n:g.length, w, units, model: g.length? g.reduce((s,p)=>s+p.model,0)/g.length : null, px: g.length? g.reduce((s,p)=>s+p.price,0)/g.length : null}; };
-      const row=(name, list)=>{ const a=stats(list), wk=stats(list.filter(p=>p.date>=week)), td=list.filter(p=>p.date===today);
-        const open=td.filter(p=>!p.res).length, hit=td.filter(p=>p.res==='hit').length, miss=td.filter(p=>p.res==='miss').length;
-        const tdTxt= td.length? `${td.length} pick${td.length===1?'':'s'}`+(hit? ` · ${hit} hit` : '')+(miss? ` · ${miss} missed` : '')+(open? ` · ${open} open` : '') : 'None yet';
-        return `<tr><td><b>${name}</b></td><td class="n">${a.n}</td><td class="n">${a.n? `${a.w} (${pc(a.w/a.n)})` : '–'}</td><td class="n">${a.model==null? '–' : pc(a.model)}</td>`+
-          `<td class="n">${a.px==null? '–' : c(a.px)}</td><td class="n ${cls(a.units)}">${a.n? u(a.units) : '–'}</td><td class="n ${cls(a.units)}">${a.n? (a.units>=0?'+':'−')+Math.abs(a.units/a.n*100).toFixed(1)+'%' : '–'}</td>`+
-          `<td class="n ${cls(wk.units)}">${wk.n? `${wk.w}/${wk.n} · ${u(wk.units)}` : '–'}</td><td>${esc(tdTxt)}</td></tr>`; };
-      $('sdSum').innerHTML=['nba','nfl','nhl','mlb'].map(s=>row(SPN[s], picks.filter(p=>p.sport===s))).join('')+row('All', picks);
-      const tdy=picks.filter(p=>p.date===today).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
-      $('sdToday').innerHTML= tdy.length? tdy.map((p,i)=>`<tr><td>${esc(SPN[p.sport]||p.sport)} · ${esc(p.game)}</td><td>${pickTxt(p)}</td><td class="n">${c(p.price)}</td><td class="n">${pc(p.model)}</td>`+
-        `<td class="n">+${Math.round(p.edge*100)}</td><td>${when(p.start)}</td><td data-sd="${i}">${p.res? '–' : Date.parse(p.start)>Date.now()? 'Starts '+when(p.start) : '…'}</td><td>${p.res? RES[p.res]+(p.final? ' <small>'+esc(p.final)+'</small>' : '') : 'Pending'}</td></tr>`).join('')
-        : `<tr class="ed-wait"><td colspan="8">No spread picks yet today. They're made from 11 AM ET when the model and a price disagree by 5+ points.</td></tr>`;
-      if(window.psaSpreadLive) window.psaSpreadLive.track(tdy, {root: 'sdToday', note: 'sdLive'});   // live scores (spreadlive.js)
-      const past=picks.filter(p=>p.date!==today).sort((a,b)=>b.date.localeCompare(a.date)||(b.start||'').localeCompare(a.start||''));
-      $('sdPastN').textContent= past.length? `${past.length} pick${past.length===1?'':'s'}` : '';
-      $('sdRows').innerHTML= past.length? past.slice(0,200).map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(SPN[p.sport]||p.sport)} · ${esc(p.game)}</td><td>${pickTxt(p)}</td><td class="n">${c(p.price)}</td><td class="n">${pc(p.model)}</td>`+
-        `<td>${esc(p.final||'')}</td><td>${p.res? RES[p.res] : 'Pending'}</td><td class="n ${cls(p.units)}">${p.units==null? '–' : (p.units>=0?'+':'−')+Math.abs(p.units).toFixed(2)}</td></tr>`).join('')
-        : `<tr class="ed-wait"><td colspan="8">The first results show up the day after the first pick.</td></tr>`;
-      if(d.gen) $('sdUpd').textContent='Team only · 1 unit a pick · updated '+new Date(d.gen).toLocaleString('en-US',{month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
-    } catch(err){}
-  }
   // ---------- 4% return: team/roi4.enc (roi4.py), same password ----------
   let R4=null, R4which='live';
   async function loadRoi4(pw){
@@ -2266,9 +2166,6 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
 <script src="ads.js?v=20261020b"></script>
 <script src="ads_video.js?v=20261020a"></script>
 <script src="expenses.js?v=20261117a"></script>
-<script src="rules.js?v=20261021a"></script>
-<script src="methodtoday.js?v=20261021a"></script>
 <script src="parlaylive.js?v=20261021a"></script>
-<script src="spreadlive.js?v=20261020a"></script>
 </body>
 </html>
