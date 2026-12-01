@@ -596,8 +596,11 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     <div class="edwrap"><table class="edges"><thead><tr><th>Day</th><th class="n">Bets</th><th class="n">Put in</th><th class="n">Won / lost</th><th class="n">Bank after</th><th class="n">Skipped, no cash</th></tr></thead><tbody id="r4LimBDays"></tbody></table></div>
     </details>
     <h3 class="subh">Today's picks <small class="hint" id="r4PostWhen"></small></h3>
-    <p class="r4-note"><b>Place each pick as a limit order.</b> Picks go up from 11 AM ET (a few later in the day, as they fit), each with the Polymarket price at that moment. Each card gives the order: a <b>limit buy 1¢ under the posted price</b>, for the shares shown. Priced under the cheapest seller, it waits on the book and pays <b>no fee</b> when it fills. Never set it above the posted price; cancel what hasn't filled 30 minutes before the start. Both ways are on paper above: the first $5,000 section buys every pick at the posted price with Polymarket's fee; the second places this limit order and counts a pick only if the order would have filled at full size.</p>
+    <p class="r4-note"><b>Two sets of picks, one for each $5,000 section.</b> Both go up from 11 AM ET (a few later in the day, as they fit) at the Polymarket price at that moment, chosen by the same rule. <b>Buy at the posted price</b>: the rule judged with Polymarket's taker fee, so only groups that still clear 4% after it; each is bought at the posted price, fee included. <b>Limit orders</b>: the rule judged without fees, as a limit order pays none, so usually more picks; each is a limit buy 1¢ under the posted price for the whole stake, and counts only if it would have filled. Never pay above the posted price.</p>
+    <h3 class="subh">Buy at the posted price <small class="hint">(the first $5,000 section)</small></h3>
     <div id="r4Posted"><p class="empty">Loading…</p></div>
+    <h3 class="subh">Limit orders <small class="hint">(the second $5,000 section)</small></h3>
+    <div id="r4PostedL"><p class="empty">Loading…</p></div>
     <details class="plpast" id="r4PastBox"><summary><span>Past picks</span><span class="label" id="r4PastBoxN"></span></summary>
     <p class="r4-unit"><label for="r4PickMonth">Month</label> <select id="r4PickMonth"></select> <span class="hint" id="r4PickSum"></span></p>
     <div class="edwrap"><table class="edges"><thead><tr><th>Day</th><th>Pick</th><th class="n">Price</th><th class="n">Bet</th><th>Result</th><th class="n">Profit</th></tr></thead><tbody id="r4Picks"></tbody></table></div>
@@ -1737,7 +1740,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
       drawBank('r4Dad', d.dad_bank_all, `Every month starts with $5,000 and no more money goes in. Each pick is bought at its posted price, ${usd0(UD)} a unit, paying Polymarket's taker fee; a bet is skipped when the cash isn't there (money riding on open bets counts as spent). Winnings come back once the game is graded. Whatever is above $5,000 at the end of the month is the profit. Started Nov 1, 2026.`);
       const LM=d.limit||null, decided=LM? LM.filled+LM.unfilled : 0;
       drawBank('r4LimB', LM && LM.bank, LM && LM.watched?
-        `The same posted picks, each placed as a limit order 1¢ under the posted price for the whole stake: no fee, and only the picks it would have filled count (the price came down to the limit with the whole stake offered, checked about every 10 minutes from posting until 30 minutes before the start; brief dips are missed, so this undercounts). Same $5,000 a month. ${decided? `${LM.filled} of ${decided} orders would have filled (${Math.round(LM.filled/decided*100)}%)` : 'No order decided yet'}${LM.open? `, ${LM.open} still watched` : ''}.` :
+        `The limit-order picks (the same rule judged without fees, so usually more picks than the first section), each placed as a limit order 1¢ under the posted price for the whole stake: no fee, and only the picks it would have filled count (the price came down to the limit with the whole stake offered, checked about every 10 minutes from posting until 30 minutes before the start; brief dips are missed, so this undercounts). Same $5,000 a month. ${decided? `${LM.filled} of ${decided} orders would have filled (${Math.round(LM.filled/decided*100)}%)` : 'No order decided yet'}${LM.open? `, ${LM.open} still watched` : ''}.` :
         'Starts with the next picks posted: each one is watched until 30 minutes before its start to see whether a full-size limit order 1¢ under the posted price would have filled.',
         decided? `${LM.filled} of ${decided} orders filled` : '');
     }
@@ -1841,17 +1844,35 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     const UU=R.unit_usd||100, thinN=[...(d.bets||[]), ...PPall].filter(b=>b.thin).length;
     $('r4Depth').textContent=`Every bet needs its whole stake offered within 2¢ of its price on its exchange ($${UU} a unit, so $${UU} for a 1-unit bet): in thinner markets a bet that size moves the price, and on the backtest those bets lost. The backtest was replayed under this rule (Nov 27).`+
       (thinN? ` ${thinN} earlier bet${thinN===1?' that didn\'t' : 's that didn\'t'} meet it ${thinN===1? 'is' : 'are'} left out of every number here and marked "thin" in the lists.` : '');
-    $('r4Posted').innerHTML= tp.length? `<p class="hint" id="r4Live"></p><div class="pl-cards" id="r4Cards">`+tp.map((b,i)=>{ const win=b.stake*(1-b.price)/b.price;
-      // the limit order: 1c under the posted price (it rests on the book, no fee), shares for the card's stake at that price
-      const lim=Math.max(1, Math.round(b.price*100)-1), shares=Math.floor(b.stake*unit/(lim/100)), cost=shares*lim/100;
-      return `<article class="pl-card tp-card" data-pl="${i}"><h3>${i+1}. ${bet(b)}${thinTag(b)}${b.res? ' · '+(RES[b.res]||b.res)+(b.pnl? ' '+u(b.pnl) : '') : ''}</h3>`+
-        `<div class="tp-meta">${esc(b.team||'')}${b.opp? ' vs '+esc(b.opp) : ''} · ${at(b.start)} · <b>Polymarket ${c(b.price)}, pays ${(1/b.price).toFixed(2)}x</b>${b.posted? ` · posted ${at(b.posted.replace(/Z$/,':00Z'))}` : ''} · model ${Math.round(b.prob*100)}%</div>`+
-        `<div class="tp-meta r4-order">Limit order: <b>buy ${shares} shares at ${lim}¢</b> ($${cost.toFixed(2)}, wins $${(shares-cost).toFixed(2)} if it hits) · never above ${c(b.price)}</div>`+
-        ('wf' in b? `<div class="tp-meta">${b.wf===true? `✅ A full-size limit order would have filled (${c(b.wf_px)}, ${at(b.wf_at.replace(/Z$/,':00Z'))})` : b.wf===false? '❌ A full-size limit order would not have filled' : `⏳ Watching: fills if the price comes down to ${c(b.lim)} with $${(b.stake*unit).toFixed(0)} offered`}</div>` : '')+
-        `<div class="tp-meta">Stake ${usdC(b.stake)} · <span class="chip">${esc(segL(b.seg))}</span>${b.url? ` · <a href="${esc(b.url)}" target="_blank" rel="noopener">Open on Polymarket</a>` : ''}</div>`+
-        `<div data-leg="0"><span class="pl-live"></span></div></article>`; }).join('')+`</div><p class="hint" style="margin-top:8px">Today: ${tp.length} pick${tp.length===1?'':'s'}, ${usdC(sum)} bet. More are posted as they fit, until 30 minutes before each game.</p>`
-      : `<p class="empty">${!plan.length? "Today's plan is made at the first update of the day." : !ok.length? `No picks today: nothing has earned a bet (the list under "What qualified today" shows why). Right now only NFL picks the model rates 10+ points over are betting, so picks come on NFL game days (Thursday, Sunday, Monday).` : etNow<from.padStart(5,'0')? `Picks are posted from ${from} AM ET.` : 'Nothing fits yet. Picks are posted as soon as one does, until 30 minutes before each game.'}</p>`;
-    if(window.psaParlayLive) window.psaParlayLive.track(tp.map(b=>({legs: [b], res: b.res})), {root: 'r4Cards', note: 'r4Live'});   // live box scores (parlaylive.js)
+    // today's cards for one pick set. mode 'buy': bought at the posted price, Polymarket's taker fee (FEE.P) included;
+    // 'lim': a limit buy 1c under the posted price for the whole stake, with whether it would have filled (watch_fills)
+    const FEEP=((R.fee||{}).P)||0;
+    const cardsHTML=(list, mode, root, live, dayPlan)=>{
+      const okp=(dayPlan||[]).filter(p=>p.ok), sumc=list.reduce((a,b)=>a+b.stake,0);
+      if(!list.length) return `<p class="empty">${!(dayPlan||[]).length? "Today's plan is made at the first update of the day." : !okp.length? (mode==='buy'? 'No picks today: no group clears 4% after the taker fee. The limit-order set below, judged without fees, may still have some.' : 'No picks today: nothing has earned a bet, even without fees.') : etNow<from.padStart(5,'0')? `Picks are posted from ${from} AM ET.` : 'Nothing fits yet. Picks are posted as soon as one does, until 30 minutes before each game.'}</p>`;
+      return `<p class="hint" id="${live}"></p><div class="pl-cards" id="${root}">`+list.map((b,i)=>{
+        const head=`<article class="pl-card tp-card" data-pl="${i}"><h3>${i+1}. ${bet(b)}${thinTag(b)}${b.res? ' · '+(RES[b.res]||b.res)+(b.pnl!=null && mode==='buy'? ' '+u(b.pnl) : '') : ''}</h3>`+
+          `<div class="tp-meta">${esc(b.team||'')}${b.opp? ' vs '+esc(b.opp) : ''} · ${at(b.start)} · <b>Polymarket ${c(b.price)}, pays ${(1/b.price).toFixed(2)}x</b>${b.posted? ` · posted ${at(b.posted.replace(/Z$/,':00Z'))}` : ''} · model ${Math.round(b.prob*100)}%</div>`;
+        let order;
+        if(mode==='buy'){
+          const px=Math.round(b.price*100), shares=Math.floor(b.stake*unit/(px/100)), cost=shares*px/100, fee=Math.round(FEEP*shares*(px/100)*(1-px/100)*100)/100;
+          order=`<div class="tp-meta r4-order">Buy at the posted price: <b>${shares} shares at ${px}¢</b> ($${cost.toFixed(2)} + about $${fee.toFixed(2)} fee, wins $${(shares-cost).toFixed(2)} before the fee) · never above ${c(b.price)}</div>`;
+        } else {
+          const lim=Math.max(1, Math.round(b.price*100)-1), shares=Math.floor(b.stake*unit/(lim/100)), cost=shares*lim/100;
+          order=`<div class="tp-meta r4-order">Limit order: <b>buy ${shares} shares at ${lim}¢</b> ($${cost.toFixed(2)}, no fee, wins $${(shares-cost).toFixed(2)} if it hits) · never above ${c(b.price)}</div>`+
+            ('wf' in b? `<div class="tp-meta">${b.wf===true? `✅ A full-size limit order would have filled (${c(b.wf_px)}, ${at(b.wf_at.replace(/Z$/,':00Z'))})` : b.wf===false? '❌ A full-size limit order would not have filled: not counted' : `⏳ Watching: fills if the price comes down to ${c(b.lim)} with $${(b.stake*unit).toFixed(0)} offered`}</div>` : '');
+        }
+        return head+order+`<div class="tp-meta">Stake ${usdC(b.stake)} · <span class="chip">${esc(segL(b.seg))}</span>${b.url? ` · <a href="${esc(b.url)}" target="_blank" rel="noopener">Open on Polymarket</a>` : ''}</div>`+
+          `<div data-leg="0"><span class="pl-live"></span></div></article>`; }).join('')+
+        `</div><p class="hint" style="margin-top:8px">Today: ${list.length} pick${list.length===1?'':'s'}, ${usdC(sumc)} staked. More are posted as they fit, until 30 minutes before each game.</p>`;
+    };
+    const tpl=(d.posted_lim||[]).filter(b=>b.day===today).sort((a,b)=>(a.start||'').localeCompare(b.start||'')||a.key.localeCompare(b.key));
+    $('r4Posted').innerHTML=cardsHTML(tp, 'buy', 'r4Cards', 'r4Live', plan);
+    $('r4PostedL').innerHTML=cardsHTML(tpl, 'lim', 'r4CardsL', 'r4LiveL', (d.plans_lim||{})[today]);
+    if(window.psaParlayLive){   // live box scores (parlaylive.js), each list on its own
+      window.psaParlayLive.track(tp.map(b=>({legs: [b], res: b.res})), {root: 'r4Cards', note: 'r4Live'});
+      window.psaParlayLive.track(tpl.map(b=>({legs: [b], res: b.res})), {root: 'r4CardsL', note: 'r4LiveL'});
+    }
     // past picks, one month at a time: the bets behind the month-by-month table (the backtest until the posted picks began, then the posted picks)
     const PPd=d.posted||[], firstPd=PPd.length? PPd.reduce((a,b)=>b.day<a? b.day : a, PPd[0].day) : null;
     const all=[...((d.backtest||{}).bets||[]).filter(b=>!firstPd || b.day<firstPd), ...PPd].filter(b=>b.day!==today && b.day>=R4_FROM).sort((a,b)=>b.day.localeCompare(a.day));

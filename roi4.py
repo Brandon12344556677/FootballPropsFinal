@@ -254,20 +254,20 @@ def fee_units(stake, price, vn):
     return round(math.ceil(round(fee_rate(price, vn) * stake * UNIT_USD * 100, 6)) / 100 / UNIT_USD, 6)
 
 
-def ret(c):
-    """Return on 1 unit of a graded candidate, after the taker fee."""
+def ret(c, fees=True):
+    """Return on 1 unit of a graded candidate, after the taker fee (fees=False: a limit order, which pays none)."""
     gross = (1 - c["pr"]) / c["pr"] if c["res"] == "hit" else -1.0
-    return gross - fee_rate(c["pr"], c.get("vn"))
+    return gross - (fee_rate(c["pr"], c.get("vn")) if fees else 0.0)
 
 
-def judge(rows, seed):
+def judge(rows, seed, fees=True):
     """n, game days, return and the low end of the 80% day-bootstrap range of graded rows."""
     n = len(rows)
     if not n:
         return None
     byday = {}
     for c in rows:
-        byday.setdefault(c["day"], []).append(ret(c))
+        byday.setdefault(c["day"], []).append(ret(c, fees))
     days = list(byday.values())
     rng = random.Random(seed)
     boots = []
@@ -279,18 +279,18 @@ def judge(rows, seed):
             k += len(d)
         boots.append(s / k)
     boots.sort()
-    return {"n": n, "days": len(days), "roi": round(sum(ret(c) for c in rows) / n, 4), "lo": round(boots[int(BOOT * 0.10)], 4)}
+    return {"n": n, "days": len(days), "roi": round(sum(ret(c, fees) for c in rows) / n, 4), "lo": round(boots[int(BOOT * 0.10)], 4)}
 
 
-def plan(history, day):
+def plan(history, day, fees=True):
     """The day's plan from graded candidates before it: every menu segment, with its numbers and whether
     it qualifies. history: graded, deduped candidates (any days; only those before `day` and inside the
-    lookback are used)."""
+    lookback are used). fees=False judges the returns without the taker fee: the limit-order picks' plan."""
     since = (datetime.date.fromisoformat(day) - datetime.timedelta(days=LOOKBACK)).isoformat()
     past = [c for c in history if since <= c["day"] < day]
     out = []
     for key, label, sport, test in SEGMENTS:
-        j = judge([c for c in past if c["sport"] == sport and test(c)], f"{day}:{key}")
+        j = judge([c for c in past if c["sport"] == sport and test(c)], f"{day}:{key}", fees)
         if not j:
             continue
         ok = j["n"] >= MIN_N and j["days"] >= MIN_DAYS and j["roi"] >= MIN_ROI and j["lo"] >= LO_FLOOR
@@ -569,7 +569,7 @@ def post_candidates(cands, now, meta):
     return out
 
 
-def post(state, cands, now, meta):
+def post(state, cands, now, meta, plans="plans", out="posted"):
     """From POST_FROM ET, post today's picks that fit the day's plan at their Polymarket price (frozen once posted),
     with the event link and the most worth paying. Returns the new ones."""
     et = now.astimezone(ET)
@@ -577,7 +577,7 @@ def post(state, cands, now, meta):
         return []
     today = et.date().isoformat()
     pool = {c["key"]: c for c in post_candidates(cands, now, meta)}
-    new = choose(list(pool.values()), state["plans"][today], state["posted"])
+    new = choose(list(pool.values()), state[plans][today], state[out])
     for b in new:
         c = pool[b["key"]]
         slug = (meta.get("links") or {}).get((c["sport"], str(c["gid"])))
@@ -587,7 +587,7 @@ def post(state, cands, now, meta):
                   "max": round(max(b["price"], int((c["prob"] - EDGE_MIN) * 100) / 100), 2) if b["seg"].endswith("-edge") else b["price"],
                   # the paper limit order (watch_fills): LIMIT_UNDER under the posted price; "wf" None while watched
                   "lim": round(b["price"] - LIMIT_UNDER, 2), "wf": None})
-    state["posted"] += new
+    state[out] += new
     return new
 
 
@@ -771,7 +771,14 @@ def update(state, cands, now, meta=None, results=None, depths=None):
     graded = dedupe([c for c in cands if c["res"] in ("hit", "miss")])
     if today not in plans:
         plans[today] = slim_plan(plan(graded, today))
+    # Limit-order picks (Nov 30, 2026): the same rule judged without fees, as a limit order pays none, posted at the same
+    # price into their own list; watch_fills decides which full-size limit orders would have filled.
+    plans_lim = state.setdefault("plans_lim", {})
+    state.setdefault("posted_lim", [])
+    if today not in plans_lim:
+        plans_lim[today] = slim_plan(plan(graded, today, fees=False))
     post(state, cands, now, meta)
+    post(state, cands, now, meta, plans="plans_lim", out="posted_lim")
     # the at-lock comparison bets stay at the lock price (not shown on the tab's main view since Nov 30, 2026)
     state["bets"] += choose([dict(c, pr=c["pl"]) for c in cands if c["day"] == today and bettable(c, now)], plans[today], state["bets"])
     by_key = {c["key"]: c for c in cands}
@@ -782,19 +789,21 @@ def update(state, cands, now, meta=None, results=None, depths=None):
     depth_map = dict({c["key"]: {"pd": c.get("pd"), "kd": c.get("kd")} for c in cands}, **(depths or {}))
     mark_thin(state["bets"], depth_map)
     mark_thin(state["posted"], depth_map)
+    mark_thin(state["posted_lim"], depth_map)
     results = dict({c["key"]: c["res"] for c in cands}, **(results or {}))   # every live pick's result (all_results), not just the buyable ones
     add_fees(state["bets"])
     add_fees(state["posted"])
     for b in state["posted"]:
         b.pop("fill", None)               # Filled / Not filled marks (Nov 30, 2026 only): the two $5,000 records replace them
-    watch_fills(state["posted"], cands, now)
+    watch_fills(state["posted_lim"], cands, now)
     grade(state["bets"], results, today)
     grade(state["posted"], results, today)
+    grade(state["posted_lim"], results, today)
     state["stats"] = stats(state["bets"], [d for d in plans if d < today])
     state["posted_stats"] = stats(state["posted"], [d for d in plans if d < today])
     state["season"] = season_stats(state)
     state["dad_bank"] = dad_bank(state["posted"])
-    state["limit"] = limit_summary(state["posted"])
+    state["limit"] = limit_summary(state["posted_lim"])
     state["dad_bank_bt"], state["dad_bank_all"] = dad_banks_backtest(state)
     state["rules"] = {"target": TARGET, "edge_min": EDGE_MIN, "lookback": LOOKBACK, "min_n": MIN_N, "min_days": MIN_DAYS,
                       "min_roi": MIN_ROI, "lo_floor": LO_FLOOR, "shrink_n": SHRINK_N, "bank": BANK, "kelly": KELLY,
