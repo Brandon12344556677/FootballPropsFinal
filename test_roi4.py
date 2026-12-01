@@ -136,6 +136,30 @@ class DayCapTest(unittest.TestCase):
         self.assertEqual((roi4.DAY_CAP, roi4.DAY_CAP * roi4.UNIT_USD, roi4.GAME_CAP), (10.0, 1000.0, 5.0))
 
 
+class LimitPicksTest(unittest.TestCase):
+    """Two pick sets (Nov 30, 2026): buy-at-price picks judged with the fee, limit-order picks judged without it."""
+    def test_a_group_can_qualify_without_the_fee_only(self):
+        h = history(price=0.47, prob=0.70)        # half win at 47c: +6.4% before the fee, +0.6% after it
+        with_fee = {x["key"]: x for x in roi4.plan(h, "2026-11-20")}["nfl-edge"]
+        no_fee = {x["key"]: x for x in roi4.plan(h, "2026-11-20", fees=False)}["nfl-edge"]
+        self.assertFalse(with_fee["ok"])
+        self.assertTrue(no_fee["ok"])
+        self.assertGreater(no_fee["roi"], with_fee["roi"])
+
+    def test_update_posts_both_sets_and_the_limit_record_reads_its_own(self):
+        past = history(price=0.47, prob=0.70)
+        c = cand(date="2026-11-15", start="2026-11-15T18:00Z", price=0.47, pp=0.47, pd=900, prob=0.70)
+        st = {}
+        roi4.update(st, past + [c], PostTest.NOW, PostTest.META)
+        self.assertEqual(st["posted"], [])                             # with the fee, nothing earns a bet
+        self.assertEqual(len(st["posted_lim"]), 1)                     # without it, the limit-order set posts the pick
+        self.assertEqual((st["posted_lim"][0]["lim"], st["posted_lim"][0]["wf"]), (0.46, None))
+        self.assertEqual(st["limit"]["watched"], 1)
+        rows = edge_report.roi4_rows(dict(st, posted_lim=[dict(st["posted_lim"][0], res="hit")]), "posted_lim", "roi4-limit")
+        self.assertEqual([r["sport"] for r in rows], ["roi4-limit"])
+        self.assertIn("roi4-limit", edge_report.OWN_ROWS)
+
+
 class MenuTest(unittest.TestCase):
     def test_no_nhl_or_tennis(self):
         # Nov 30, 2026: the owner took NHL and tennis out of the rule (they lost at every price and fee tested)

@@ -48,8 +48,8 @@ FILES = [("nfl", "picks.json"), ("nhl", "nhl_picks.json"), ("mlb", "mlb_picks.js
 NHL_REGULAR = "2026-09-29"     # NHL 2026-27 regular season opener: anything earlier is left out (current season only)
 BOOT = 400
 WAITING = {"nba", "tennis"}   # rows shown even before their first graded pick (NBA season Oct 2026; tennis added Nov 2, 2026)
-WAITING_KEYS = {"parlays", "parlays-nba", "parlays-nfl", "parlay-potd", "spreads-all", "spreads-nba", "spreads-nfl", "spreads-nhl", "spreads-mlb", "botd-value", "botd-lock", "botd-lock-9091", "roi4", "roi4-posted"}     # and rows for lists that start posting later
-OWN_ROWS = {"parlay", "parlay-nba", "parlay-nfl", "parlay-potd", "spread", "botd", "roi4", "roi4-posted"}  # rows that repeat picks already counted: only their own strategies grade them
+WAITING_KEYS = {"parlays", "parlays-nba", "parlays-nfl", "parlay-potd", "spreads-all", "spreads-nba", "spreads-nfl", "spreads-nhl", "spreads-mlb", "botd-value", "botd-lock", "botd-lock-9091", "roi4", "roi4-posted", "roi4-limit"}     # and rows for lists that start posting later
+OWN_ROWS = {"parlay", "parlay-nba", "parlay-nfl", "parlay-potd", "spread", "botd", "roi4", "roi4-posted", "roi4-limit"}  # rows that repeat picks already counted: only their own strategies grade them
 MOVE = 3   # cents the price must have moved from its first recording (px0) to the close (pxc) for the market-move rows
 
 
@@ -119,6 +119,7 @@ STRATEGIES = [   # (key, label, sport or None, test)
     ("spreads-mlb", "Game spreads, MLB", "spread", lambda p: p["lists"] == "mlb"),
     ("roi4", "4% return track's bets, live (graded flat 1 unit here; the 4% return tab shows them at their stakes)", "roi4", lambda p: True),
     ("roi4-posted", "4% return posted picks (from 11 AM ET at the Polymarket price, flat 1 unit here)", "roi4-posted", lambda p: True),
+    ("roi4-limit", "4% return limit-order picks (the rule judged without fees, at the posted price, flat 1 unit here; every pick, filled or not)", "roi4-limit", lambda p: True),
 ]
 # Private strategies (the unders rules and any the team adds) are not in this file: they live
 # encrypted in rules.enc on the repo's team-data branch, written from the team dashboard's
@@ -246,7 +247,7 @@ def load_roi4(password):
     try:
         with open(ROI4, encoding="ascii") as f:
             doc = json.loads(team_stats.decrypt(f.read().strip(), password))
-        return roi4_rows(doc) + roi4_rows(doc, "posted", "roi4-posted")   # the at-lock bets and the posted picks, each its own row
+        return roi4_rows(doc) + roi4_rows(doc, "posted", "roi4-posted") + roi4_rows(doc, "posted_lim", "roi4-limit")   # at-lock bets, posted picks, limit-order picks: each its own row
     except Exception as e:  # noqa: BLE001 - no 4% bets yet (or unreadable) only empties that row
         print(f"edge report: no 4% return bets loaded ({type(e).__name__})")
         return []
