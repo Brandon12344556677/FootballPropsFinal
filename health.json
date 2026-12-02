@@ -1,11 +1,4 @@
 {
- "problems": {
-  "team_stats: GoatCounter team stats": {
-   "first": "2026-12-02T06:55:54Z",
-   "runs": 1,
-   "alerted": null,
-   "msg": "team_stats.py: GoatCounter team stats failed (UnicodeDecodeError: 'utf-8' codec can't decode byte 0xac in position 3276803: invalid start byte)"
-  }
- },
+ "problems": {},
  "alert": []
 }
