@@ -1,4 +1,11 @@
 {
- "problems": {},
+ "problems": {
+  "team_stats: GoatCounter team stats": {
+   "first": "2026-12-02T03:01:32Z",
+   "runs": 1,
+   "alerted": null,
+   "msg": "team_stats.py: GoatCounter team stats failed (IncompleteRead: IncompleteRead(114688 bytes read)"
+  }
+ },
  "alert": []
 }
