@@ -111,6 +111,10 @@ README.md has the full feature tour; this file is the working rules.
   Every sport page has the same top: the Value record banner (`PS.valueBanner`, in `#valueweekbar`) and the games strip
   (`PS.gameStrip`, in `#gamestrip`, setting the filter bar's game); each template only passes its own record, rule text and games.
   A new piece that every board shows belongs in app.js/app.css the same way, not copied into each template.
+  "Live now" (`PSLive.liveBoard`, since Dec 3, 2026) is one of these: the home page and the NFL/NBA/NHL/MLB pages follow today's listed
+  picks and tracked bets through started games from ESPN box scores in the browser (NFL reads slate.json's locked picks; tennis has none).
+  Time per visit: app.js sends `visit/start` and `visit/<mark>` (30s to 20m on screen across a tab's pages, sessionStorage only);
+  `team_stats.py` VISIT_MARKS mirrors the marks for the dashboard's Audience tab; privacy.html and cookies.html disclose it.
 
 ## Generated files — never edit by hand
 

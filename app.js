@@ -1498,6 +1498,86 @@ window.PSLive=(function(){
   return {track, statValue, judge, parseBox, findPlayer, norm};
 })();
 
+// ---- Live now, the same board on the home page and every sport page: today's listed picks (and your tracked bets) in
+// games that have started, each with its stat so far against the line, a bar, the game clock and Hit / Lost / Live.
+// PSLive.liveBoard({sec, grid, note, items, groups, sportName}): items are picks {sport, pid, player, team, stat,
+// statText, line, side, start, res, actual, group}; groups [[key, title]] in the order shown; sec is shown only
+// while something has started. A pick the site has graded shows its official result. ----
+window.PSLive.liveBoard=function(o){
+  if(!o || !o.sec || !o.grid || !(o.items||[]).length) return;
+  const esc=PS.esc, open={}, SPORT=o.sportName||{};
+  const fmtv=v=> v==null? '–' : Number.isInteger(v)? String(v) : v.toFixed(1);
+  const label={hit:'Hit', lost:'Lost', push:'Push', void:"Void · didn't play", live:'Live', nostat:'No stats yet', pre:'Later', none:''};
+  const order={live:0, hit:1, lost:1, push:1, void:1, nostat:2, pre:3, none:4};
+  const OFFICIAL={hit:'hit', miss:'lost', push:'push', dnp:'void', void:'void'};
+  const official=r=> r.res && OFFICIAL[r.res]? Object.assign({}, r, {status:OFFICIAL[r.res], state:'post', v: r.actual!=null? +r.actual : r.v, clock:'Final'}) : r;
+  function row(r){
+    const line=+r.line, v=r.v, pct=v==null? 0 : Math.min(100, Math.round(100*v/Math.max(line, 0.5)));
+    const need= r.status==='live'? (r.side==='under'? `${fmtv(Math.max(0, Math.ceil(line)-1-v))} to spare` : `needs ${fmtv(Math.floor(line)+1-v)} more`) : '';
+    const href=`./${r.sport}.html#${PS.hashFor(r.pid, r.stat, r.line, r.side, r.player)}`;
+    const when=r.status==='pre'? PS.until(Date.parse(r.start||'')) || r.clock : r.clock || '';
+    return `<a class="lv ${r.status}" href="${esc(href)}"><span class="lv-who"><b>${esc(r.player)}</b>`+
+      `<small><span class="leantag ${esc(r.side)}">${esc(r.side)}</span> ${esc(r.line)} ${esc(r.statText||r.stat)}${SPORT[r.sport]? ' · '+esc(SPORT[r.sport]) : ''}</small></span>`+
+      `<span class="lv-st ${r.status}">${label[r.status]||''}</span>`+
+      (r.status==='pre'? '' : `<span class="lv-bar"><i style="width:${pct}%"></i></span>`)+
+      `<span class="lv-line"><span>${r.status==='pre'? 'Starts '+esc(when) : `<b>${fmtv(v)}</b> of ${esc(r.line)}${need? ' · '+need : ''}`}</span><span>${r.status==='pre'? '' : esc(when)}</span></span></a>`;
+  }
+  function render(rows){
+    rows=rows.map(official);
+    const shown=rows.filter(r=>r.state==='in' || r.state==='post' || r.res);   // started games only
+    const html=(o.groups||[]).map(([g, title])=>{
+      const rs=shown.filter(r=>r.group===g).sort((a,b)=>order[a.status]-order[b.status]); if(!rs.length) return '';
+      const hit=rs.filter(r=>r.status==='hit').length, lost=rs.filter(r=>r.status==='lost').length;
+      const cap=open[g]? rs.length : 4;
+      return `<div class="livegroup"><h3>${esc(title)}<small>${hit} hit · ${lost} lost · ${rs.length-hit-lost} to go</small></h3>`+
+        `<div class="lvlist">${rs.slice(0, cap).map(row).join('')}</div>`+
+        (rs.length>cap? `<button type="button" class="btn btn-ghost lvmore" data-g="${esc(g)}">Show all ${rs.length}</button>` : '')+`</div>`;
+    }).join('');
+    o.grid.innerHTML=html;
+    o.grid.querySelectorAll('.lvmore').forEach(b=>b.onclick=()=>{ open[b.dataset.g]=true; render(rows); });
+    o.sec.hidden=!html;
+    if(o.note) o.note.textContent= rows.some(r=>r.state==='in')? 'Live stats from ESPN box scores, updated every minute; the official result comes from the box score after the game.' : '';
+  }
+  window.PSLive.track(o.items, render);
+};
+
+// ---- time per visit: a visit is one browser tab's session (sessionStorage), its time the total the site was on
+// screen across every page of it, switching away and back included (time on page below stops at the first switch,
+// so a visitor who opens a pick, buys it on Polymarket and comes back reads short there). One anonymous event when a
+// visit starts ("visit/start") and one as it passes each mark ("visit/1m"); nothing else is sent or kept but the
+// running total in this tab. team_stats.py VISIT_MARKS mirrors MARKS; privacy.html and cookies.html disclose it. ----
+(function(){
+  const MARKS = [[30,'30s'],[60,'1m'],[180,'3m'],[300,'5m'],[600,'10m'],[1200,'20m']], KEY = 'psl_visit';
+  let st;
+  try { st = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { st = null; }
+  const fresh = !st || typeof st.ms !== 'number' || !Array.isArray(st.sent);
+  if (fresh) st = {ms: 0, sent: [], started: false};
+  let since = document.visibilityState === 'visible' ? Date.now() : 0;
+  function save(){ try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function count(path, title){
+    const gc = window.goatcounter;
+    if (!gc || typeof gc.count !== 'function') return false;
+    gc.count({path, title, event: true});
+    return true;
+  }
+  function tick(){
+    if (since) { const now = Date.now(); st.ms += now - since; since = now; }
+    if (!st.started && count('visit/start', 'Visit started')) st.started = true;
+    if (st.started) for (const [s, label] of MARKS) {
+      if (st.ms / 1000 >= s && !st.sent.includes(label) && count('visit/' + label, 'Visit passed ' + label)) st.sent.push(label);
+    }
+    save();
+  }
+  // GoatCounter's script loads async: first try once it has had a moment
+  setTimeout(tick, 3000);
+  const timer = setInterval(() => { if (since) tick(); if (st.sent.length === MARKS.length) clearInterval(timer); }, 5000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { tick(); since = 0; save(); }
+    else since = Date.now();
+  });
+  addEventListener('pagehide', () => { if (since) { st.ms += Date.now() - since; since = 0; } save(); });
+})();
+
 // ---- time on page: one anonymous GoatCounter event per page view, e.g. "time/1-3m" ----
 // Counts only the time the page is on screen, and sends the range the first time the visitor
 // switches away or leaves. No ID or cookie, just the range; team_stats.py reads these for the
