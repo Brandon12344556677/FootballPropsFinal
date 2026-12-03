@@ -45,10 +45,10 @@ README.md has the full feature tour; this file is the working rules.
   `python spreads.py backtest`) fit on ESPN final scores cached in `spread_scores.json`; a pick when the model is 5-15 points above
   a 35-65c price with $25+ offered, one a game, frozen, graded from the final; the dashboard's Spreads tab and the edge tracker's spreads rows; `team/spreadlive.js`
   shows today's picks' live ESPN scores and whether each is covering in that tab (browser-side, display only).
-  `arbs.py` → `team/arbs.enc` (team only, encrypted): Polymarket US / Kalshi arbitrage on player props. The NFL/NBA/NHL/MLB builders
+  `arbs.py` → `arbs.json` (public since Dec 3, 2026; before, the dashboard's encrypted `team/arbs.enc`, read once to carry its log over, then deleted): Polymarket US / Kalshi arbitrage on player props. The NFL/NBA/NHL/MLB builders
   pass the prices they already read to `arbs.note` (both sides, paired on player, stat, exact line and game date; saved to `.arbs/`, gitignored),
   then `arbs.py` reads both live books of each pair quoted under $1.00 and keeps those returning 1%+ after taker fees (`FEE`: Polymarket US 0.05,
-  Kalshi 0.07 × p × (1 − p)) with $25+ a side at those prices; the dashboard's Arbitrage tab. Not a list of picks, so not in the edge tracker.
+  Kalshi 0.07 × p × (1 − p)) with $25+ a side at those prices; the public Arbitrage page `arbitrage.html` (hand-written, draws arbs.json; linked in every footer, in the sitemap). Not a list of picks, so not in the edge tracker.
   `roi4.py` → `team/roi4.enc` (team only, encrypted; since Nov 17, 2026): the "4% return" track, paper bets sized in units on recorded
   picks bought at the 11 AM ET price (the owner buys at 11 AM: `record_p11` keeps each day's price at the first pass from 11 AM in `state["p11"]`; the lock price where there is none, as prices barely move after 11 AM; never `px0`, which was often far below anything buyable) with $25+ offered. Every bet is priced on Polymarket US only (its price `pp`, $25+ offered there, the whole stake within 2c), and fees are taken out of every bet and of the returns segments are judged on (`FEE`: Polymarket's 0.11 app taker fee, as the track is a paper proof of concept that assumes buying at the posted price; 0 once real limit orders are placed and marked Filled; the public site stays before fees; since Nov 30, 2026). Each day's plan (frozen at the day's first run) bets only the menu segments
   (NFL, NBA and MLB: each one's Value, Top 25, model 10+ points over; NHL and tennis out since Nov 30, 2026, `RULE_SPORTS`) with 300+ graded picks on 6+ days in the last 42 returning 4%+, bootstrap low end
@@ -76,7 +76,7 @@ README.md has the full feature tour; this file is the working rules.
   all time from the first visit, `dall`, the dashboard's All time button), encrypted with the
   `TEAM_DASH_PASSWORD` secret, for the password-protected team dashboard `team/index.html`
   (hand-written, noindex, not in the sitemap). Totals only — no IPs or per-visitor data.
-  The dashboard is split into tabs (Overview, Audience, Picks & edges, Arbitrage, 4% return, Social, Sponsors, Affiliates, Expenses: each panel has
+  The dashboard is split into tabs (Overview, Audience, Picks & edges, 4% return, Social, Sponsors, Affiliates, Expenses: each panel has
   `data-view`). Sign-ups, Parlays, Parlay of the Day and 3 Picks of the Day were removed Dec 1, 2026 (Sign-ups' tracked links, clicks and link builder
   moved to Audience; its email panel went with the newsletter). parlay.py and tpod.py still run and feed the edge tracker; their tabs are gone. Spreads and Secret methods were removed the same day: spreads.py still
   runs, and the private strategies in rules.enc are still graded (kept off Picks & edges) but can no longer be seen or edited on the dashboard (rules.js,
@@ -124,7 +124,7 @@ The bot overwrites these on every pass, so hand edits are lost and cause merge c
   `mlb.html` ← `mlb_template.html`; `tennis.html` ← `tennis_template.html`; `record.html` ← `record_template.html`. Edit the template (and the builder), never the output page.
 - `data.json`, `slate.json`, `picks.json`, `weekly.json`, `*_picks.json`, `*_stats.json`,
   `nba.json`, `nhl.json`, `mlb.json`, `tennis.json`, `tennis_results.json`, `record.json`, `today.json`, `botd.json`, `health.json`, `top_cache.json`,
-  `sitemap.xml`, `robots.txt`, `players/`, `games/`, `best/`, `p/`, `team/stats.enc`, `team/edges.enc`, `team/parlays.enc`, `team/parlays_nba.enc`, `team/parlays_nfl.enc`, `team/parlay_potd.enc`, `team/spreads.enc`, `team/arbs.enc`, `team/tpod.enc`, `team/roi4.enc`, `spread_scores.json`, `fast_hist.json`, `*_picks_recent.json`, `search.json`,
+  `sitemap.xml`, `robots.txt`, `players/`, `games/`, `best/`, `p/`, `team/stats.enc`, `team/edges.enc`, `team/parlays.enc`, `team/parlays_nba.enc`, `team/parlays_nfl.enc`, `team/parlay_potd.enc`, `team/spreads.enc`, `arbs.json`, `team/tpod.enc`, `team/roi4.enc`, `spread_scores.json`, `fast_hist.json`, `*_picks_recent.json`, `search.json`,
   `tiktok/<day>/` and `tiktok/posted.json` (the TikTok workflow; `tiktok/callback.html` is hand-written),
   `og/*.png`, `og/state.json` and `p/<sport>/*.png` (cards.py; `og/draw.html` is hand-written).
 

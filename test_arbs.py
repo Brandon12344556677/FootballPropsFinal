@@ -202,5 +202,44 @@ class State(unittest.TestCase):
         self.assertEqual(json.loads(json.dumps(st))["now"][0]["player"], "Jalen Brunson")
 
 
+class PublicFile(unittest.TestCase):
+    """Since Dec 3, 2026 the state is the public arbs.json; the old encrypted team/arbs.enc is read once, then removed."""
+    def setUp(self):
+        self.old = os.getcwd()
+        self.dir = tempfile.mkdtemp()
+        os.chdir(self.dir)
+
+    def tearDown(self):
+        os.chdir(self.old)
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def run_main(self, password=""):
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"TEAM_DASH_PASSWORD": password}), mock.patch.object(arbs, "load_notes", return_value={}):
+            return arbs.main()
+
+    def test_fresh_start_writes_plain_json(self):
+        self.assertEqual(self.run_main(), 0)
+        with open(arbs.OUT, encoding="utf-8") as f:
+            d = json.load(f)
+        self.assertEqual((d["now"], d["log"]), ([], []))
+        self.assertTrue(d["gen"])
+
+    def test_old_encrypted_log_is_carried_over_once_then_removed(self):
+        import team_stats
+        os.makedirs("team")
+        log = [{"id": "x", "sport": "nba", "player": "A", "sk": "pts", "line": 9.5, "date": "2026-12-01", "over": "P", "under": "K",
+                "first": "2026-12-01T10:00:00Z", "last": "2099-12-01T10:00:00Z", "runs": 3, "best": 0.02, "profit": 1.0, "usd": 50}]
+        with open(arbs.OLD, "w", encoding="ascii") as f:
+            f.write(team_stats.encrypt(json.dumps({"now": [], "near": [], "scan": {}, "log": log}), "pw") + "\n")
+        self.assertEqual(self.run_main(), 0)                 # no password: nothing lost, nothing written
+        self.assertFalse(os.path.exists(arbs.OUT))
+        self.assertTrue(os.path.exists(arbs.OLD))
+        self.assertEqual(self.run_main("pw"), 0)
+        self.assertFalse(os.path.exists(arbs.OLD))
+        with open(arbs.OUT, encoding="utf-8") as f:
+            self.assertEqual([e["id"] for e in json.load(f)["log"]], ["x"])
+
+
 if __name__ == "__main__":
     unittest.main()

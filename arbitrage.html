@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arbitrage: Polymarket vs. Kalshi player props | Prop Streak Lab</title>
+<meta name="description" content="Player props where buying the over on one exchange and the under on the other costs under $1.00 a pair after fees, read from the live Polymarket US and Kalshi order books every update. Free, with the last 30 days.">
+<link rel="canonical" href="https://propstreaklab.com/arbitrage.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://propstreaklab.com/arbitrage.html">
+<meta property="og:title" content="Arbitrage: Polymarket vs. Kalshi player props | Prop Streak Lab">
+<meta property="og:description" content="Player props priced under $1.00 a pair across Polymarket US and Kalshi after fees, from the live order books.">
+<meta property="og:image" content="https://propstreaklab.com/og/site.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Prop Streak Lab: free player-prop research">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0a1628">
+<script data-goatcounter="https://propstreaklive.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* The page's own styles; app.css (loaded after) brings the shared header, panels, hero and footer. */
+:root{color-scheme:dark;--bg:var(--ps-bg);--surface:var(--ps-surface);--line:var(--ps-line);--text:var(--ps-text);--muted:var(--ps-muted);--accent:var(--ps-green)}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);margin:0;line-height:1.5;font-size:15px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 70px}
+a{color:var(--accent)}
+h2{margin:0}
+.apptop .psview{display:none!important}   /* nothing here differs between Simple and Pro */
+.panel{padding:20px;margin:0 0 18px}
+.ab-sub{color:var(--muted);font-size:var(--ps-fs-sm);margin:6px 0 14px;max-width:62em}
+.ab-note{color:var(--muted);font-size:var(--ps-fs-xs);margin:8px 0 0;line-height:1.5}
+.ab-scroll{overflow-x:auto}
+.ab-scroll .ab-t{min-width:600px}
+.ab-t{width:100%;border-collapse:collapse;font-size:var(--ps-fs-sm);font-variant-numeric:tabular-nums}
+.ab-t th,.ab-t td{padding:8px 6px;border-bottom:1px solid var(--ps-line-soft);text-align:left;vertical-align:top}
+.ab-t thead th{color:var(--muted);font-weight:500;font-size:var(--ps-fs-xs);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.ab-t .n{text-align:right;white-space:nowrap}
+.ab-t small{color:var(--muted);font-size:var(--ps-fs-xs)}
+.ab-t .up{color:var(--ps-green);font-weight:600}
+.ab-t .none{color:var(--muted)}
+/* phones: each arb as a card instead of a wide table */
+.ab-cards{display:none}
+@media(max-width:700px){.ab-now .ab-scroll{display:none}.ab-cards{display:grid;gap:10px}}
+.ab-card{background:var(--ps-surface-2);border:1px solid var(--line);border-radius:var(--ps-r-md);padding:12px 14px;display:grid;gap:4px}
+.ab-card b{color:var(--text)}
+.ab-card .ab-ret{color:var(--ps-green);font-weight:700;font-size:var(--ps-fs-lg)}
+.ab-card span{font-size:var(--ps-fs-sm);color:var(--ps-soft)}
+details.ab-more{margin-top:14px}
+details.ab-more summary{cursor:pointer;min-height:var(--ps-tap);display:flex;align-items:center;justify-content:space-between;font-weight:600}
+details.ab-more summary small{color:var(--muted);font-weight:500}
+footer .fine{display:inline-block;margin-top:6px;font-size:var(--ps-fs-xs);opacity:.85}
+</style>
+
+
+<link rel="stylesheet" href="app.css?v=20261203a">
+<script src="app.js?v=20261203a"></script>
+<script src="/christmas.js?v=20261129a"></script>
+
+<header class="apptop">
+  <div class="apptop-in">
+    <a class="brand" href="./" aria-label="Prop Streak Lab home"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f2038"/><path d="M32,6 Q32,32 54,32 Q32,32 32,58 Q32,32 10,32 Q32,32 32,6 Z" fill="#22d07f"/></svg><b>Prop <i>Streak</i> Lab</b></a>
+    <nav class="sportnav" aria-label="Sports">
+      <a href="./nfl.html">🏈 NFL</a>
+      <a href="./nba.html">🏀 NBA</a>
+      <a href="./nhl.html">🏒 NHL</a>
+      <a href="./mlb.html">⚾ MLB</a>
+      <a href="./tennis.html">🎾 Tennis</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap app">
+  <section class="apphero">
+    <h1>Arbitrage: one side <i>always</i> pays.</h1>
+    <p class="lede">The same player prop on Polymarket US and Kalshi, priced so that buying the over on one and the under on the other costs less than $1.00 a pair after both exchanges' fees. Whatever happens in the game, one of the two pays $1.00.</p>
+    <div class="herostats">
+      <div><b id="ab-count">—</b><span>Right now</span></div>
+      <div><b id="ab-month">—</b><span>Found in the last 30 days</span></div>
+      <div><b id="ab-gen">—</b><span>Last checked</span></div>
+    </div>
+  </section>
+
+  <section class="panel ab-now" id="now">
+    <h2>Right now</h2>
+    <p class="ab-sub">Listed when it returns 1%+ on the money staked after taker fees and at least $25 can go on each side at prices that keep it there, read from both live order books. Stake, fees and profit are for every pair available at those prices.</p>
+    <div class="ab-scroll"><table class="ab-t"><thead><tr><th>Prop</th><th>Game day</th><th>Buy the over</th><th>Buy the under</th><th class="n">Pairs</th><th class="n">Stake</th><th class="n">Fees</th><th class="n">Profit</th><th class="n">Return</th></tr></thead><tbody id="ab-now"></tbody></table></div>
+    <div class="ab-cards" id="ab-cards"></div>
+    <p class="ab-note" id="ab-scan"></p>
+    <details class="ab-more"><summary><span>Closest misses</span><small id="ab-nearN"></small></summary>
+      <div class="ab-scroll"><table class="ab-t"><thead><tr><th>Prop</th><th>Over</th><th>Under</th><th class="n">Cost a pair</th><th>Why it isn't listed</th></tr></thead><tbody id="ab-near"></tbody></table></div>
+    </details>
+  </section>
+
+  <section class="panel" id="log">
+    <h2>The last 30 days</h2>
+    <p class="ab-sub">Every arbitrage found in the last 30 days: when it first showed, how many updates it lasted (about 10 minutes each) and the best return and profit seen. Most last minutes, not hours.</p>
+    <div class="ab-scroll"><table class="ab-t"><thead><tr><th>First seen</th><th>Prop</th><th>Over / under</th><th class="n">Updates</th><th class="n">Best return</th><th class="n">Best profit</th><th>Last seen</th></tr></thead><tbody id="ab-log"></tbody></table></div>
+  </section>
+
+  <section class="panel" id="how">
+    <h2>Before you buy</h2>
+    <p class="ab-sub" style="margin-bottom:0">Prices move fast and this page updates about every 10 minutes, so check both order books first, and buy the side with less money offered first. Fees are the exchanges' taker fees (Polymarket US 0.05 and Kalshi 0.07 &times; price &times; (1 &minus; price) a contract, rounded up to the cent an order). A voided prop (a player who doesn't play) can settle differently on each exchange, and the two exchanges' rules for a prop can differ, so read both markets' rules. Prop Streak Lab isn't affiliated with either exchange and earns nothing from these trades. Research, not financial or betting advice; 18+.</p>
+  </section>
+
+  <footer style="text-align:center;color:var(--muted);font-size:13px;margin-top:40px">
+    Prop Streak Lab · model estimates for entertainment, not betting advice · <a href="./">Home</a> · <a href="./nfl.html">NFL</a> · <a href="./nba.html">NBA</a> · <a href="./nhl.html">NHL</a> · <a href="./mlb.html">MLB</a> · <a href="./tennis.html">Tennis</a><br>
+    <span style="display:inline-block;margin-top:10px"><a href="record.html">Record</a> · Arbitrage · <a href="players/">Players</a> · <a href="methodology.html">How the model works</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms &amp; Conditions</a> · <a href="cookies.html">Cookies Policy</a> · <a href="mailto:info@propstreaklab.com">Contact</a> · <a href="games/">Games</a> · <a href="best/">Best props</a> · <a href="guides/">Guides</a></span><br>
+    <span style="display:inline-block;margin-top:6px">Informational and entertainment use only. Not affiliated with or endorsed by the NFL, NBA, NHL, MLB, ATP, WTA, any team, Polymarket or Kalshi. © 2026 Prop Streak Lab.</span><br>
+    <span style="display:inline-block;margin-top:6px;font-size:12px;opacity:.85">Data accuracy: stats, lines, injury reports and prices come from third-party sources (ESPN, Polymarket, Kalshi) and may be delayed, incomplete, or occasionally wrong. Model outputs are estimates, not guarantees — verify independently before relying on anything here.</span><br>
+    <span style="display:inline-block;margin-top:6px;font-size:12px;opacity:.85">For adults, 18+. If gambling stops being fun, stop — call 1-800-522-4700 (US, National Problem Gambling Helpline) or visit <a href="https://www.ncpgambling.org" rel="noopener" target="_blank">ncpgambling.org</a>. Prop Streak Lab does not accept bets or facilitate wagering.</span>
+  </footer>
+</div>
+
+<script>
+// arbs.json, written by arbs.py every update (after the sport builders): the arbs now, the closest misses, what was
+// scanned, and a 30-day log. The page only draws it.
+(function(){
+  const $=id=>document.getElementById(id), esc=PS.esc;
+  const SPN={nba:'NBA', nfl:'NFL', nhl:'NHL', mlb:'MLB'}, EX={P:'Polymarket', K:'Kalshi'};
+  const WHY={gone:'Gone at the live price', thin:'Under $25 a side', unread:"A book couldn't be read", quote:'Quoted over $1.00'};
+  const c=v=>(v*100).toFixed((v*100)%1? 1 : 0)+'\u00a2', usd=v=>'$'+(+v).toFixed(2), pc=v=>(v*100).toFixed(1)+'%';
+  const when=s=>{ const t=Date.parse(s); return isFinite(t)? new Date(t).toLocaleString('en-US',{month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : ''; };
+  const prop=a=>`${esc(SPN[a.sport]||a.sport)} \u00b7 <b>${esc(a.player)}</b> ${esc(a.sk)} ${esc(a.line)}`;
+  const leg=(ex,px,where)=>`${EX[ex]||esc(ex)} ${c(px)}<br><small>${esc(where||'')}</small>`;
+  function draw(d){
+    const now=d.now||[], near=d.near||[], log=d.log||[], scan=d.scan||{};
+    $('ab-count').textContent=String(now.length);
+    $('ab-month').textContent=String(log.length);
+    $('ab-gen').textContent=d.gen? when(d.gen) : '\u2014';
+    $('ab-now').innerHTML= now.length? now.map(a=>`<tr><td>${prop(a)}</td><td>${esc(a.date)}</td>`+
+      `<td>${leg(a.over, a.po, a.over==='P'? a.slug : a.ticker)}</td><td>${leg(a.under, a.pu, a.under==='P'? a.slug : a.ticker)}</td>`+
+      `<td class="n">${Math.floor(a.n)}</td><td class="n">${usd(a.cost)}</td><td class="n">${usd(a.fees)}</td><td class="n up">+${usd(a.profit)}</td><td class="n up">${pc(a.ret)}</td></tr>`).join('')
+      : `<tr><td colspan="9" class="none">No arbitrage right now. They're rare and usually last minutes: this checks again every update.</td></tr>`;
+    $('ab-cards').innerHTML= now.length? now.map(a=>`<div class="ab-card"><b>${prop(a)}</b><span class="ab-ret">${pc(a.ret)} return \u00b7 +${usd(a.profit)}</span>`+
+      `<span>Over on ${EX[a.over]} at ${c(a.po)}, under on ${EX[a.under]} at ${c(a.pu)}</span><span>${Math.floor(a.n)} pairs for ${usd(a.cost)} with ${usd(a.fees)} fees \u00b7 game day ${esc(a.date)}</span></div>`).join('')
+      : `<p class="ab-note">No arbitrage right now. They're rare and usually last minutes: this checks again every update.</p>`;
+    const sc=Object.entries(scan);
+    $('ab-scan').textContent= sc.length? 'Last check: '+sc.map(([s,v])=>`${SPN[s]||s} ${v.n} prop${v.n===1?'':'s'} on both exchanges`).join(' \u00b7 ')+'.' : 'No sport had props on both exchanges at the last check.';
+    $('ab-nearN').textContent= near.length? String(near.length) : '';
+    $('ab-near').innerHTML= near.length? near.map(a=>`<tr><td>${prop(a)}</td><td>${EX[a.over]} ${c(a.po)}</td><td>${EX[a.under]} ${c(a.pu)}</td><td class="n">${c(a.cost)}</td><td>${esc(WHY[a.why]||a.why)}</td></tr>`).join('')
+      : `<tr><td colspan="5" class="none">Nothing priced on both exchanges at the last check.</td></tr>`;
+    $('ab-log').innerHTML= log.length? log.slice(0,200).map(e=>`<tr><td>${when(e.first)}</td><td>${prop(e)} <small>${esc(e.date)}</small></td><td>${EX[e.over]} / ${EX[e.under]}</td>`+
+      `<td class="n">${e.runs}</td><td class="n up">${pc(e.best)}</td><td class="n up">+${usd(e.profit)}</td><td>${when(e.last)}</td></tr>`).join('')
+      : `<tr><td colspan="7" class="none">None found in the last 30 days yet.</td></tr>`;
+  }
+  fetch('arbs.json',{cache:'no-cache'}).then(r=>r.ok? r.json() : {}).catch(()=>({})).then(draw);
+})();
+</script>
