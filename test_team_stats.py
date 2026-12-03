@@ -36,6 +36,16 @@ class TimeOnPage(unittest.TestCase):
     def test_no_time_events_is_empty(self):
         self.assertEqual(team_stats.time_rows([]), [])
 
+    def test_time_per_visit_marks(self):
+        events = [{"path": "visit/start", "count": 50, "event": True}, {"path": "/visit/30s", "count": 30, "event": True},
+                  {"path": "visit/1m", "count": 20, "event": True}, {"path": "visit/10m", "count": 3, "event": True},
+                  {"path": "visit/bogus", "count": 9, "event": True}, {"path": "time/1-3m", "count": 4, "event": True}]
+        out = team_stats.visit_stats(events)
+        self.assertEqual(out["start"], 50)
+        self.assertEqual([m["name"] for m in out["marks"]], team_stats.VISIT_MARKS)
+        self.assertEqual({m["name"]: m["n"] for m in out["marks"]}, {"30s": 30, "1m": 20, "3m": 0, "5m": 0, "10m": 3, "20m": 0})
+        self.assertIsNone(team_stats.visit_stats([{"path": "time/1-3m", "count": 4, "event": True}]))
+
     def test_events_kept_out_of_visits(self):
         responses = {
             "/stats/total": {"total": 10, "total_events": 4,

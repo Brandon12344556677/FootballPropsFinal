@@ -632,8 +632,8 @@ details.valrules>summary{cursor:pointer}
 .panel.collapsed{padding-bottom:14px}
 </style>
 
-<link rel="stylesheet" href="app.css?v=20261125e">
-<script src="app.js?v=20261125e"></script>
+<link rel="stylesheet" href="app.css?v=20261203a">
+<script src="app.js?v=20261203a"></script>
 <script src="/christmas.js?v=20261129a"></script>
 
 <header class="apptop">
@@ -677,6 +677,11 @@ details.valrules>summary{cursor:pointer}
   </div>
 
 <div id="page-week">
+  <section id="livenow" class="panel livenow" hidden aria-labelledby="livenow-h">
+    <div class="mkthead"><h2 id="livenow-h"><span class="livedot" aria-hidden="true"></span>Live now</h2><span class="mktmuted">today's listed picks in games that have started, with the stat so far</span></div>
+    <div class="livegrid" id="livegrid"></div>
+    <p class="mktnote" id="livenote"></p>
+  </section>
   <div id="gamestrip" class="gamestrip" hidden></div>
   <div id="pickfilter"></div>
   <div class="panel" id="valuepanel" hidden>
@@ -1595,7 +1600,26 @@ function loadFullPicks(){ if(PICKS_FULL||fullPicksLoading) return; fullPicksLoad
     .catch(()=>{ PICKS=PICKS||[]; PICKS_FULL=true; renderPickViews(); }).finally(()=>{ fullPicksLoading=false; });
 }
 let upSig=-1;
-function renderPickViews(){ syncFilter(); renderGames(); paintVerdict(); renderEdges(); renderValue(); renderValueWeek(); generateDigest(); renderPast(); renderApTeams(); renderWatch(); PS.ticker(tickerItems()); upSig=upcomingPicks().length; }
+// ---- Live now (PSLive.liveBoard, the same board as the home page): today's Value and Top 25 picks and your tracked bets
+// on this sport in games that have started, followed from ESPN's box scores every minute. Restarted only when the
+// set of picks changes, so a price refresh doesn't refetch the box scores. ----
+let liveSig='';
+function renderLive(){ const sec=$('livenow'); if(!sec || PICKS===null || !window.PSLive || !PSLive.liveBoard) return;
+  const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+  const etDay=s=>{ const t=Date.parse(s||''); return isFinite(t)? new Date(t).toLocaleDateString('en-CA',{timeZone:'America/New_York'}) : ''; };
+  const picks=(PICKS||[]).filter(p=>/[TV]/.test(p.lists||'') && etDay(p.start)===today)
+    .map(p=>({sport:SPORT_KEY, pid:p.pid, player:p.player, team:p.team, stat:p.stat, statText:statLabel(p.stat), line:p.line, side:p.side||'over',
+      start:p.start, res:p.res, actual:p.actual, group:(p.lists||'').includes('V')? 'value' : 'top'}));
+  const mine=(PS.loadBets? PS.loadBets() : []).filter(b=>b.sport===SPORT_KEY && String(b.game||'').includes(today))
+    .slice(-40).map(b=>Object.assign({group:'mine', player:b.name}, b));
+  const items=mine.concat(picks), sig=JSON.stringify(items.map(i=>[i.group, i.pid||i.player, i.stat, i.line, i.side, i.res||'']));
+  if(!items.length){ sec.hidden=true; liveSig=''; return; }
+  if(sig===liveSig) return;
+  liveSig=sig;
+  PSLive.liveBoard({sec, grid:$('livegrid'), note:$('livenote'), items,
+    groups:[['mine','Your tracked bets'], ['value','Value spots'], ['top','Top 25 Surest']]});
+}
+function renderPickViews(){ renderLive(); syncFilter(); renderGames(); paintVerdict(); renderEdges(); renderValue(); renderValueWeek(); generateDigest(); renderPast(); renderApTeams(); renderWatch(); PS.ticker(tickerItems()); upSig=upcomingPicks().length; }
 // Once a minute: when a game starts, its picks drop off the boards without a reload.
 setInterval(()=>{ if(PICKS!==null && !document.hidden && upcomingPicks().length!==upSig) renderPickViews(); }, 60000);
 function initPicks(){ renderPast(); loadFullPicks(); }   // Past tab opened: load the full history

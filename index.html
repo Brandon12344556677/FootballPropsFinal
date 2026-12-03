@@ -35,8 +35,8 @@
 <link rel="manifest" href="/site.webmanifest">
 <script data-goatcounter="https://propstreaklive.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="app.css?v=20261125e">
-<script src="app.js?v=20261125e"></script>
+<link rel="stylesheet" href="app.css?v=20261203a">
+<script src="app.js?v=20261203a"></script>
 <script src="/christmas.js?v=20261129a"></script>
 <style>
 :root{
@@ -231,29 +231,6 @@ html[data-view] .pickbar .pstrust .tr-res{display:inline-flex}
 .emailfine a{color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #live{padding:64px 0 8px}
-.livedot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ps-red);margin-right:6px;vertical-align:1px;animation:livepulse 1.6s ease-in-out infinite}
-@keyframes livepulse{50%{opacity:.35}}
-@media (prefers-reduced-motion:reduce){.livedot{animation:none}}
-.livegrid{display:grid;gap:18px;margin-top:22px}
-.livegroup{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;min-width:0}
-.livegroup h3{margin:0 0 12px;font-family:var(--display);font-size:20px;color:#fff;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.livegroup h3 small{font-family:inherit;font-size:13px;color:var(--muted);font-weight:500}
-.lvlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-@media (max-width:760px){.lvlist{grid-template-columns:1fr}}
-.lv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);color:inherit;text-decoration:none}
-.lv:hover{border-color:var(--green)}
-.lv-who{min-width:0}
-.lv-who b{display:block;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lv-who small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lv-st{font-family:var(--label,inherit);font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--soft);white-space:nowrap}
-.lv-st.hit{color:var(--ps-green);border-color:rgba(var(--ps-green-rgb),.5);background:rgba(var(--ps-green-rgb),.1)}
-.lv-st.lost{color:var(--ps-red);border-color:rgba(var(--ps-red-rgb),.5)}
-.lv-st.live{color:var(--ps-gold);border-color:rgba(var(--ps-gold-rgb),.5)}
-.lv-bar{grid-column:1/-1;height:6px;border-radius:999px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
-.lv-bar i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--ps-gold)}
-.lv.hit .lv-bar i{background:var(--ps-green)} .lv.lost .lv-bar i{background:var(--ps-red)}
-.lv-line{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
-.lvmore{margin-top:10px}
 #move{padding:64px 0 8px}
 .movegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
 .movecol{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;min-width:0}
@@ -712,50 +689,15 @@ footer .fine a{color:#8394ab}
 
   // LIVE NOW: today's listed picks and your tracked bets, from ESPN's live box scores (app.js PSLive)
   function renderLive(t){
-    const sec=document.getElementById('live'); if(!sec || !window.PSLive) return;
+    const sec=document.getElementById('live'); if(!sec || !window.PSLive || !PSLive.liveBoard) return;
     const picks=(t&&t.live||[]).map(p=>Object.assign({group: p.lists.includes('V')? 'value' : 'top'}, p));
     // tracked bets on today's games: the game id carries the date (NFL ids carry the week, so a bet
     // tracked in the last 6 days), so an old bet on a team that plays again today doesn't show
     const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
     const isToday=b=>{ const d=String(b.game||'').match(/\d{4}-\d{2}-\d{2}/); return d? d[0]===today : Date.now()-Date.parse(b.at||0) < 6*864e5; };
     const mine=(PS.loadBets? PS.loadBets() : []).filter(isToday).slice(-40).map(b=>Object.assign({group:'mine', player:b.name}, b));
-    const items=mine.concat(picks); if(!items.length) return;
-    const open={};
-    const fmtv=v=> v==null? '–' : Number.isInteger(v)? String(v) : v.toFixed(1);
-    const label={hit:'Hit', lost:'Lost', push:'Push', void:"Void · didn't play", live:'Live', nostat:'No stats yet', pre:'Later', none:''};
-    const order={live:0, hit:1, lost:1, push:1, void:1, nostat:2, pre:3, none:4};
-    function row(o){
-      const line=+o.line, v=o.v, pct=v==null? 0 : Math.min(100, Math.round(100*v/Math.max(line, 0.5)));
-      const need= o.status==='live'? (o.side==='under'? `${fmtv(Math.max(0, Math.ceil(line)-1-v))} to spare` : `needs ${fmtv(Math.floor(line)+1-v)} more`) : '';
-      const href=`./${o.sport}.html#${PS.hashFor(o.pid, o.stat, o.line, o.side, o.player)}`;
-      const when=o.status==='pre'? PS.until(Date.parse(o.start||'')) || o.clock : o.clock || '';
-      return `<a class="lv ${o.status}" href="${PS.esc(href)}"><span class="lv-who"><b>${PS.esc(o.player)}</b>`+
-        `<small><span class="leantag ${PS.esc(o.side)}">${PS.esc(o.side)}</span> ${PS.esc(o.line)} ${PS.esc(o.statText||o.stat)} · ${PS.esc(SPORT[o.sport]||'')}</small></span>`+
-        `<span class="lv-st ${o.status}">${label[o.status]||''}</span>`+
-        (o.status==='pre'? '' : `<span class="lv-bar"><i style="width:${pct}%"></i></span>`)+
-        `<span class="lv-line"><span>${o.status==='pre'? 'Starts '+PS.esc(when) : `<b>${fmtv(v)}</b> of ${PS.esc(o.line)}${need? ' · '+need : ''}`}</span><span>${o.status==='pre'? '' : PS.esc(when)}</span></span></a>`;
-    }
-    // a pick the site has already graded shows its official result (graded from the final box score)
-    const OFFICIAL={hit:'hit', miss:'lost', push:'push', dnp:'void', void:'void'};
-    function official(r){ return r.res && OFFICIAL[r.res]? Object.assign({}, r, {status:OFFICIAL[r.res], state:'post', v: r.actual!=null? +r.actual : r.v, clock:'Final'}) : r; }
-    function render(rows){
-      rows=rows.map(official);
-      const shown=rows.filter(r=>r.state==='in' || r.state==='post' || r.res);   // started games only: upcoming picks are in Today's best value
-      const groups=[['mine','Your tracked bets'], ['value','Value spots'], ['top','Top 25 Surest']];
-      const html=groups.map(([g, title])=>{
-        const rs=shown.filter(r=>r.group===g).sort((a,b)=>order[a.status]-order[b.status]); if(!rs.length) return '';
-        const hit=rs.filter(r=>r.status==='hit').length, lost=rs.filter(r=>r.status==='lost').length;
-        const cap=open[g]? rs.length : 4;
-        return `<div class="livegroup"><h3>${title}<small>${hit} hit · ${lost} lost · ${rs.length-hit-lost} to go</small></h3>`+
-          `<div class="lvlist">${rs.slice(0, cap).map(row).join('')}</div>`+
-          (rs.length>cap? `<button type="button" class="btn btn-ghost lvmore" data-g="${g}">Show all ${rs.length}</button>` : '')+`</div>`;
-      }).join('');
-      const grid=document.getElementById('livegrid'); grid.innerHTML=html;
-      grid.querySelectorAll('.lvmore').forEach(b=>b.onclick=()=>{ open[b.dataset.g]=true; render(rows); });
-      sec.hidden=!html;
-      document.getElementById('livenote').textContent= rows.some(r=>r.state==='in')? 'Live stats from ESPN box scores; the official result comes from the box score after the game.' : '';
-    }
-    PSLive.track(items, render);
+    PSLive.liveBoard({sec, grid:document.getElementById('livegrid'), note:document.getElementById('livenote'), items:mine.concat(picks),
+      groups:[['mine','Your tracked bets'], ['value','Value spots'], ['top','Top 25 Surest']], sportName:SPORT});
   }
 
   // On the move: hot streaks and prices moving toward a pick (today.json "streaks", "moves"); games still ahead only.

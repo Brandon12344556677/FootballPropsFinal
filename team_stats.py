@@ -32,6 +32,8 @@ TOP_N = 15
 RANGES = {"d1": 1, "d7": 7, "d30": 30, "d90": 90}
 TIME_RANGES = ["0-10s", "10-30s", "30s-1m", "1-3m", "3-10m", "10m+"]   # same labels as app.js
 TIME_RE = re.compile(r"(?:^|/)time/([^/?#]+)$")
+VISIT_MARKS = ["30s", "1m", "3m", "5m", "10m", "20m"]   # app.js "time per visit": visit/start, then visit/<mark> as a visit passes each
+VISIT_RE = re.compile(r"(?:^|/)visit/(start|30s|1m|3m|5m|10m|20m)$")
 CLICK_RE = re.compile(r"(?:^|/)click/([a-z0-9-]+)/([a-z0-9-]+)$")   # app.js: click/<what>/<page>
 VIEW_RE = re.compile(r"(?:^|/)view/(\d+)$")   # app.js: view/<n>, the visitor's n-th page load today
 VISITOR_RE = re.compile(r"(?:^|/)visitor/(new|returning)$")   # app.js: once per visitor per day
@@ -161,6 +163,19 @@ def time_rows(events):
     return [{"name": k, "n": counts.get(k, 0)} for k in TIME_RANGES] if counts else []
 
 
+def visit_stats(events):
+    """Time per visit from app.js's "visit/start" and "visit/<mark>" events: {"start": visits, "marks": [{"name", "n"}]},
+    each mark's n the visits that stayed at least that long (on screen, across all their pages). None before any arrive."""
+    counts = {}
+    for h in events:
+        m = VISIT_RE.search(h.get("path") or "")
+        if m:
+            counts[m.group(1)] = counts.get(m.group(1), 0) + int(h.get("count") or 0)
+    if not counts:
+        return None
+    return {"start": counts.get("start", 0), "marks": [{"name": k, "n": counts.get(k, 0)} for k in VISIT_MARKS]}
+
+
 def click_rows(events):
     """Clicks on links that leave the site, from app.js's "click/<what>/<page>" events."""
     out = []
@@ -254,6 +269,7 @@ def range_stats(token, now, days, tz=dt.timezone.utc, ago=0):
         "pages": [{"path": h["path"], "title": h.get("title", ""), "n": int(h.get("count") or 0)}
                   for h in hits if not h.get("event")][:100],
         "time": time_rows(events),
+        "visits": visit_stats(events),
         "clicks": click_rows(events),
         "views": view_stats(events),
         "refs": ref_rows(events),

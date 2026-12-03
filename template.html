@@ -626,8 +626,8 @@ details.valrules>summary{cursor:pointer}
 .nflfcount{margin:0 0 10px}
 </style>
 
-<link rel="stylesheet" href="app.css?v=20261125e">
-<script src="app.js?v=20261125e"></script>
+<link rel="stylesheet" href="app.css?v=20261203a">
+<script src="app.js?v=20261203a"></script>
 <script src="/christmas.js?v=20261129a"></script>
 
 <header class="apptop">
@@ -673,6 +673,11 @@ details.valrules>summary{cursor:pointer}
 
 <div id="page-week">
 
+  <section id="livenow" class="panel livenow" hidden aria-labelledby="livenow-h">
+    <div class="mkthead"><h2 id="livenow-h"><span class="livedot" aria-hidden="true"></span>Live now</h2><span class="mktmuted">today's listed picks in games that have started, with the stat so far</span></div>
+    <div class="livegrid" id="livegrid"></div>
+    <p class="mktnote" id="livenote"></p>
+  </section>
   <div id="gamestrip" class="gamestrip" hidden></div>
   <div id="nflfilter" class="nflfilter"></div>
 
@@ -2080,6 +2085,25 @@ function valueQualifies(prob, price){
   return price>=VALUE_MIN_PRICE && e>=VALUE_MIN_EDGE && e<=VALUE_MAX_EDGE+1e-9;
 }
 let edgeRows=[], valueRows=[], valueCands=[], lockedRows=[], edgeSort={key:'prob',dir:-1};
+// ---- Live now (PSLive.liveBoard, the same board as the home page and the other sport pages): today's locked Top 25 and
+// Value picks (slate.json "locked": the board drops games that have kicked off, so they're read from there) and your
+// tracked NFL bets, followed from ESPN's box scores every minute; restarted only when the set of picks changes. ----
+let NFL_LOCKED=[], liveSig='';
+function renderLive(){ const sec=$('livenow'); if(!sec || !window.PSLive || !PSLive.liveBoard) return;
+  const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+  const etDay=s=>{ const t=Date.parse(s||''); return isFinite(t)? new Date(t).toLocaleDateString('en-CA',{timeZone:'America/New_York'}) : ''; };
+  const picks=NFL_LOCKED.filter(lp=>/[TV]/.test(lp.lists||'') && etDay(lp.lk||lp.start)===today && byId[lp.pid])
+    .map(lp=>({sport:'nfl', pid:lp.pid, player:byId[lp.pid].n, team:lp.team, stat:lp.stat, statText:statLabel(lp.stat), line:lp.line,
+      side:lp.side||'over', start:lp.start||lp.lk, res:lp.res, actual:lp.actual, group:(lp.lists||'').includes('V')? 'value' : 'top'}));
+  const mine=(PS.loadBets? PS.loadBets() : []).filter(b=>b.sport==='nfl' && Date.now()-Date.parse(b.at||0) < 6*864e5)
+    .slice(-40).map(b=>Object.assign({group:'mine', player:b.name}, b));
+  const items=mine.concat(picks), sig=JSON.stringify(items.map(i=>[i.group, i.pid||i.player, i.stat, i.line, i.side, i.res||'']));
+  if(!items.length){ sec.hidden=true; liveSig=''; return; }
+  if(sig===liveSig) return;
+  liveSig=sig;
+  PSLive.liveBoard({sec, grid:$('livegrid'), note:$('livenote'), items,
+    groups:[['mine','Your tracked bets'], ['value','Value spots'], ['top','Top 25 Surest']]});
+}
 /* One filter bar (PS.filterBar) over Top 25 Surest and Value spots: game, prop, side, price band, starred.
    It only hides rows of each list; it never refills them (the lists are what gets recorded). */
 // (until the scan lands, this week's games still to play, so a saved game choice survives the reload)
@@ -2183,6 +2207,7 @@ async function scanBoard(force){
     // Games the builder has locked (kickoff within 30 minutes) show their picks as published.
     const lockedBy={}; (slate.locked||[]).forEach(lp=>{ (lockedBy[lp.gid]=lockedBy[lp.gid]||[]).push(lp); });
     lockedRows=[];
+    NFL_LOCKED=slate.locked||[]; renderLive();
     gamesL.forEach((g,gi)=>{ const ev=events[gi];
       const sg=(WEEK.games||[]).find(x=>(x.away===g.away&&x.home===g.home)||(x.away===g.home&&x.home===g.away));
       // Don't show props for games that have already kicked off or finished.
