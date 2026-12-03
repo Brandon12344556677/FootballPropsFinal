@@ -1,93 +1,38 @@
 {
- "date": "2026-11-29",
+ "date": "2026-12-03",
  "drafts": {
   "c": {
    "caption": {
     "title": "Pick of the Day + today's best props",
-    "description": "Pick of the Day: Anthony Richardson under 17.5 Completions (98% model chance). Swipe for today's best NFL, NBA props → Free research, link in bio. Model chance, not a guarantee. 18+. #NFL #NFLProps #NBA #NBAProps #PlayerProps"
+    "description": "Pick of the Day: Noah Gray under 3.5 Receptions (94% model chance). Swipe for today's best NFL, NBA, NHL props → Free research, link in bio. Model chance, not a guarantee. 18+. #NFL #NFLProps #NBA #NBAProps #NHL #NHLProps #PlayerProps"
    },
    "ok": true,
-   "id": "p_inbox_url~v2.7713721334446196749"
+   "id": "p_inbox_url~v2.7715132025245632526"
   },
   "v1": {
    "sport": "nfl",
-   "angle": "streak",
-   "caption": "2 NFL hit streaks on the line today 🔥 Longest: Quinshon Judkins, 10 straight games under 99.5 rush yds. Will it keep going? Free research, link in bio. Model chance, not a guarantee. 18+. #NFL #NFLProps #PlayerProps #SportsAnalytics",
+   "angle": "gap",
+   "caption": "3 NFL player props where our model and the market disagree today 👀 Biggest gap: Tutu Atwell over 0.5 Receptions, model 81% vs. market 63%. Free research, link in bio. Model chance, not a guarantee. 18+. #NFL #NFLProps #PlayerProps #SportsAnalytics",
    "ok": true,
-   "id": "v_inbox_file~v2.7713721309527984142"
+   "id": "v_inbox_file~v2.7715132025245812750"
   },
   "v2": {
-   "sport": "nba",
+   "sport": "nhl",
    "angle": "record",
-   "caption": "Do our NBA picks actually hit? Top 25: 1,763 of 1,964 this season (90%), every pick recorded before the game and graded after ✅ Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
+   "caption": "Do our NHL picks actually hit? Top 25: 2,401 of 2,576 this season (93%), every pick recorded before the game and graded after ✅ Free research, link in bio. Model chance, not a guarantee. 18+. #NHL #NHLProps #PlayerProps #SportsAnalytics",
    "ok": true,
-   "id": "v_inbox_file~v2.7713721456810674190"
+   "id": "v_inbox_file~v2.7715132137426454541"
   },
   "v3": {
    "sport": "nba",
-   "angle": "gap",
-   "caption": "2 NBA player props where our model and the market disagree today 👀 Biggest gap: OG Anunoby over 14.5 Points, model 70% vs. market 46%. Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
+   "angle": "streak",
+   "caption": "2 NBA hit streaks on the line today 🔥 Longest: Bilal Coulibaly, 10 straight games over 1.5 rebounds. Will it keep going? Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
    "ok": true,
-   "id": "v_inbox_file~v2.7713721506005616653"
+   "id": "v_inbox_file~v2.7715132168825161759"
   }
  },
  "history": [
   {
-   "date": "2026-11-15",
-   "sport": "nfl",
-   "angle": "gap"
-  },
-  {
-   "date": "2026-11-15",
-   "sport": "nba",
-   "angle": "streak"
-  },
-  {
-   "date": "2026-11-15",
-   "sport": "nhl",
-   "angle": "record"
-  },
-  {
-   "date": "2026-11-16",
-   "sport": "nfl",
-   "angle": "streak"
-  },
-  {
-   "date": "2026-11-16",
-   "sport": "nba",
-   "angle": "record"
-  },
-  {
-   "date": "2026-11-16",
-   "sport": "nhl",
-   "angle": "gap"
-  },
-  {
-   "date": "2026-11-17",
-   "sport": "nba",
-   "angle": "gap"
-  },
-  {
-   "date": "2026-11-17",
-   "sport": "nhl",
-   "angle": "record"
-  },
-  {
-   "date": "2026-11-18",
-   "sport": "nba",
-   "angle": "streak"
-  },
-  {
-   "date": "2026-11-18",
-   "sport": "nhl",
-   "angle": "gap"
-  },
-  {
-   "date": "2026-11-18",
-   "sport": "nba",
-   "angle": "record"
-  },
-  {
    "date": "2026-11-19",
    "sport": "nfl",
    "angle": "record"
@@ -231,8 +176,23 @@
    "date": "2026-11-29",
    "sport": "nba",
    "angle": "gap"
+  },
+  {
+   "date": "2026-12-03",
+   "sport": "nfl",
+   "angle": "gap"
+  },
+  {
+   "date": "2026-12-03",
+   "sport": "nhl",
+   "angle": "record"
+  },
+  {
+   "date": "2026-12-03",
+   "sport": "nba",
+   "angle": "streak"
   }
  ],
  "reconnect": false,
- "at": "2026-11-29T22:19:28Z"
+ "at": "2026-12-03T17:33:32Z"
 }
