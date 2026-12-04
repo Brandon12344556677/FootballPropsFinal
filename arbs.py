@@ -1,5 +1,5 @@
 """
-Prop Streak Lab — Polymarket US / Kalshi arbitrage finder (team only: team/arbs.enc).
+Prop Streak Lab — Polymarket US / Kalshi arbitrage finder (public since Dec 3, 2026: arbs.json, the Arbitrage page).
 
 An arb is one player prop (same player, stat, line, game) where buying the over on one
 exchange and the under on the other costs less than $1.00 a pair, fees included: one of the
@@ -14,8 +14,10 @@ Two steps:
      whose quoted prices are under $1.00 after fees to .arbs/<sport>.json (not committed). No
      extra requests.
   2. `python arbs.py` (update_pass.sh, after the builders) reads both live books of each of those
-     pairs, keeps the real arbs and writes team/arbs.enc, encrypted with TEAM_DASH_PASSWORD like
-     team/spreads.enc, rewritten only on a change. The dashboard's Arbitrage tab reads it.
+     pairs, keeps the real arbs and writes arbs.json (plain JSON, rewritten only on a change), which the
+     public Arbitrage page (arbitrage.html) reads. Until Dec 3, 2026 it was the team dashboard's Arbitrage
+     tab, encrypted in team/arbs.enc: the first run after the move reads that file once (TEAM_DASH_PASSWORD)
+     so the 30-day log carries over, then deletes it.
 
 Fees (taker, per contract at price p): FEE["P"] x p x (1 - p) on Polymarket US (sports, 0.05) and
 FEE["K"] x p x (1 - p) on Kalshi (0.07), each order's fee rounded up to the cent. Kalshi lists a
@@ -40,7 +42,8 @@ NOTES = ".arbs"                  # builders' pairs for this pass (gitignored)
 FRESH_MIN = 30                   # a note older than this (its builder failed this pass) is ignored
 NEAR = 8                         # closest misses kept for the dashboard
 KEEP_DAYS = 30                   # arbs kept in the log
-OUT = os.path.join("team", "arbs.enc")
+OUT = "arbs.json"
+OLD = os.path.join("team", "arbs.enc")    # the dashboard's encrypted file before Dec 3, 2026: read once, then removed
 VENUE = {"P": "Polymarket", "K": "Kalshi"}
 
 
@@ -299,18 +302,23 @@ def step(state, notes, arbs, misses, now):
     return before != after or not state.get("gen")
 
 
-def read_state(password):
-    import team_stats
+def read_state(password=""):
+    """The saved state: arbs.json, else (the first run after the move) the old encrypted team/arbs.enc, else empty.
+    An unreadable file raises: never start over and lose the log."""
     try:
-        with open(OUT, encoding="ascii") as f:
-            return json.loads(team_stats.decrypt(f.read().strip(), password))
+        with open(OUT, encoding="utf-8") as f:
+            return json.load(f)
     except FileNotFoundError:
-        return {"now": [], "near": [], "scan": {}, "log": []}
+        pass
+    if os.path.exists(OLD) and password:
+        import team_stats
+        with open(OLD, encoding="ascii") as f:
+            return json.loads(team_stats.decrypt(f.read().strip(), password))
+    return {"now": [], "near": [], "scan": {}, "log": []}
 
 
 def main():
-    import team_stats
-    password = os.environ.get("TEAM_DASH_PASSWORD", "")
+    password = os.environ.get("TEAM_DASH_PASSWORD", "")    # only to carry the old encrypted log over, once
     now = _now()
     notes = load_notes(now)
     cands = [{**c, "sport": s} for s, d in notes.items() for c in d.get("cands") or []]
@@ -320,17 +328,20 @@ def main():
     for a in arbs:
         print(f"  {a['sport'].upper()} {a['player']} {a['sk']} {a['line']}: over on {VENUE[a['over']]} {a['po']:.2f}, "
               f"under on {VENUE[a['under']]} {a['pu']:.2f} -> {a['ret']:.1%} on ${a['cost']:.0f}")
-    if not password:
-        print("arbs: TEAM_DASH_PASSWORD not set, not saved")
+    if os.path.exists(OLD) and not os.path.exists(OUT) and not password:
+        print(f"arbs: {OLD} needs TEAM_DASH_PASSWORD to carry its log over; not saved this run")
         return 0
-    state = read_state(password)    # an unreadable file raises: never start over and lose the log
-    if not step(state, notes, arbs, misses, now):
+    state = read_state(password)
+    moved = os.path.exists(OLD)
+    if not step(state, notes, arbs, misses, now) and not moved:
         print("arbs: no change")
         return 0
     state["gen"] = _iso(now)
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="ascii") as f:
-        f.write(team_stats.encrypt(json.dumps(state, separators=(",", ":")), password) + "\n")
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump(state, f, separators=(",", ":"), ensure_ascii=False)
+    if moved:
+        os.remove(OLD)      # the log is in arbs.json now
+        print(f"arbs: carried {len(state.get('log') or [])} logged arb(s) over from {OLD} and removed it")
     print(f"arbs: wrote {OUT} ({len(arbs)} now, {len(state['log'])} in the last {KEEP_DAYS} days)")
     return 0
 
