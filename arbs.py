@@ -40,7 +40,8 @@ MIN_RET = 0.01                   # 1%+ return on the money staked, after fees (t
 MIN_USD = depth.MIN_USD          # $25+ on each side at prices that keep the arb at MIN_RET+
 NOTES = ".arbs"                  # builders' pairs for this pass (gitignored)
 FRESH_MIN = 30                   # a note older than this (its builder failed this pass) is ignored
-NEAR = 8                         # closest misses kept for the dashboard
+NEAR = 8                         # closest misses kept for the page
+WATCH = 12                       # pairs the Arbitrage page re-checks live in the browser (closest to an arb, by quoted cost)
 KEEP_DAYS = 30                   # arbs kept in the log
 OUT = "arbs.json"
 OLD = os.path.join("team", "arbs.enc")    # the dashboard's encrypted file before Dec 3, 2026: read once, then removed
@@ -279,12 +280,26 @@ def key(a):
 def step(state, notes, arbs, misses, now):
     """Fold this pass into state ({"now", "near", "scan", "log"}). Returns True when anything the
     dashboard shows changed (the times aside)."""
-    before = json.dumps({k: state.get(k) for k in ("now", "near", "scan", "log")}, sort_keys=True)
+    before = json.dumps({k: state.get(k) for k in ("now", "near", "scan", "log", "watch")}, sort_keys=True)
     stamp = _iso(now)
     state["now"] = arbs
     near = misses + [{**r, "sport": s, "why": "quote"} for s, d in notes.items() for r in d.get("near") or []]
     state["near"] = sorted(near, key=lambda r: r["cost"])[:NEAR]
     state["scan"] = {s: {"n": d.get("n", 0), "cands": len(d.get("cands") or [])} for s, d in sorted(notes.items())}
+    # the page's live check (arbitrage.html, through the Kalshi relay): the props closest to an arb at the quoted prices,
+    # whichever way round; it reads both books itself and does fill()'s math, so only the pair is needed
+    pool = sorted((dict(r, sport=s) for s, d in notes.items() for r in (d.get("cands") or []) + (d.get("near") or [])),
+                  key=lambda r: r.get("cost") if r.get("cost") is not None else 9e9)
+    seen, watch = set(), []
+    for r in pool:
+        k = (r.get("slug"), r.get("ticker"))
+        if k in seen or not all(k):
+            continue
+        seen.add(k)
+        watch.append({k2: r[k2] for k2 in ("sport", "player", "sk", "line", "date", "slug", "ticker")})
+        if len(watch) >= WATCH:
+            break
+    state["watch"] = watch
     log = {e["id"]: e for e in state.get("log") or []}
     for a in arbs:
         e = log.get(key(a))
@@ -298,7 +313,7 @@ def step(state, notes, arbs, misses, now):
         e["usd"] = max(e["usd"], a["cost"])
     cut = (now - datetime.timedelta(days=KEEP_DAYS)).date().isoformat()
     state["log"] = sorted((e for e in log.values() if e["last"][:10] >= cut), key=lambda e: e["first"], reverse=True)
-    after = json.dumps({k: state.get(k) for k in ("now", "near", "scan", "log")}, sort_keys=True)
+    after = json.dumps({k: state.get(k) for k in ("now", "near", "scan", "log", "watch")}, sort_keys=True)
     return before != after or not state.get("gen")
 
 

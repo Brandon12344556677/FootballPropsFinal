@@ -51,6 +51,10 @@ h2{margin:0}
 .ab-card .ab-ret{color:var(--ps-green);font-weight:700;font-size:var(--ps-fs-lg)}
 .ab-card span{font-size:var(--ps-fs-sm);color:var(--ps-soft)}
 details.ab-more{margin-top:14px}
+.ab-live{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0 0;font-size:var(--ps-fs-sm);color:var(--ps-soft)}
+.ab-live.off .livedot{animation:none;background:var(--ps-muted)}
+.ab-live-b{min-height:32px;padding:4px 12px;border-radius:var(--ps-r-pill);border:1px solid var(--ps-line);background:transparent;color:var(--ps-text);font:inherit;cursor:pointer}
+@media (pointer:coarse){.ab-live-b{min-height:var(--ps-tap)}}
 details.ab-more summary{cursor:pointer;min-height:var(--ps-tap);display:flex;align-items:center;justify-content:space-between;font-weight:600}
 details.ab-more summary small{color:var(--muted);font-weight:500}
 footer .fine{display:inline-block;margin-top:6px;font-size:var(--ps-fs-xs);opacity:.85}
@@ -87,6 +91,7 @@ footer .fine{display:inline-block;margin-top:6px;font-size:var(--ps-fs-xs);opaci
 
   <section class="panel ab-now" id="now">
     <h2>Right now</h2>
+    <p class="ab-live" id="ab-live" hidden><span class="livedot" aria-hidden="true"></span><span id="ab-live-t" role="status"></span> <button type="button" class="ab-live-b" id="ab-live-b">Pause</button></p>
     <p class="ab-sub">Listed when it returns 1%+ on the money staked after taker fees and at least $25 can go on each side at prices that keep it there, read from both live order books. Stake, fees and profit are for every pair available at those prices.</p>
     <div class="ab-scroll"><table class="ab-t"><thead><tr><th>Prop</th><th>Game day</th><th>Buy the over</th><th>Buy the under</th><th class="n">Pairs</th><th class="n">Stake</th><th class="n">Fees</th><th class="n">Profit</th><th class="n">Return</th></tr></thead><tbody id="ab-now"></tbody></table></div>
     <div class="ab-cards" id="ab-cards"></div>
@@ -104,7 +109,7 @@ footer .fine{display:inline-block;margin-top:6px;font-size:var(--ps-fs-xs);opaci
 
   <section class="panel" id="how">
     <h2>Before you buy</h2>
-    <p class="ab-sub" style="margin-bottom:0">Prices move fast and this page updates about every 10 minutes, so check both order books first, and buy the side with less money offered first. Fees are the exchanges' taker fees (Polymarket US 0.05 and Kalshi 0.07 &times; price &times; (1 &minus; price) a contract, rounded up to the cent an order). A voided prop (a player who doesn't play) can settle differently on each exchange, and the two exchanges' rules for a prop can differ, so read both markets' rules. Prop Streak Lab isn't affiliated with either exchange and earns nothing from these trades. Research, not financial or betting advice; 18+.</p>
+    <p class="ab-sub" style="margin-bottom:0">Prices move fast. While this page is open it re-reads both order books of the props closest to an arb every 20 seconds (the full scan of every prop runs about every 10 minutes), but check both books yourself before you buy, and buy the side with less money offered first. Fees are the exchanges' taker fees (Polymarket US 0.05 and Kalshi 0.07 &times; price &times; (1 &minus; price) a contract, rounded up to the cent an order). A voided prop (a player who doesn't play) can settle differently on each exchange, and the two exchanges' rules for a prop can differ, so read both markets' rules. Prop Streak Lab isn't affiliated with either exchange and earns nothing from these trades. Research, not financial or betting advice; 18+.</p>
   </section>
 
   <footer style="text-align:center;color:var(--muted);font-size:13px;margin-top:40px">
@@ -118,36 +123,129 @@ footer .fine{display:inline-block;margin-top:6px;font-size:var(--ps-fs-xs);opaci
 
 <script>
 // arbs.json, written by arbs.py every update (after the sport builders): the arbs now, the closest misses, what was
-// scanned, and a 30-day log. The page only draws it.
+// scanned, a 30-day log, and "watch": the props closest to an arb, which this page re-checks live.
+// Live check: while the page is on screen, every 20 seconds it reads both order books of each watched prop (Polymarket
+// US directly; Kalshi through the relay in relay/, as Kalshi's API doesn't allow other sites' pages) and does arbs.py's
+// math (fill, fees, MIN_RET, $25 a side). It pauses after 10 minutes until Resume. With no relay set, or if it fails,
+// the page shows the last full scan.
+const KALSHI_RELAY = 'https://kalshi-relay.bluxenberg.workers.dev';     // the Worker's address, e.g. 'https://kalshi-relay.<name>.workers.dev' (relay/README.md)
 (function(){
   const $=id=>document.getElementById(id), esc=PS.esc;
   const SPN={nba:'NBA', nfl:'NFL', nhl:'NHL', mlb:'MLB'}, EX={P:'Polymarket', K:'Kalshi'};
   const WHY={gone:'Gone at the live price', thin:'Under $25 a side', unread:"A book couldn't be read", quote:'Quoted over $1.00'};
-  const c=v=>(v*100).toFixed((v*100)%1? 1 : 0)+'\u00a2', usd=v=>'$'+(+v).toFixed(2), pc=v=>(v*100).toFixed(1)+'%';
+  const c=v=>(v*100).toFixed((v*100)%1? 1 : 0)+'¢', usd=v=>'$'+(+v).toFixed(2), pc=v=>(v*100).toFixed(1)+'%';
   const when=s=>{ const t=Date.parse(s); return isFinite(t)? new Date(t).toLocaleString('en-US',{month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}) : ''; };
-  const prop=a=>`${esc(SPN[a.sport]||a.sport)} \u00b7 <b>${esc(a.player)}</b> ${esc(a.sk)} ${esc(a.line)}`;
+  const prop=a=>`${esc(SPN[a.sport]||a.sport)} · <b>${esc(a.player)}</b> ${esc(a.sk)} ${esc(a.line)}`;
   const leg=(ex,px,where)=>`${EX[ex]||esc(ex)} ${c(px)}<br><small>${esc(where||'')}</small>`;
-  function draw(d){
-    const now=d.now||[], near=d.near||[], log=d.log||[], scan=d.scan||{};
+  const NONE="No arbitrage right now. They're rare and usually last minutes.";
+  function drawNow(now){
     $('ab-count').textContent=String(now.length);
-    $('ab-month').textContent=String(log.length);
-    $('ab-gen').textContent=d.gen? when(d.gen) : '\u2014';
     $('ab-now').innerHTML= now.length? now.map(a=>`<tr><td>${prop(a)}</td><td>${esc(a.date)}</td>`+
       `<td>${leg(a.over, a.po, a.over==='P'? a.slug : a.ticker)}</td><td>${leg(a.under, a.pu, a.under==='P'? a.slug : a.ticker)}</td>`+
       `<td class="n">${Math.floor(a.n)}</td><td class="n">${usd(a.cost)}</td><td class="n">${usd(a.fees)}</td><td class="n up">+${usd(a.profit)}</td><td class="n up">${pc(a.ret)}</td></tr>`).join('')
-      : `<tr><td colspan="9" class="none">No arbitrage right now. They're rare and usually last minutes: this checks again every update.</td></tr>`;
-    $('ab-cards').innerHTML= now.length? now.map(a=>`<div class="ab-card"><b>${prop(a)}</b><span class="ab-ret">${pc(a.ret)} return \u00b7 +${usd(a.profit)}</span>`+
-      `<span>Over on ${EX[a.over]} at ${c(a.po)}, under on ${EX[a.under]} at ${c(a.pu)}</span><span>${Math.floor(a.n)} pairs for ${usd(a.cost)} with ${usd(a.fees)} fees \u00b7 game day ${esc(a.date)}</span></div>`).join('')
-      : `<p class="ab-note">No arbitrage right now. They're rare and usually last minutes: this checks again every update.</p>`;
+      : `<tr><td colspan="9" class="none">${NONE}</td></tr>`;
+    $('ab-cards').innerHTML= now.length? now.map(a=>`<div class="ab-card"><b>${prop(a)}</b><span class="ab-ret">${pc(a.ret)} return · +${usd(a.profit)}</span>`+
+      `<span>Over on ${EX[a.over]} at ${c(a.po)}, under on ${EX[a.under]} at ${c(a.pu)}</span><span>${Math.floor(a.n)} pairs for ${usd(a.cost)} with ${usd(a.fees)} fees · game day ${esc(a.date)}</span></div>`).join('')
+      : `<p class="ab-note">${NONE}</p>`;
+  }
+  function draw(d){
+    const near=d.near||[], log=d.log||[], scan=d.scan||{};
+    drawNow(d.now||[]);
+    $('ab-month').textContent=String(log.length);
+    $('ab-gen').textContent=d.gen? when(d.gen) : '—';
     const sc=Object.entries(scan);
-    $('ab-scan').textContent= sc.length? 'Last check: '+sc.map(([s,v])=>`${SPN[s]||s} ${v.n} prop${v.n===1?'':'s'} on both exchanges`).join(' \u00b7 ')+'.' : 'No sport had props on both exchanges at the last check.';
+    $('ab-scan').textContent= sc.length? 'Last full scan: '+sc.map(([s,v])=>`${SPN[s]||s} ${v.n} prop${v.n===1?'':'s'} on both exchanges`).join(' · ')+'.' : 'No sport had props on both exchanges at the last full scan.';
     $('ab-nearN').textContent= near.length? String(near.length) : '';
     $('ab-near').innerHTML= near.length? near.map(a=>`<tr><td>${prop(a)}</td><td>${EX[a.over]} ${c(a.po)}</td><td>${EX[a.under]} ${c(a.pu)}</td><td class="n">${c(a.cost)}</td><td>${esc(WHY[a.why]||a.why)}</td></tr>`).join('')
-      : `<tr><td colspan="5" class="none">Nothing priced on both exchanges at the last check.</td></tr>`;
+      : `<tr><td colspan="5" class="none">Nothing priced on both exchanges at the last full scan.</td></tr>`;
     $('ab-log').innerHTML= log.length? log.slice(0,200).map(e=>`<tr><td>${when(e.first)}</td><td>${prop(e)} <small>${esc(e.date)}</small></td><td>${EX[e.over]} / ${EX[e.under]}</td>`+
       `<td class="n">${e.runs}</td><td class="n up">${pc(e.best)}</td><td class="n up">+${usd(e.profit)}</td><td>${when(e.last)}</td></tr>`).join('')
       : `<tr><td colspan="7" class="none">None found in the last 30 days yet.</td></tr>`;
   }
-  fetch('arbs.json',{cache:'no-cache'}).then(r=>r.ok? r.json() : {}).catch(()=>({})).then(draw);
+
+  // ---- arbs.py's math, the same numbers (FEE, MIN_RET, depth.MIN_USD) ----
+  const FEE={P:0.05, K:0.07}, MIN_RET=0.01, MIN_USD=25;
+  const fee=(ex,p,n)=>FEE[ex]*(n==null? 1 : n)*p*(1-p);
+  const orderFee=(ex,pn)=>Math.ceil(Math.round(pn.reduce((s,[p,n])=>s+fee(ex,p,n),0)*1e8)/1e6)/100;
+  const unitCost=(po,exo,pu,exu)=>po+pu+fee(exo,po)+fee(exu,pu);
+  const ret=cost=>cost>0? 1/cost-1 : -1;
+  const num=v=>{ if(v && typeof v==='object') v=v.value; const x=parseFloat(v); return isFinite(x)? x : null; };
+  function pmLevels(md){
+    const lv=(a,f)=>(a||[]).map(o=>[num(o.px), num(o.qty)]).filter(([p,q])=>p!=null && q && p>0 && p<1).map(f).sort((x,y)=>x[0]-y[0]);
+    return {over:lv(md && md.offers, ([p,q])=>[p,q]), under:lv(md && md.bids, ([p,q])=>[1-p,q])};
+  }
+  function kalshiLevels(ob){
+    const o=(ob && ob.orderbook_fp)||{};
+    const side=k=>(o[k]||[]).map(([p,q])=>[num(p), num(q)]).filter(([p,q])=>p!=null && q && p>0 && p<1).map(([p,q])=>[1-p,q]).sort((x,y)=>x[0]-y[0]);
+    return {over:side('no_dollars'), under:side('yes_dollars')};
+  }
+  function fill(over, exo, under, exu){
+    let i=0, j=0, qo=over.length? over[0][1] : 0, qu=under.length? under[0][1] : 0;
+    const fo=[], fu=[];
+    while(i<over.length && j<under.length){
+      const po=over[i][0], pu=under[j][0];
+      if(ret(unitCost(po,exo,pu,exu))<MIN_RET) break;
+      const q=Math.min(qo,qu); fo.push([po,q]); fu.push([pu,q]); qo-=q; qu-=q;
+      if(qo<=1e-9){ i++; qo=i<over.length? over[i][1] : 0; }
+      if(qu<=1e-9){ j++; qu=j<under.length? under[j][1] : 0; }
+    }
+    if(!fo.length) return null;
+    const n=fo.reduce((s,[,q])=>s+q,0), usdO=fo.reduce((s,[p,q])=>s+p*q,0), usdU=fu.reduce((s,[p,q])=>s+p*q,0);
+    const fees=orderFee(exo,fo)+orderFee(exu,fu), cost=usdO+usdU+fees;
+    return {n, usd_o:usdO, usd_u:usdU, fees, cost, profit:n-cost, ret:n/cost-1, po:fo[0][0], pu:fu[0][0]};
+  }
+  function judge(w, books){
+    let best=null;
+    for(const [exo,exu] of [['P','K'],['K','P']]){
+      const r=fill(books[exo].over, exo, books[exu].under, exu);
+      if(r && r.usd_o>=MIN_USD && r.usd_u>=MIN_USD && r.ret>=MIN_RET && (!best || r.ret>best.ret)) best=Object.assign({}, w, r, {over:exo, under:exu});
+    }
+    return best;
+  }
+
+  window.PSArbMath={fill, judge, pmLevels, kalshiLevels, orderFee};   // for checking against arbs.py (test_arbs_js in the PR notes)
+
+  // ---- the live loop ----
+  const EVERY=20000, RUN_FOR=10*60000;
+  let watch=[], timer=null, started=0, paused=false, lastOk=0, lastNow=[], tick=null, failed=false;
+  const getJSON=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok? r.json() : Promise.reject(r.status));
+  async function check(){
+    if(document.hidden || paused) return;
+    if(Date.now()-started>RUN_FOR){ pause(true); return; }
+    const out=[]; let read=0;
+    await Promise.all(watch.map(async w=>{
+      try{
+        const [pm, ks]=await Promise.all([getJSON(`https://gateway.polymarket.us/v1/markets/${encodeURIComponent(w.slug)}/book`),
+                                         getJSON(`${KALSHI_RELAY}/orderbook/${encodeURIComponent(w.ticker)}`)]);
+        read++;
+        const a=judge(w, {P:pmLevels(pm.marketData||{}), K:kalshiLevels(ks)});
+        if(a) out.push(a);
+      }catch(e){}
+    }));
+    failed=!read;
+    if(read){ lastOk=Date.now(); lastNow=out.sort((x,y)=>y.ret-x.ret); drawNow(lastNow); }
+    status();
+  }
+  function status(){
+    const el=$('ab-live'), t=$('ab-live-t'), b=$('ab-live-b');
+    el.hidden=false; el.classList.toggle('off', paused || !lastOk);
+    const ago=lastOk? Math.max(0, Math.round((Date.now()-lastOk)/1000)) : null;
+    t.textContent= paused? `Live check paused · showing ${lastOk? 'the last live check' : 'the last full scan'}.`
+      : failed? `Live check unavailable right now · showing ${lastOk? 'the last live check' : 'the last full scan'}; trying again every 20 seconds.`
+      : lastOk? `Live · ${watch.length} closest props re-checked ${ago<3? 'just now' : ago+'s ago'} · every 20 seconds`
+      : 'Starting the live check…';
+    b.textContent= paused? 'Resume' : 'Pause';
+  }
+  function pause(auto){ paused=true; clearInterval(timer); timer=null; status(); if(auto) $('ab-live-t').textContent='Live check paused after 10 minutes · press Resume to keep watching.'; }
+  function resume(){ paused=false; started=Date.now(); check(); clearInterval(timer); timer=setInterval(check, EVERY); status(); }
+  function startLive(){
+    if(!KALSHI_RELAY || !watch.length) return;
+    $('ab-live-b').onclick=()=>{ paused? resume() : pause(false); };
+    document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && !paused) check(); });
+    tick=setInterval(()=>{ if(!paused && lastOk) status(); }, 1000);
+    resume();
+  }
+
+  fetch('arbs.json',{cache:'no-cache'}).then(r=>r.ok? r.json() : {}).catch(()=>({})).then(d=>{ draw(d); watch=(d.watch||[]).slice(0,12); startLive(); });
 })();
 </script>
