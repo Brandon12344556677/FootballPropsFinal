@@ -348,16 +348,16 @@ def main():
         return 0
     state = read_state(password)
     moved = os.path.exists(OLD)
-    if not step(state, notes, arbs, misses, now) and not moved:
-        print("arbs: no change")
-        return 0
-    state["gen"] = _iso(now)
+    changed = step(state, notes, arbs, misses, now) or moved
+    if changed:
+        state["gen"] = _iso(now)
+    state["checked"] = _iso(now)     # every pass: the watchdog reads it to tell a stopped scan from a quiet one
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(state, f, separators=(",", ":"), ensure_ascii=False)
     if moved:
         os.remove(OLD)      # the log is in arbs.json now
         print(f"arbs: carried {len(state.get('log') or [])} logged arb(s) over from {OLD} and removed it")
-    print(f"arbs: wrote {OUT} ({len(arbs)} now, {len(state['log'])} in the last {KEEP_DAYS} days)")
+    print(f"arbs: wrote {OUT} ({len(arbs)} now, {len(state['log'])} in the last {KEEP_DAYS} days{'' if changed else ', nothing else changed'})")
     return 0
 
 

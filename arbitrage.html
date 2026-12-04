@@ -51,6 +51,13 @@ h2{margin:0}
 .ab-card .ab-ret{color:var(--ps-green);font-weight:700;font-size:var(--ps-fs-lg)}
 .ab-card span{font-size:var(--ps-fs-sm);color:var(--ps-soft)}
 details.ab-more{margin-top:14px}
+.ab-badge{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;padding:6px 14px;border-radius:var(--ps-r-pill);
+  border:1px solid var(--ps-line);font-size:var(--ps-fs-sm);font-weight:700;color:var(--ps-soft);background:var(--ps-surface)}
+.ab-badge .dot{width:9px;height:9px;border-radius:50%;background:var(--ps-muted);flex:none}
+.ab-badge[data-state="live"]{color:var(--ps-green);border-color:rgba(var(--ps-green-rgb),.5);background:rgba(var(--ps-green-rgb),.1)}
+.ab-badge[data-state="live"] .dot{background:var(--ps-green);animation:livepulse 1.6s ease-in-out infinite}
+.ab-badge[data-state="off"]{color:var(--ps-muted)}
+@media (prefers-reduced-motion:reduce){.ab-badge .dot{animation:none!important}}
 .ab-live{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0 0;font-size:var(--ps-fs-sm);color:var(--ps-soft)}
 .ab-live.off .livedot{animation:none;background:var(--ps-muted)}
 .ab-live-b{min-height:32px;padding:4px 12px;border-radius:var(--ps-r-pill);border:1px solid var(--ps-line);background:transparent;color:var(--ps-text);font:inherit;cursor:pointer}
@@ -80,6 +87,7 @@ footer .fine{display:inline-block;margin-top:6px;font-size:var(--ps-fs-xs);opaci
 
 <div class="wrap app">
   <section class="apphero">
+    <p class="ab-badge" id="ab-badge" data-state="wait" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="ab-badge-t">Loading…</span></p>
     <h1>Arbitrage: one side <i>always</i> pays.</h1>
     <p class="lede">The same player prop on Polymarket US and Kalshi, priced so that buying the over on one and the under on the other costs less than $1.00 a pair after both exchanges' fees. Whatever happens in the game, one of the two pays $1.00.</p>
     <div class="herostats">
@@ -235,11 +243,16 @@ const KALSHI_RELAY = 'https://kalshi-relay.bluxenberg.workers.dev';     // the W
       : lastOk? `Live · ${watch.length} closest props re-checked ${ago<3? 'just now' : ago+'s ago'} · every 20 seconds`
       : 'Starting the live check…';
     b.textContent= paused? 'Resume' : 'Pause';
+    // the badge at the top: green "Live" only while a live check came back in the last minute
+    badge(paused? 'paused' : (lastOk && !failed && Date.now()-lastOk<60000)? 'live' : lastOk || failed? 'off' : 'wait',
+      paused? 'Live check paused' : (lastOk && !failed && Date.now()-lastOk<60000)? `Live · checked ${ago<3? 'just now' : ago+'s ago'}`
+        : lastOk || failed? 'Not live right now · showing the last full scan' : 'Starting the live check…');
   }
+  function badge(state, text){ const el=$('ab-badge'); el.dataset.state=state; $('ab-badge-t').textContent=text; }
   function pause(auto){ paused=true; clearInterval(timer); timer=null; status(); if(auto) $('ab-live-t').textContent='Live check paused after 10 minutes · press Resume to keep watching.'; }
   function resume(){ paused=false; started=Date.now(); check(); clearInterval(timer); timer=setInterval(check, EVERY); status(); }
   function startLive(){
-    if(!KALSHI_RELAY || !watch.length) return;
+    if(!KALSHI_RELAY || !watch.length){ badge('off', 'Not live · full scan about every 10 minutes'); return; }
     $('ab-live-b').onclick=()=>{ paused? resume() : pause(false); };
     document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && !paused) check(); });
     tick=setInterval(()=>{ if(!paused && lastOk) status(); }, 1000);
