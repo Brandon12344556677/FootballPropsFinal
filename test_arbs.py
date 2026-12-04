@@ -202,6 +202,26 @@ class State(unittest.TestCase):
         self.assertEqual(json.loads(json.dumps(st))["now"][0]["player"], "Jalen Brunson")
 
 
+class Watch(unittest.TestCase):
+    """state["watch"]: the props the Arbitrage page re-checks live, closest to an arb first, each pair once."""
+    def row(self, player, cost, slug, ticker="KX-1"):
+        return {"player": player, "sk": "pts", "line": 9.5, "date": "2026-12-03", "cost": cost, "slug": slug, "ticker": ticker,
+                "over": "P", "under": "K", "po": 0.4, "pu": 0.5, "ret": 0.0}
+
+    def test_closest_first_deduplicated_and_capped(self):
+        rows = [self.row(f"P{i}", 1.0 + i / 100, f"s{i}", f"K{i}") for i in range(20)]
+        notes = {"nba": {"n": 20, "cands": [self.row("A", 0.97, "sa", "KA"), {}], "near": rows + [self.row("dup", 1.5, "s0", "K0")]},
+                 "nhl": {"n": 3, "cands": [], "near": [self.row("B", 0.99, "sb", "KB")]}}
+        st = {}
+        arbs.step(st, notes, [], [], NOW)
+        w = st["watch"]
+        self.assertEqual(len(w), arbs.WATCH)
+        self.assertEqual([x["player"] for x in w[:3]], ["A", "B", "P0"])
+        self.assertEqual(w[1]["sport"], "nhl")
+        self.assertEqual(len({(x["slug"], x["ticker"]) for x in w}), len(w))
+        self.assertEqual(set(w[0]), {"sport", "player", "sk", "line", "date", "slug", "ticker"})
+
+
 class PublicFile(unittest.TestCase):
     """Since Dec 3, 2026 the state is the public arbs.json; the old encrypted team/arbs.enc is read once, then removed."""
     def setUp(self):
