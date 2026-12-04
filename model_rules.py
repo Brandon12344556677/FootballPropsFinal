@@ -482,13 +482,15 @@ HAND_CHECKS = [
 # The changes this review recommends, with before/after numbers from the Dec 4, 2026 run (the findings above update
 # daily; these don't). None is made in this PR: each waits for the owner's yes, as its own PR.
 RECOMMEND = [
-    {"sport": "nfl", "t": "Temper the recorded NFL chance",
+    {"sport": "nfl", "t": "NFL chance runs high: keep the fix on the page only (tested Dec 4, 2026)",
      "d": "The NFL chance runs about 3.5 points high (said 71.3%, hit 67.8% from Nov 12 to Dec 3). Multiplying its log-odds "
-          "by 0.80, fitted on Oct 1 - Nov 9 only, cut the later days' log loss from 0.6170 to 0.6085. The page already shows a "
-          "tempered chance (T 1.16 above), but the lists, Pick of the Day and the record use the raw one. Proposal: apply "
-          "the fitted temperature to the chance Top 25 and Pick of the Day read, and keep Value on today's raw gap: a Value "
-          "list rebuilt on the tempered chance (10-20 points over) returned +4.4% then +1.7% against today's +13.5% then +7.9%.",
-     "before": "log loss 0.6170", "after": "log loss 0.6085"},
+          "by 0.80, fitted on Oct 1 - Nov 9 only, cut the later days' log loss from 0.6170 to 0.6085, and the page already "
+          "shows a tempered chance (T 1.16 above). Carrying it into the picks was tested and doesn't pay: Top 25 ranks by "
+          "chance from 50% up, which a temperature doesn't reorder, so it would pick the same sides; Pick of the Day's Value "
+          "Shot on the tempered chance went -22.6% on 48 later picks against -7.8% on 62 today (Safe Pick about the same, "
+          "+5.0% vs +5.5%); Value on it returned +4.4% then +1.7% against today's +13.5% then +7.9%; and the 4% track, frozen "
+          "for December, reads the recorded chance. So: no change to the recorded chance.",
+     "before": "Value Shot -7.8% later", "after": "tempered: -22.6% later (not made)"},
     {"sport": "nba", "t": "NBA Top 25 is losing: no fix found yet",
      "d": "-0.8% on 1,305 picks before Nov 15, -2.4% on 930 since (the later range is below zero). Neither dropping the 90c+ "
           "picks nor keeping only them fixed it on both halves. Recommendation: say so on the record (it already lists losing "
