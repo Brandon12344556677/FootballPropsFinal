@@ -51,7 +51,7 @@ HEALTH_ALERT_AFTER = 18            # health.py's ALERT_AFTER: only problems it h
 TRIES, WAIT = 3, 20                # network retries, seconds apart
 
 PAGES = ["/", "/nfl.html", "/nba.html", "/nhl.html", "/mlb.html", "/tennis.html", "/games/", "/best/", "/best/nfl.html",
-         "/guides/", "/players/", "/methodology.html", "/record.html", "/team/"]
+         "/guides/", "/players/", "/methodology.html", "/record.html", "/arbitrage.html", "/team/"]
 BOARDS = {"/": None, "/nfl.html": "nfl", "/nba.html": "nba", "/nhl.html": "nhl", "/mlb.html": "mlb",
           "/tennis.html": "tennis"}   # rendered in Chrome (tennis since Nov 16, 2026: a script error there went unseen for 5 days)
 JSON_FILES = ["/today.json", "/botd.json", "/health.json", "/search.json", "/data.json", "/nba.json", "/nhl.json", "/mlb.json", "/tennis.json"]
@@ -74,7 +74,11 @@ HINTS = {
     "render": "A page threw a script error in the browser (or drew no picks). The last merged PR is the usual cause; "
               "the message shows the file and line.",
     "health": "A data source has been failing for hours; health.json and the update run's \"Data health\" summary have details.",
+    "arbs": "The Arbitrage page's live check. Relay: Cloudflare dashboard → Workers & Pages → kalshi-relay (is it deployed? "
+            "has Requests today hit 100,000?), code in relay/kalshi-relay.js. arbs.json: the arbs.py step in the newest update run.",
 }
+RELAY_RE = re.compile(r"const KALSHI_RELAY = '([^']*)'")   # arbitrage.html's relay address ('' = live check off)
+ARBS_STALE_MIN = 75                # arbs.py stamps "checked" every pass
 
 
 def fetch(url, tries=TRIES, token=None, method="GET", body=None):
@@ -262,6 +266,59 @@ def check_health():
             for k, p in problems.items() if (p.get("runs") or 0) >= HEALTH_ALERT_AFTER}
 
 
+def relay_get(url):
+    """(status, CORS header, text) for a GET sent as the Arbitrage page would (Origin: the site); status None on no answer."""
+    req = urllib.request.Request(url, headers={"Origin": SITE, "User-Agent": "prop-streak-lab-watchdog"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.status, r.headers.get("Access-Control-Allow-Origin"), r.read(4000).decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        return e.code, e.headers.get("Access-Control-Allow-Origin"), e.read(4000).decode("utf-8", "replace")
+    except (urllib.error.URLError, OSError) as e:
+        return None, None, str(getattr(e, "reason", e))
+
+
+def check_arbs(now, page=None):
+    """The Arbitrage page's two moving parts (since Dec 4, 2026): arbs.json, stamped by arbs.py every update pass, and
+    the Cloudflare relay its live check reads Kalshi through (the address in arbitrage.html's KALSHI_RELAY)."""
+    out = {}
+    st, text = fetch(bust("/arbs.json"))
+    doc = None
+    if st != 200:
+        out["arbs: data"] = f"{SITE}/arbs.json didn't load ({st or text}); the Arbitrage page has nothing to show or re-check."
+    else:
+        try:
+            doc = json.loads(text)
+        except ValueError as e:
+            out["arbs: data"] = f"{SITE}/arbs.json isn't valid JSON ({str(e)[:80]})."
+    if doc is not None:
+        t = parse_time(doc.get("checked")) or parse_time(doc.get("gen"))
+        if t is None or now - t > datetime.timedelta(minutes=ARBS_STALE_MIN):
+            mins = int((now - t).total_seconds() // 60) if t else None
+            out["arbs: data"] = ("arbs.json has no check time." if t is None else
+                                 f"The arbitrage scan last ran {mins // 60} h {mins % 60} min ago ({t:%H:%M} UTC); it normally runs every update.")
+    if page is None:
+        _, page = fetch(bust("/arbitrage.html"))
+    m = RELAY_RE.search(page or "")
+    relay = m.group(1).rstrip("/") if m else ""
+    if not relay:
+        return out          # live check switched off: nothing to test
+    ticker = next((w.get("ticker") for w in ((doc or {}).get("watch") or []) if w.get("ticker")), None) or "KXWATCHDOG-TEST"
+    st, cors, body = relay_get(f"{relay}/orderbook/{ticker}")
+    if st is None:
+        out["arbs: relay"] = f"The Kalshi relay ({relay}) didn't answer ({body[:80]}): the Arbitrage page can't check live."
+    elif st == 429 or st >= 500:
+        out["arbs: relay"] = (f"The Kalshi relay ({relay}) answered HTTP {st}"
+                              f"{' (the free daily limit is probably used up; it resets at midnight UTC)' if st in (429, 1027) else ''}: "
+                              "the Arbitrage page can't check live.")
+    elif cors not in (SITE, "*"):
+        out["arbs: relay"] = (f"The Kalshi relay ({relay}) answered HTTP {st} without letting {SITE} read it "
+                              f"(Access-Control-Allow-Origin: {cors or 'missing'}): the page can't use it. Was relay/kalshi-relay.js changed?")
+    elif st == 200 and "orderbook" not in body:
+        out["arbs: relay"] = f"The Kalshi relay ({relay}) answered without an order book: {body[:100]}"
+    return out
+
+
 def run_checks():
     now = datetime.datetime.now(datetime.timezone.utc)
     token = os.environ.get("GITHUB_TOKEN")
@@ -270,6 +327,7 @@ def run_checks():
     problems.update(site)
     problems.update(check_render(today))
     problems.update(check_health())
+    problems.update(check_arbs(now))
     return now, problems
 
 

@@ -123,6 +123,43 @@ class Render(unittest.TestCase):
         self.assertTrue(watchdog.CONSOLE_IGNORE_RE.search("Error while trying to use the following icon from the Manifest"))
 
 
+class Arbs(unittest.TestCase):
+    """The Arbitrage page's arbs.json (stamped every pass) and its Kalshi relay (since Dec 4, 2026)."""
+    PAGE = "<script>const KALSHI_RELAY = 'https://relay.example';</script>"
+
+    def check(self, doc, relay=(200, "https://propstreaklab.com", '{"orderbook_fp":{}}'), page=PAGE, json_status=200):
+        seen = []
+
+        def get(url):
+            seen.append(url)
+            return relay
+        body = doc if isinstance(doc, str) else json.dumps(doc)
+        with mock.patch.object(watchdog, "fetch", return_value=(json_status, body)), \
+                mock.patch.object(watchdog, "relay_get", side_effect=get):
+            return watchdog.check_arbs(NOW, page=page), seen
+
+    def test_all_good_uses_a_watched_ticker(self):
+        out, seen = self.check({"checked": iso(12), "watch": [{"ticker": "KX-ABC-1"}]})
+        self.assertEqual(out, {})
+        self.assertEqual(seen, ["https://relay.example/orderbook/KX-ABC-1"])
+
+    def test_stale_scan_and_bad_file(self):
+        self.assertIn("2 h 0 min ago", self.check({"checked": iso(120)})[0]["arbs: data"])
+        self.assertIn("isn't valid JSON", self.check("{")[0]["arbs: data"])
+        self.assertIn("didn't load", self.check({}, json_status=404)[0]["arbs: data"])
+
+    def test_relay_down_over_limit_or_without_cors(self):
+        fresh = {"checked": iso(5)}
+        self.assertIn("didn't answer", self.check(fresh, relay=(None, None, "timed out"))[0]["arbs: relay"])
+        self.assertIn("daily limit", self.check(fresh, relay=(429, None, ""))[0]["arbs: relay"])
+        self.assertIn("missing", self.check(fresh, relay=(200, None, '{"orderbook_fp":{}}'))[0]["arbs: relay"])
+        self.assertEqual(self.check(fresh, relay=(404, "https://propstreaklab.com", '{"error":"not found"}'))[0], {})   # a closed market: relay fine
+
+    def test_relay_switched_off_is_not_tested(self):
+        out, seen = self.check({"checked": iso(5)}, page="<script>const KALSHI_RELAY = '';</script>")
+        self.assertEqual((out, seen), ({}, []))
+
+
 class Issue(unittest.TestCase):
     def calls(self, problems, open_issues):
         sent = []
