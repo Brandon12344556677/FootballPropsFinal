@@ -128,7 +128,7 @@ footer .fine{display:inline-block;margin-top:6px;font-size:var(--ps-fs-xs);opaci
 // US directly; Kalshi through the relay in relay/, as Kalshi's API doesn't allow other sites' pages) and does arbs.py's
 // math (fill, fees, MIN_RET, $25 a side). It pauses after 10 minutes until Resume. With no relay set, or if it fails,
 // the page shows the last full scan.
-const KALSHI_RELAY = '';     // the Worker's address, e.g. 'https://kalshi-relay.<name>.workers.dev' (relay/README.md)
+const KALSHI_RELAY = 'https://kalshi-relay.bluxenberg.workers.dev';     // the Worker's address, e.g. 'https://kalshi-relay.<name>.workers.dev' (relay/README.md)
 (function(){
   const $=id=>document.getElementById(id), esc=PS.esc;
   const SPN={nba:'NBA', nfl:'NFL', nhl:'NHL', mlb:'MLB'}, EX={P:'Polymarket', K:'Kalshi'};
