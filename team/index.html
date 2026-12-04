@@ -112,11 +112,27 @@ footer p{margin:0;max-width:80ch}
 #app[data-cur="audience"] [data-view]:not([data-view="audience"]){display:none!important}
 #app[data-cur="picks"] [data-view]:not([data-view="picks"]){display:none!important}
 #app[data-cur="roi4"] [data-view]:not([data-view="roi4"]){display:none!important}
+#app[data-cur="rules"] [data-view]:not([data-view="rules"]){display:none!important}
 #app[data-cur="social"] [data-view]:not([data-view="social"]){display:none!important}
 #app[data-cur="sponsors"] [data-view]:not([data-view="sponsors"]){display:none!important}
 #app[data-cur="expenses"] [data-view]:not([data-view="expenses"]){display:none!important}
 #app[data-cur="affiliates"] [data-view]:not([data-view="affiliates"]){display:none!important}
-#app[data-cur="picks"] #tabs, #app[data-cur="roi4"] #tabs, #app[data-cur="social"] #tabs, #app[data-cur="expenses"] #tabs, #app[data-cur="affiliates"] #tabs{display:none}
+#app[data-cur="picks"] #tabs, #app[data-cur="roi4"] #tabs, #app[data-cur="rules"] #tabs, #app[data-cur="social"] #tabs, #app[data-cur="expenses"] #tabs, #app[data-cur="affiliates"] #tabs{display:none}
+/* rules (model_rules.py -> model_rules.enc) */
+.ru-seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.ru-seg button{font:inherit;font-weight:600;font-size:14px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--soft);cursor:pointer}
+.ru-seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ru-step{border-top:1px solid var(--line);padding:12px 0}
+.ru-step h4{margin:0 0 4px;font-size:15px}
+.ru-step p{margin:0 0 6px;font-size:14px;color:var(--soft);line-height:1.5}
+.ru-w{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;font-size:13px;max-width:640px}
+.ru-w span:nth-child(odd){color:var(--muted)} .ru-w span:nth-child(even){font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.ru-find{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ru-find li{font-size:14px;line-height:1.5;padding:8px 10px 8px 12px;border-left:3px solid var(--line);background:var(--surface-2);border-radius:6px}
+.ru-find li.good{border-left-color:var(--accent)} .ru-find li.bad{border-left-color:var(--down)} .ru-find li.change{border-left-color:var(--warn)}
+.ru-find li b{font-weight:600}
+.ru-rt{min-width:560px} .ru-rt td:first-child{min-width:200px}
+@media (pointer:coarse){ .ru-seg button{min-height:44px} }
 /* expenses (expenses.js) */
 .exform{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end}
 .exform label{display:grid;gap:4px;font-size:13px;color:var(--muted);min-width:0}
@@ -372,6 +388,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     <button role="tab" data-v="audience">Audience</button>
     <button role="tab" data-v="picks">Picks &amp; edges</button>
     <button role="tab" data-v="roi4">4% return</button>
+    <button role="tab" data-v="rules">Rules</button>
     <button role="tab" data-v="social">Social</button>
     <button role="tab" data-v="sponsors">Sponsors</button>
     <button role="tab" data-v="affiliates">Affiliates</button>
@@ -488,6 +505,13 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     <p class="hint">This season's picks (NHL from the regular season on) with a market price, each graded as a flat $1 bet at that price. The likely range is where the true return probably sits; treat an edge as real only once the whole range is above 0%.</p>
     <p class="hint" style="margin-top:6px"><span class="arw up">▲</span><span class="arw down">▼</span> next to a number: up or down since the previous day's results (hover one for the earlier value).</p>
     <div class="edwrap"><table class="edges"><thead><tr><th>Strategy</th><th class="n">Picks</th><th class="n">Hit</th><th class="n">Return</th><th class="n">Likely range</th><th class="n">Last 7 days</th><th>Verdict</th></tr></thead><tbody id="edRows"></tbody></table></div>
+  </section>
+
+  <section data-view="rules" class="panel" id="ruPanel">
+    <div class="panel-h"><h2>Rules: how every pick is worked out</h2><span class="label" id="ruUpd">Team only</span></div>
+    <p class="hint">Every number here is read from the builders' code on each update, so it always matches what runs. Each sport: the steps from game log to chance, what each factor weighs, then the list rules on top. Under them, the weight review: each factor tested against the graded live picks at the price they locked at, fitted on the earlier days and checked on the later ones.</p>
+    <div class="ru-seg" id="ruSeg" role="group" aria-label="Sport"></div>
+    <div id="ruBody"><p class="hint">Loading…</p></div>
   </section>
 
   <section data-view="roi4" class="panel" id="r4Panel">
@@ -819,7 +843,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
       snap = await load(pw);
       password = pw; store.set('psa-pw', pw);
       $('lock').hidden = true; $('app').hidden = false;
-      setRange(range); freshness(); loadHealth(); renderSpikes(); loadAgents(); loadEdges(pw); loadRoi4(pw);
+      setRange(range); freshness(); loadHealth(); renderSpikes(); loadAgents(); loadEdges(pw); loadRoi4(pw); loadRules(pw);
       window.dispatchEvent(new CustomEvent('psa-unlock', {detail: {pw}}));   // expenses.js
       clearInterval(timer);
       timer = setInterval(refresh, 5*60*1000);
@@ -834,7 +858,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
   }
   async function refresh(){
     if (!password) return;
-    try { snap = await load(password); freshness(); render(); loadHealth(); renderSpikes(); loadAgents(); loadEdges(password); loadRoi4(password); window.dispatchEvent(new Event('psa-refresh')); } catch(e){ if (e.code === 'wrong') lock(); }
+    try { snap = await load(password); freshness(); render(); loadHealth(); renderSpikes(); loadAgents(); loadEdges(password); loadRoi4(password); loadRules(password); window.dispatchEvent(new Event('psa-refresh')); } catch(e){ if (e.code === 'wrong') lock(); }
   }
   function lock(){
     password = null; snap = null; store.del('psa-pw'); clearInterval(timer);
@@ -1207,7 +1231,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
 
 
   // ---------- section menu: Overview / Audience / Sign-ups / Picks / Parlays / Spreads / Secret methods / 3 Picks / Social / Sponsors ----------
-  const VIEWS = ['overview','audience','picks','roi4','social','sponsors','affiliates','expenses'];
+  const VIEWS = ['overview','audience','picks','roi4','rules','social','sponsors','affiliates','expenses'];
   function setView(v, push){
     if (!VIEWS.includes(v)) v = 'overview';
     $('app').dataset.cur = v;
@@ -1352,6 +1376,77 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
       $('edPanel').hidden=false;
     } catch(err){}
   }
+
+  // ---------- Rules: team/model_rules.enc (model_rules.py + rules_review.py), same password ----------
+  let RU=null, RUsport='nfl';
+  async function loadRules(pw){
+    try {
+      const r=await fetch('model_rules.enc?t='+Date.now(),{cache:'no-store'});
+      if(!r.ok){ $('ruBody').innerHTML='<p class="hint">No rules file yet: model_rules.py writes it on the next update.</p>'; return; }
+      RU=await decrypt(await r.text(), pw);
+      renderRules();
+    } catch(err){ $('ruBody').innerHTML='<p class="hint">The rules file didn\'t open.</p>'; }
+  }
+  function renderRules(){
+    if(!RU) return;
+    const keys=(RU.sports||[]).map(s=>[s.key,s.name]).concat([['shared','Every sport'],['review','Review & changes']]);
+    if(!keys.some(k=>k[0]===RUsport)) RUsport='nfl';
+    $('ruSeg').innerHTML=keys.map(([k,n])=>`<button type="button" data-k="${esc(k)}" aria-pressed="${k===RUsport}">${esc(n)}</button>`).join('');
+    $('ruUpd').textContent='Updated '+new Date(RU.generated_at).toLocaleString('en-US',{month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
+    const stepHtml=s=>`<div class="ru-step"><h4>${esc(s.t)}</h4><p>${esc(s.d)}</p>`+
+      (s.w&&s.w.length? `<div class="ru-w">${s.w.map(([a,b])=>`<span>${esc(a)}</span><span>${esc(b)}</span>`).join('')}</div>` : '')+
+      (s.n? `<p class="hint">${esc(s.n)}</p>` : '')+'</div>';
+    const pc=v=> v==null? '–' : (v>=0?'+':'−')+Math.abs(v*100).toFixed(1)+'%';
+    const cls=v=> v==null? '' : v>0? 'up' : v<0? 'down' : '';
+    const roiCell=b=> !b||!b.n? '<td class="n">–</td><td class="n">–</td>' :
+      `<td class="n">${fmt(b.n)}</td><td class="n ${cls(b.roi)}"><b>${pc(b.roi)}</b>${b.lo!=null? `<br><small>${pc(b.lo)} to ${pc(b.hi)}</small>` : ''}</td>`;
+    const binTable=(title, part)=>{ if(!part) return ''; const names=[...new Set([...(part.train||[]),...(part.test||[])].map(b=>b.name))];
+      const by=(arr,n)=>(arr||[]).find(b=>b.name===n);
+      return `<h3 class="subh">${esc(title)}</h3><div class="edwrap"><table class="edges vwt"><thead><tr><th></th><th class="n">Earlier: picks</th><th class="n">Return</th><th class="n">Later: picks</th><th class="n">Return</th></tr></thead><tbody>`+
+        names.map(n=>`<tr><td>${esc(n)}</td>${roiCell(by(part.train,n))}${roiCell(by(part.test,n))}</tr>`).join('')+'</tbody></table></div>'; };
+    const findList=fs=>`<ul class="ru-find">${(fs||[]).map(f=>`<li class="${esc(f.k)}">${esc(f.t)}</li>`).join('')}</ul>`;
+    const rev=(RU.review&&RU.review.sports||[]);
+    const sportReview=k=>{ const r=rev.find(x=>x.key===k); if(!r) return '';
+      const sp=r.span? ` Earlier days: ${esc(r.span.train[0])} to ${esc(r.span.train[1])}; later days: ${esc(r.span.test[0])} to ${esc(r.span.test[1])}.` : '';
+      let h=`<h3 class="subh">Weight review</h3><p class="hint">${fmt(r.n)} graded live picks from model version ${esc(r.mv)}, each judged at the price it locked at (no real price, no units).${sp} Returns are flat 1-unit bets, before fees; the range under each is about two standard errors, counted by game day.</p>`+findList(r.findings);
+      const L=r.lists; if(L){
+        h+=`<h3 class="subh">Lists</h3><div class="edwrap"><table class="edges vwt"><thead><tr><th></th><th class="n">Earlier: picks</th><th class="n">Return</th><th class="n">Later: picks</th><th class="n">Return</th></tr></thead><tbody>`+
+          [['value','Value (today\'s rule)'],['top','Top 25'],['all','Every priced pick']].map(([k,n])=>`<tr><td>${esc(n)}</td>${roiCell(L.train[k])}${roiCell(L.test[k])}</tr>`).join('')+'</tbody></table></div>';
+        h+=binTable('Every priced pick, by points the model was over the price', L.edge)+binTable('Every priced pick, by price (cents)', L.price);
+      }
+      if(r.rules&&r.rules.length){
+        h+=`<h3 class="subh">Rule tests</h3><p class="hint">Other list rules, tried on the same recorded picks against today's. One "holds" only if it beat today's rule on the earlier days and again on the later days and made money there.</p><div class="edwrap"><table class="edges ru-rt"><thead><tr><th>Rule</th><th class="n">Earlier: today / this</th><th class="n">Later: today / this</th><th>Holds?</th></tr></thead><tbody>`+
+          r.rules.map(t=>`<tr><td>${esc(t.name)}</td><td class="n">${pc(t.now.train.roi)} / <b class="${cls(t.cand.train.roi)}">${pc(t.cand.train.roi)}</b> <small>(${fmt(t.cand.train.n)})</small></td><td class="n">${pc(t.now.test.roi)} / <b class="${cls(t.cand.test.roi)}">${pc(t.cand.test.roi)}</b> <small>(${fmt(t.cand.test.n)})</small></td><td><span class="chip ${t.holds?'do':''}">${t.holds?'Holds':'No'}</span></td></tr>`).join('')+'</tbody></table></div>';
+      }
+      if(r.sample&&r.sample.length){
+        h+=`<h3 class="subh">By effective games (later days)</h3><div class="edwrap"><table class="edges vwt"><thead><tr><th>Effective games</th><th class="n">Picks</th><th class="n">Said</th><th class="n">Hit</th></tr></thead><tbody>`+
+          r.sample.map(b=>`<tr><td>${esc(b.name)}</td><td class="n">${fmt(b.n)}</td><td class="n">${(b.said*100).toFixed(1)}%</td><td class="n">${(b.hit*100).toFixed(1)}%</td></tr>`).join('')+'</tbody></table></div>';
+      }
+      const hand=(RU.hand||[]).filter(x=>x.sport===k);
+      if(hand.length) h+=handHtml(hand);
+      return h; };
+    const handHtml=hs=>`<h3 class="subh">Backtests run by hand (${esc(RU.handDay)})</h3>`+hs.map(x=>`<div class="ru-step"><h4>${esc(x.t)}</h4>`+
+      (x.rows&&x.rows.length? `<div class="edwrap"><table class="edges vwt"><thead><tr>${x.rows[0].map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${x.rows.slice(1).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '')+
+      `<ul class="ru-find" style="margin-top:8px"><li class="${esc(x.k)}">${esc(x.find)}</li></ul><p class="hint" style="margin-top:6px">How: ${esc(x.how)}</p></div>`).join('');
+    let h='';
+    if(RUsport==='shared'){
+      h=`<h3 class="subh">Rules for every sport</h3>`+(RU.shared||[]).map(stepHtml).join('');
+    } else if(RUsport==='review'){
+      const f=RU.review&&RU.review.fair;
+      h=`<h3 class="subh">Recommended changes</h3><p class="hint">From the review of ${esc(RU.review&&RU.review.day||'')}. None of these is made yet: each waits for a yes and then gets its own change. The findings under each sport update daily; this list doesn't.</p>`+
+        (RU.recommend||[]).map(x=>`<div class="ru-step"><h4>${esc(x.t)} <span class="chip">${esc(x.sport==='all'?'All sports':x.sport.toUpperCase())}</span></h4><p>${esc(x.d)}</p>`+
+          (x.before||x.after? `<div class="ru-w"><span>Before</span><span>${esc(x.before||'–')}</span><span>After</span><span>${esc(x.after||'–')}</span></div>` : '')+'</div>').join('')+
+        `<h3 class="subh">What each sport's review found</h3>`+rev.map(r=>`<div class="ru-step"><h4>${esc((RU.sports.find(s=>s.key===r.key)||{}).name||r.key)}</h4>${findList(r.findings)}</div>`).join('')+
+        handHtml((RU.hand||[]).filter(x=>x.sport==='all'))+
+        (f? `<p class="hint" style="margin-top:12px">How it's judged: earlier days fit, later days test (the first ${Math.round((RU.review.trainShare||0.6)*100)}% of game days fit). A change is recommended only when the earlier days' fit saves at least ${RU.review.minGain} log loss on the later days with ${fmt(RU.review.minTest)}+ picks there. Pooled fair weight now: ${esc(f.w)} on ${fmt(f.n)} picks.</p>` : '');
+    } else {
+      const s=(RU.sports||[]).find(x=>x.key===RUsport);
+      if(s) h=`<h3 class="subh">${esc(s.name)}: from game log to chance <small class="label">model version ${esc(s.mv)}</small></h3>`+s.steps.map(stepHtml).join('')+
+        `<h3 class="subh">${esc(s.name)}: the lists on top</h3>`+s.lists.map(stepHtml).join('')+sportReview(s.key);
+    }
+    $('ruBody').innerHTML=h;
+  }
+  $('ruSeg').addEventListener('click', e=>{ const b=e.target.closest('button[data-k]'); if(!b) return; RUsport=b.dataset.k; renderRules(); });
 
   // ---------- 4% return: team/roi4.enc (roi4.py), same password ----------
   let R4=null, R4which='live';

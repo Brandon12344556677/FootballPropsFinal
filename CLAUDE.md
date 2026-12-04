@@ -75,11 +75,19 @@ README.md has the full feature tour; this file is the working rules.
   Polymarket US prices (NBA/NHL/MLB, since Dec 4, 2026): every listed prop is priced from the event listing's best quotes
   (`depth.pmus_quote`); a full order book (the dollars offered, for the $25 rule) is read only for props with a pending pick
   (`pending_keys`, so picks load before the fetch), plus `depth.verify` for list candidates. One book per prop was over half of each pass.
+- `model_rules.py` → `team/model_rules.enc` (team only, encrypted; every pass, after edge_report; since Dec 4, 2026): the dashboard's Rules tab.
+  Each sport's steps from game log to chance and the list rules, with every weight imported from the builders (MODEL, CTX, CAL, BW_FLOOR,
+  NMU/TRADE_LAMBDA, ELO/HOLD/TAU, VALUE_*, botd.RULES, depth...), never retyped: a new factor or list rule also gets a line in its sport's
+  block there (`test_model_rules.py`). Plus the weight review, `rules_review.py` (once per ET day): the current model version's graded
+  live picks at their lock price (depth.real_price), the first 60% of game days fit and the rest test; it checks calibration (stretch),
+  the fair-chance blend, the recorded context scale (`adj`), effective games, and the lists (and a few candidate list rules), and only
+  calls a change when the earlier days' fit also wins on the later days. Hand-run backtests (`HAND_CHECKS`) and the recommended changes
+  (`RECOMMEND`) are dated constants there. Nothing from rules.enc or the 4% track's study goes in it.
 - `team_stats.py` → `team/stats.enc`: GoatCounter visitor totals (and traffic spikes; ranges today, yesterday, 7/30/90 days and, since Dec 1, 2026,
   all time from the first visit, `dall`, the dashboard's All time button), encrypted with the
   `TEAM_DASH_PASSWORD` secret, for the password-protected team dashboard `team/index.html`
   (hand-written, noindex, not in the sitemap). Totals only — no IPs or per-visitor data.
-  The dashboard is split into tabs (Overview, Audience, Picks & edges, 4% return, Social, Sponsors, Affiliates, Expenses: each panel has
+  The dashboard is split into tabs (Overview, Audience, Picks & edges, 4% return, Rules, Social, Sponsors, Affiliates, Expenses: each panel has
   `data-view`). Sign-ups, Parlays, Parlay of the Day and 3 Picks of the Day were removed Dec 1, 2026 (Sign-ups' tracked links, clicks and link builder
   moved to Audience; its email panel went with the newsletter). parlay.py and tpod.py still run and feed the edge tracker; their tabs are gone. Spreads and Secret methods were removed the same day: spreads.py still
   runs, and the private strategies in rules.enc are still graded (kept off Picks & edges) but can no longer be seen or edited on the dashboard (rules.js,
@@ -127,7 +135,7 @@ The bot overwrites these on every pass, so hand edits are lost and cause merge c
   `mlb.html` ← `mlb_template.html`; `tennis.html` ← `tennis_template.html`; `record.html` ← `record_template.html`. Edit the template (and the builder), never the output page.
 - `data.json`, `slate.json`, `picks.json`, `weekly.json`, `*_picks.json`, `*_stats.json`,
   `nba.json`, `nhl.json`, `mlb.json`, `tennis.json`, `tennis_results.json`, `record.json`, `today.json`, `botd.json`, `health.json`, `top_cache.json`,
-  `sitemap.xml`, `robots.txt`, `players/`, `games/`, `best/`, `p/`, `team/stats.enc`, `team/edges.enc`, `team/parlays.enc`, `team/parlays_nba.enc`, `team/parlays_nfl.enc`, `team/parlay_potd.enc`, `team/spreads.enc`, `arbs.json`, `team/tpod.enc`, `team/roi4.enc`, `spread_scores.json`, `fast_hist.json`, `*_picks_recent.json`, `search.json`,
+  `sitemap.xml`, `robots.txt`, `players/`, `games/`, `best/`, `p/`, `team/stats.enc`, `team/edges.enc`, `team/parlays.enc`, `team/parlays_nba.enc`, `team/parlays_nfl.enc`, `team/parlay_potd.enc`, `team/spreads.enc`, `arbs.json`, `team/tpod.enc`, `team/roi4.enc`, `team/model_rules.enc`, `spread_scores.json`, `fast_hist.json`, `*_picks_recent.json`, `search.json`,
   `tiktok/<day>/` and `tiktok/posted.json` (the TikTok workflow; `tiktok/callback.html` is hand-written),
   `og/*.png`, `og/state.json` and `p/<sport>/*.png` (cards.py; `og/draw.html` is hand-written).
 
