@@ -56,6 +56,10 @@ timeout 4m python roi4.py 2>&1 | tee "$LOGDIR/roi4.log" || echo "4% return track
 # Every pass: which strategies are making money (team/edges.enc, encrypted like the stats; rewritten only on a change).
 timeout 2m python edge_report.py 2>&1 | tee "$LOGDIR/edge_report.log" || echo "edge report not refreshed this run"
 
+# Team only: the dashboard's Rules tab (team/model_rules.enc): every model weight and list rule read from the builders,
+# and the weight review against the graded picks (once a day; rewritten only on a change).
+timeout 2m python model_rules.py 2>&1 | tee "$LOGDIR/model_rules.log" || echo "rules tab not refreshed this run"
+
 # Reads those logs: any data source that failed, a builder that crashed, a data file gone
 # stale, picks stuck ungraded. Records it in health.json (committed below, so it remembers
 # across passes) and flags every open problem on the run's page.
@@ -69,7 +73,7 @@ git add -A games best p og 2>/dev/null || true
 for f in nba.html nba.json nba_stats.json nba_picks.json \
          nhl.html nhl.json nhl_stats.json nhl_picks.json \
          mlb.html mlb.json mlb_stats.json mlb_picks.json          tennis.html tennis.json tennis_picks.json tennis_picks_recent.json tennis_results.json today.json botd.json posted.json top_cache.json health.json fast_hist.json \
-         team/stats.enc team/edges.enc team/parlays.enc team/parlays_nba.enc team/parlays_nfl.enc team/parlay_potd.enc team/spreads.enc team/arbs.enc arbs.json team/roi4.enc spread_scores.json team/tpod.enc nba_picks_recent.json nhl_picks_recent.json mlb_picks_recent.json search.json record.html record.json; do
+         team/stats.enc team/edges.enc team/parlays.enc team/parlays_nba.enc team/parlays_nfl.enc team/parlay_potd.enc team/spreads.enc team/arbs.enc arbs.json team/roi4.enc team/model_rules.enc spread_scores.json team/tpod.enc nba_picks_recent.json nhl_picks_recent.json mlb_picks_recent.json search.json record.html record.json; do
   git add "$f" 2>/dev/null || true
 done
 if git diff --cached --quiet; then
