@@ -1,53 +1,38 @@
 {
- "date": "2026-12-03",
+ "date": "2026-12-04",
  "drafts": {
   "c": {
    "caption": {
     "title": "Pick of the Day + today's best props",
-    "description": "Pick of the Day: Noah Gray under 3.5 Receptions (94% model chance). Swipe for today's best NFL, NBA, NHL props → Free research, link in bio. Model chance, not a guarantee. 18+. #NFL #NFLProps #NBA #NBAProps #NHL #NHLProps #PlayerProps"
+    "description": "Pick of the Day: Aaron Wiggins under 19.5 Points (91% model chance). Swipe for today's best NBA, NHL props → Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #NHL #NHLProps #PlayerProps"
    },
    "ok": true,
-   "id": "p_inbox_url~v2.7715132025245632526"
+   "id": "p_inbox_url~v2.7715583705389320206"
   },
   "v1": {
-   "sport": "nfl",
+   "sport": "nhl",
    "angle": "gap",
-   "caption": "3 NFL player props where our model and the market disagree today 👀 Biggest gap: Tutu Atwell over 0.5 Receptions, model 81% vs. market 63%. Free research, link in bio. Model chance, not a guarantee. 18+. #NFL #NFLProps #PlayerProps #SportsAnalytics",
+   "caption": "3 NHL player props where our model and the market disagree today 👀 Biggest gap: Luca Cagnoni under 0.5 Points, model 90% vs. market 61%. Free research, link in bio. Model chance, not a guarantee. 18+. #NHL #NHLProps #PlayerProps #SportsAnalytics",
    "ok": true,
-   "id": "v_inbox_file~v2.7715132025245812750"
+   "id": "v_inbox_file~v2.7715583745692125214"
   },
   "v2": {
-   "sport": "nhl",
+   "sport": "nba",
    "angle": "record",
-   "caption": "Do our NHL picks actually hit? Top 25: 2,401 of 2,576 this season (93%), every pick recorded before the game and graded after ✅ Free research, link in bio. Model chance, not a guarantee. 18+. #NHL #NHLProps #PlayerProps #SportsAnalytics",
+   "caption": "Do our NBA picks actually hit? Top 25: 2,025 of 2,259 this season (90%), every pick recorded before the game and graded after ✅ Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
    "ok": true,
-   "id": "v_inbox_file~v2.7715132137426454541"
+   "id": "v_inbox_file~v2.7715583719037372430"
   },
   "v3": {
    "sport": "nba",
    "angle": "streak",
-   "caption": "2 NBA hit streaks on the line today 🔥 Longest: Bilal Coulibaly, 10 straight games over 1.5 rebounds. Will it keep going? Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
+   "caption": "3 NBA hit streaks on the line today 🔥 Longest: Tyrese Maxey, 10 straight games over 3.5 assists. Will it keep going? Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
    "ok": true,
-   "id": "v_inbox_file~v2.7715132168825161759"
+   "id": "v_inbox_file~v2.7715583811123726349"
   }
  },
  "history": [
   {
-   "date": "2026-11-19",
-   "sport": "nfl",
-   "angle": "record"
-  },
-  {
-   "date": "2026-11-19",
-   "sport": "nba",
-   "angle": "gap"
-  },
-  {
-   "date": "2026-11-19",
-   "sport": "nhl",
-   "angle": "record"
-  },
-  {
    "date": "2026-11-20",
    "sport": "nba",
    "angle": "streak"
@@ -189,10 +174,25 @@
   },
   {
    "date": "2026-12-03",
+   "sport": "nba",
+   "angle": "streak"
+  },
+  {
+   "date": "2026-12-04",
+   "sport": "nhl",
+   "angle": "gap"
+  },
+  {
+   "date": "2026-12-04",
+   "sport": "nba",
+   "angle": "record"
+  },
+  {
+   "date": "2026-12-04",
    "sport": "nba",
    "angle": "streak"
   }
  ],
  "reconnect": false,
- "at": "2026-12-03T17:33:32Z"
+ "at": "2026-12-04T22:46:23Z"
 }
