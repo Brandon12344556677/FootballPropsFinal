@@ -649,9 +649,13 @@ def _px(v):
     return fnum(v.get("value")) if isinstance(v, dict) else None
 
 
-def fetch_markets_us(players_by_key):
+def fetch_markets_us(players_by_key, need=None):
     """Polymarket US MLB player props for games that haven't started, each market
-    already parsed (key 'pm'). Only players we model are priced. Non-fatal."""
+    already parsed (key 'pm'). Only players we model are priced. Non-fatal.
+    need: (player id, stat, line) of every pending pick (pending_keys). Every listed prop is priced from the event's
+    best quotes (depth.pmus_quote); only those props get their full book read for the dollars offered (Dec 4, 2026:
+    a book for every prop was over half of each update pass). None reads every book, as before.
+    """
     a = (TODAY - datetime.timedelta(days=1)).isoformat()
     b = (TODAY + datetime.timedelta(days=4)).isoformat()
     try:
@@ -662,6 +666,7 @@ def fetch_markets_us(players_by_key):
     events = (data.get("events") if isinstance(data, dict) else None) or []
     now = datetime.datetime.now(datetime.timezone.utc)
     games, todo = [], []
+    quotes = {}
     for ev in events:
         m = US_SLUG.match(ev.get("slug", "") or "")
         if not m:
@@ -689,6 +694,7 @@ def fetch_markets_us(players_by_key):
             smt = mk.get("sportsMarketType") or ""
             if not smt.startswith("baseball_player_") or mk.get("closed"):
                 continue
+            quotes[mk.get("slug")] = mk    # its best quotes price it when no book is read
             depth.note_sides(mk)      # a side Polymarket US won't sell gets no price (depth.side_ok)
             sk = SMT_STAT.get(smt[len("baseball_player_"):])
             qm = US_Q.match(mk.get("question") or "")
@@ -706,6 +712,12 @@ def fetch_markets_us(players_by_key):
         games.append(g)
 
     def bbo(item):
+        if need is not None and item[1] in quotes:
+            pl = players_by_key.get(pkey(item[2]))
+            if not pl or (str(pl["id"]), item[3], float(item[4])) not in need:
+                q = depth.pmus_quote(quotes[item[1]])     # no pending pick: the listing's best prices are enough
+                if q["ask"] is not None or q["bid"] is not None:
+                    return item, q
         time.sleep(0.35)          # 6 workers x ~3/s stays under the 20 req/s limit
         try:
             return item, depth.pmus_book(json.loads(http_get(POLYUS_BOOK.format(slug=item[1]))).get("marketData") or {})
@@ -737,6 +749,12 @@ def fetch_markets_us(players_by_key):
 # ---------------------------------------------------------------------------
 # Build players / defense from the accumulated store
 # ---------------------------------------------------------------------------
+
+def pending_keys(picks):
+    """(player id, stat, line) of every pending, unlocked pick: the props fetch_markets_us reads a full book for."""
+    return {(str(p.get("pid")), p.get("stat"), float(p["line"])) for p in picks
+            if p.get("res") is None and p.get("line") is not None and not pick_locked(p)}
+
 def build_players(rows):
     by = {}
     for r in rows:
@@ -1375,8 +1393,9 @@ def main():
         players_by_key.setdefault(pkey(p["n"]), p)
     defense, defavg, dgames = build_defense(store["rows"], cur_season)
 
+    picks = load_picks()   # first: the Polymarket US fetch reads full books only for pending picks
     try:
-        poly_games = fetch_markets_us(players_by_key)
+        poly_games = fetch_markets_us(players_by_key, need=pending_keys(picks))
     except Exception as e:  # noqa: BLE001
         print(f"  polymarket US: skipped ({e})")
         poly_games = []
@@ -1387,7 +1406,6 @@ def main():
         kalshi_mkts = None
     arbs.note("mlb", arbs.from_games(poly_games), kalshi_mkts, pkey)   # team-only arb finder (arbs.py)
 
-    picks = load_picks()
     graded, dnp = grade_picks(picks, by_pid, box_games(store["rows"]), set(store["done"]))
     try:
         mkt_added = build_market_picks(picks, poly_games, players_by_key, slate, defense, defavg)

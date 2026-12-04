@@ -460,10 +460,14 @@ def us_team(tok):
     return US_TEAM.get(tok, tok.upper())
 
 
-def fetch_markets_us(players_by_key, today=None):
+def fetch_markets_us(players_by_key, today=None, need=None):
     """Polymarket US NBA player props for games in [-1,+3] days, shaped like fetch_markets()
     output with each market already parsed (key 'pm'). Only players we model are priced, and
-    only the US_RUNGS rungs nearest each player's last-10 average. Non-fatal."""
+    only the US_RUNGS rungs nearest each player's last-10 average. Non-fatal.
+    need: (player id, stat, line) of every pending pick (pending_keys). Every listed prop is priced from the event's
+    best quotes (depth.pmus_quote); only those props get their full book read for the dollars offered (Dec 4, 2026:
+    a book for every prop was over half of each update pass). None reads every book, as before.
+    """
     today = today or TODAY
     a = (today - datetime.timedelta(days=1)).isoformat()
     b = (today + datetime.timedelta(days=4)).isoformat()
@@ -474,6 +478,7 @@ def fetch_markets_us(players_by_key, today=None):
         return []
     events = (data.get("events") if isinstance(data, dict) else None) or []
     games, cands = [], {}
+    quotes = {}
     for ev in events:
         m = US_SLUG.match(ev.get("slug", "") or "")
         if not m:
@@ -501,6 +506,7 @@ def fetch_markets_us(players_by_key, today=None):
             smt = mk.get("sportsMarketType") or ""
             if "_player_" not in smt or mk.get("closed"):
                 continue
+            quotes[mk.get("slug")] = mk    # its best quotes price it when no book is read
             depth.note_sides(mk)      # NBA unders can't be bought on Polymarket US (side not tradable)
             stat_text = smt.split("_player_", 1)[1].replace("_", " ")
             sk = mkt_stat_key(stat_text)
@@ -522,6 +528,12 @@ def fetch_markets_us(players_by_key, today=None):
     todo = [c[1:] for rungs in cands.values() for c in sorted(rungs, key=lambda c: c[0])[:US_RUNGS]]
 
     def bbo(item):
+        if need is not None and item[1] in quotes:
+            pl = players_by_key.get(pkey(item[2]))
+            if not pl or (str(pl["id"]), mkt_stat_key(item[3]), float(item[4])) not in need:
+                q = depth.pmus_quote(quotes[item[1]])     # no pending pick: the listing's best prices are enough
+                if q["ask"] is not None or q["bid"] is not None:
+                    return item, q
         time.sleep(0.35)          # 6 workers x ~3/s stays under the 20 req/s limit
         try:
             return item, depth.pmus_book(json.loads(http_get(POLYUS_BOOK.format(slug=item[1]))).get("marketData") or {})
@@ -550,6 +562,12 @@ def fetch_markets_us(players_by_key, today=None):
     print(f"  polymarket US: {len(games)} NBA game(s), {sum(len(g['markets']) for g in games)} priced player props")
     return games
 
+
+
+def pending_keys(picks):
+    """(player id, stat, line) of every pending, unlocked pick: the props fetch_markets_us reads a full book for."""
+    return {(str(p.get("pid")), p.get("stat"), float(p["line"])) for p in picks
+            if p.get("res") is None and p.get("line") is not None and not pick_locked(p)}
 
 def season_year(d):
     """NBA season label = the calendar year the season tipped off (Oct)."""
@@ -1741,6 +1759,7 @@ def main():
         players_by_key.setdefault(pkey(p["n"]), p)
     defense, defavg, dgames = build_defense(store["rows"], cur_season)
 
+    picks = load_picks()   # first: the Polymarket US fetch reads full books only for pending picks
     # Polymarket NBA markets (auto-activates in-season; no-op off-season).
     try:
         poly_games = fetch_markets()
@@ -1748,11 +1767,10 @@ def main():
         print(f"  polymarket: skipped ({e})")
         poly_games = []
     try:
-        poly_games += fetch_markets_us(players_by_key)
+        poly_games += fetch_markets_us(players_by_key, need=pending_keys(picks))
     except Exception as e:  # noqa: BLE001
         print(f"  polymarket US: skipped ({e})")
 
-    picks = load_picks()
     dropped = drop_preseason_picks(picks, store.get("pre", []) + PRE_GAMES)
     if dropped:
         print(f"  picks: removed {dropped} pick(s) on preseason games")

@@ -71,6 +71,15 @@ def pmus_book(md):
             "under": usd_within([(1 - p, q) for p, q in bids if p is not None])}
 
 
+def pmus_quote(mk):
+    """A Polymarket US market from an event listing ("bestAskQuote"/"bestBidQuote") -> pmus_book's shape with the
+    depth unknown ("over"/"under" None). The NBA/NHL/MLB builders price every listed prop from this and read the full
+    book (pmus_book) only for props with a pending pick, which need the dollars offered (Dec 4, 2026: one book per
+    prop, ~2,400 a pass at the 20-a-second limit, was over half of each pass). The two agreed on all 40 markets checked."""
+    q = lambda k: _f(((mk or {}).get(k) or {}).get("value"))
+    return {"ask": q("bestAskQuote"), "bid": q("bestBidQuote"), "over": None, "under": None}
+
+
 # Polymarket US marks each side of a market tradable or not ("marketSides"). From at least Oct 22 to
 # Oct 28, 2026 every NBA player prop's No side (the under) was not tradable: it showed a price and even a
 # book, but nobody could buy it (tradable again by Oct 28). The builders note each market's sides as they read them (note_sides) and drop the

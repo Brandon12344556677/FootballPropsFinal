@@ -13,7 +13,7 @@ on:
     # has fired reliably, 8-10 minutes after each slot. Fresh prices matter for the NBA,
     # NHL and MLB pages (they show the prices baked in at build time) and for each pick's
     # closing price; the NFL board also fetches live prices in the browser. A pass takes
-    # ~2 min; the concurrency group below queues a run rather than overlapping one. No
+    # ~4-5 min (Dec 2026; ~6.5 before the NBA/NHL/MLB builders priced props from the event listing); the concurrency group below queues a run rather than overlapping one. No
     # builder records or changes a pick once its game has started, so a pass mid-game is
     # safe. Off the top of the hour, where GitHub delays scheduled runs the most.
     - cron: "5,25,45 * * * *"
