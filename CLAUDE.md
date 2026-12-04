@@ -72,6 +72,9 @@ README.md has the full feature tour; this file is the working rules.
   A pending pick whose Polymarket US market is no longer listed loses its Polymarket price (`depth.drop_vanished`; the builders record every listed prop per game).
   A Polymarket US side marked not tradable (every NBA player prop's under, Oct 22-28, 2026) gets no Polymarket price (`depth.tradable_sides`/`side_ok`).
   `depth.guard` holds a 30c+ price jump until a second run confirms it (the `pj` pick column).
+  Polymarket US prices (NBA/NHL/MLB, since Dec 4, 2026): every listed prop is priced from the event listing's best quotes
+  (`depth.pmus_quote`); a full order book (the dollars offered, for the $25 rule) is read only for props with a pending pick
+  (`pending_keys`, so picks load before the fetch), plus `depth.verify` for list candidates. One book per prop was over half of each pass.
 - `team_stats.py` → `team/stats.enc`: GoatCounter visitor totals (and traffic spikes; ranges today, yesterday, 7/30/90 days and, since Dec 1, 2026,
   all time from the first visit, `dall`, the dashboard's All time button), encrypted with the
   `TEAM_DASH_PASSWORD` secret, for the password-protected team dashboard `team/index.html`
