@@ -1,11 +1,4 @@
 {
- "problems": {
-  "build: roster 2026": {
-   "first": "2026-12-06T07:08:35Z",
-   "runs": 1,
-   "alerted": null,
-   "msg": "build.py: roster 2026 failed (HTTP Error 404: Not Found)"
-  }
- },
+ "problems": {},
  "alert": []
 }
