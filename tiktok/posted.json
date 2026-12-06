@@ -1,53 +1,38 @@
 {
- "date": "2026-12-05",
+ "date": "2026-12-06",
  "drafts": {
   "c": {
    "caption": {
     "title": "Pick of the Day + today's best props",
-    "description": "Pick of the Day: Lucas Raymond under 1.5 Assists (92% model chance). Swipe for today's best NBA, NHL props → Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #NHL #NHLProps #PlayerProps"
+    "description": "Pick of the Day: Kirk Cousins under 3.5 Pass TDs (96% model chance). Swipe for today's best NFL, NBA, NHL props → Free research, link in bio. Model chance, not a guarantee. 18+. #NFL #NFLProps #NBA #NBAProps #NHL #NHLProps #PlayerProps"
    },
    "ok": true,
-   "id": "p_inbox_url~v2.7715950839646586911"
+   "id": "p_inbox_url~v2.7716322061975160846"
   },
   "v1": {
-   "sport": "nhl",
+   "sport": "nfl",
    "angle": "record",
-   "caption": "Do our NHL picks actually hit? Top 25: 2,495 of 2,673 this season (93%), every pick recorded before the game and graded after ✅ Free research, link in bio. Model chance, not a guarantee. 18+. #NHL #NHLProps #PlayerProps #SportsAnalytics",
+   "caption": "Do our NFL picks actually hit? Top 25: 714 of 786 this season (91%), every pick recorded before the game and graded after ✅ Free research, link in bio. Model chance, not a guarantee. 18+. #NFL #NFLProps #PlayerProps #SportsAnalytics",
    "ok": true,
-   "id": "v_inbox_file~v2.7715950853530503182"
+   "id": "v_inbox_file~v2.7716322094367229966"
   },
   "v2": {
    "sport": "nba",
-   "angle": "streak",
-   "caption": "3 NBA hit streaks on the line today 🔥 Longest: Sam Hauser, 10 straight games over 0.5 3-pointers. Will it keep going? Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
+   "angle": "gap",
+   "caption": "2 NBA player props where our model and the market disagree today 👀 Biggest gap: Rui Hachimura over 14.5 Points, model 58% vs. market 42%. Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
    "ok": true,
-   "id": "v_inbox_file~v2.7715950887025428510"
+   "id": "v_inbox_file~v2.7716322094367410190"
   },
   "v3": {
    "sport": "nhl",
-   "angle": "gap",
-   "caption": "3 NHL player props where our model and the market disagree today 👀 Biggest gap: Dmitri Simashev under 0.5 Assists, model 88% vs. market 65%. Free research, link in bio. Model chance, not a guarantee. 18+. #NHL #NHLProps #PlayerProps #SportsAnalytics",
-   "ok": false,
-   "error": "spam_risk_too_many_pending_share: spam_risk_too_many_pending_share"
+   "angle": "record",
+   "caption": "Do our NHL picks actually hit? Top 25: 2,550 of 2,730 this season (93%), every pick recorded before the game and graded after ✅ Free research, link in bio. Model chance, not a guarantee. 18+. #NHL #NHLProps #PlayerProps #SportsAnalytics",
+   "ok": true,
+   "id": "v_inbox_file~v2.7716322172792375310"
   }
  },
  "history": [
   {
-   "date": "2026-11-21",
-   "sport": "nhl",
-   "angle": "gap"
-  },
-  {
-   "date": "2026-11-21",
-   "sport": "nba",
-   "angle": "streak"
-  },
-  {
-   "date": "2026-11-21",
-   "sport": "nhl",
-   "angle": "record"
-  },
-  {
    "date": "2026-11-22",
    "sport": "nfl",
    "angle": "gap"
@@ -191,8 +176,23 @@
    "date": "2026-12-05",
    "sport": "nba",
    "angle": "streak"
+  },
+  {
+   "date": "2026-12-06",
+   "sport": "nfl",
+   "angle": "record"
+  },
+  {
+   "date": "2026-12-06",
+   "sport": "nba",
+   "angle": "gap"
+  },
+  {
+   "date": "2026-12-06",
+   "sport": "nhl",
+   "angle": "record"
   }
  ],
  "reconnect": false,
- "at": "2026-12-05T22:30:34Z"
+ "at": "2026-12-06T22:31:17Z"
 }
