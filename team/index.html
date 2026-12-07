@@ -622,6 +622,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     <section data-view="audience" class="panel">
       <div class="panel-h"><h2>New vs returning</h2><span class="label">This range</span></div>
       <div class="stats nr" id="nr"></div>
+      <div class="stats nr" id="regs" style="margin-top:12px"></div>
       <p class="hint" style="margin-top:10px">Each visitor counts once a day, as new (first time on the site) or returning. Counted anonymously since October 12, 2026; everyone counts as new at first.</p>
       <h3 class="subh">How often returning visitors come back</h3>
       <ul class="list" id="lLoyal"></ul>
@@ -1873,6 +1874,18 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     const facts = [['New visitors', fmt(nw), 'first time on the site'], ['Returning visitors', fmt(rt), 'been here on an earlier day'],
                    ['Coming back', all ? pct(rt, all) + '%' : '–', 'of visitors were returning']];
     $('nr').innerHTML = facts.map(([k,v,sub]) => `<div class="stat"><span class="label">${esc(k)}</span><span class="v">${esc(v)}</span><span class="s">${esc(sub)}</span></div>`).join('');
+    // regulars: different people who have been on the site 10+ days. Each visitor sends its days range once a day, so on one
+    // day these are people; over a range, the daily average is the typical number of regulars on the site each day.
+    const TEN = ['10+', '10-19', '20-29', '30-49', '50+'], ten = d => TEN.reduce((a, k) => a + (+d[k] || 0), 0);
+    const todayRow = rows => (rows || []).find(d => d.day === dayStr(0)) || {};
+    const D1 = snap.d1 || {}, regToday = ten(todayRow(D1.loyal_daily)), loyal = R.loyal_daily || [];
+    const nDays = Math.max(1, {d1:1, y1:1, d7:7, d30:30, d90:90}[range] || (R.daily || []).length || 1);
+    const regAvg = loyal.reduce((a, d) => a + ten(d), 0) / nDays;
+    const wk = todayRow(D1.week_daily), steady = ['5', '6', '7'].reduce((a, k) => a + (+wk[k] || 0), 0);
+    const regs = [['Regulars today', fmt(regToday), 'different people on their 10th day or more'],
+                  ['Regulars a day', regAvg ? (regAvg < 10 ? regAvg.toFixed(1) : fmt(Math.round(regAvg))) : '0', 'average over this range'],
+                  ['Most consistent today', fmt(steady), 'came 5+ of the last 7 days (since Dec 7)']];
+    $('regs').innerHTML = regs.map(([k,v,sub]) => `<div class="stat"><span class="label">${esc(k)}</span><span class="v">${esc(v)}</span><span class="s">${esc(sub)}</span></div>`).join('');
     // returning visits by days on the site (app.js "days/<range>")
     // returning visits by days on the site (app.js "days/<range>"; "10+" until Dec 7, 2026), how many of the last 7 days
     // a visitor came ("week/<n>") and their streak of days in a row ("streak/<range>"): each a row of bars, summed over the range
