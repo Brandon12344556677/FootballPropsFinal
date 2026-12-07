@@ -37,7 +37,9 @@ VISIT_RE = re.compile(r"(?:^|/)visit/(start|30s|1m|3m|5m|10m|20m)$")
 CLICK_RE = re.compile(r"(?:^|/)click/([a-z0-9-]+)/([a-z0-9-]+)$")   # app.js: click/<what>/<page>
 VIEW_RE = re.compile(r"(?:^|/)view/(\d+)$")   # app.js: view/<n>, the visitor's n-th page load today
 VISITOR_RE = re.compile(r"(?:^|/)visitor/(new|returning)$")   # app.js: once per visitor per day
-DAYS_RE = re.compile(r"(?:^|/)days/(2|3-4|5-9|10\+)$")      # app.js: a returning visitor's days on the site, once a day
+DAYS_RE = re.compile(r"(?:^|/)days/(2|3-4|5-9|10\+|10-19|20-29|30-49|50\+)$")   # app.js: a returning visitor's days on the site, once a day ("10+" until Dec 7, 2026)
+WEEK_RE = re.compile(r"(?:^|/)week/([1-7])$")                 # app.js: the days a visitor came in the last 7, once a day (since Dec 7, 2026)
+STREAK_RE = re.compile(r"(?:^|/)streak/(1|2|3-4|5-6|7-13|14\+)$")   # app.js: days in a row up to today, once a day
 REF_RE = re.compile(r"(?:^|/)ref/([a-z0-9-]{2,24})/(new|visit)$")   # app.js: ref/<affiliate code>/<new|visit>
 STAY_MARKS = ["0s", "10s", "20s", "1m", "3m", "10m", "30m"]   # same labels as app.js: ref/<code>/stay/<mark>
 STAY_SECS = [5, 15, 40, 120, 390, 1200, 1800]   # a visit that left between two marks counts as the middle; 30m+ as 30m
@@ -142,6 +144,18 @@ def visitor_kind(h):
 def days_kind(h):
     """"2", "3-4", "5-9" or "10+": how many different days a returning visitor has been on the site."""
     m = DAYS_RE.search(h.get("path") or "") if h.get("event") else None
+    return m.group(1) if m else None
+
+
+def week_kind(h):
+    """"1".."7": how many of the last 7 days a visitor came (app.js "week/<n>")."""
+    m = WEEK_RE.search(h.get("path") or "") if h.get("event") else None
+    return m.group(1) if m else None
+
+
+def streak_kind(h):
+    """"1", "2", "3-4", "5-6", "7-13" or "14+": a visitor's days in a row up to today (app.js "streak/<range>")."""
+    m = STREAK_RE.search(h.get("path") or "") if h.get("event") else None
     return m.group(1) if m else None
 
 
@@ -277,6 +291,8 @@ def range_stats(token, now, days, tz=dt.timezone.utc, ago=0):
         "sports_daily": daily_by(hits, sport_of),
         "visitors_daily": daily_by(hits, visitor_kind),
         "loyal_daily": daily_by(hits, days_kind),
+        "week_daily": daily_by(hits, week_kind),
+        "streak_daily": daily_by(hits, streak_kind),
         "clicks_daily": daily_by(hits, click_kind),
     }
     if days == 1 and daily:
