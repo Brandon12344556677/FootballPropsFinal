@@ -625,7 +625,13 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
       <p class="hint" style="margin-top:10px">Each visitor counts once a day, as new (first time on the site) or returning. Counted anonymously since October 12, 2026; everyone counts as new at first.</p>
       <h3 class="subh">How often returning visitors come back</h3>
       <ul class="list" id="lLoyal"></ul>
-      <p class="hint" style="margin-top:8px">Each returning visit, by how many different days that visitor has been on the site. <b>10+ days</b> are your regulars. Counted since October 14, 2026, so the longer ranges fill in over the next weeks.</p>
+      <p class="hint" style="margin-top:8px">Each returning visit, by how many different days that visitor has been on the site. Counted since October 14, 2026 (before Dec 7 everyone past 10 days showed as "10+").</p>
+      <h3 class="subh">How consistent they are <small class="hint" id="regLine"></small></h3>
+      <ul class="list" id="lWeek"></ul>
+      <p class="hint" style="margin-top:8px">Each visitor once a day, by how many of the last 7 days they came (today included). <b>5–7 of 7</b> are your most consistent supporters. Counted since Dec 7, 2026: it takes a week to fill in, and visitors from before then start counting that day.</p>
+      <h3 class="subh">Visit streaks</h3>
+      <ul class="list" id="lStreak"></ul>
+      <p class="hint" style="margin-top:8px">Each visitor once a day, by how many days in a row they've come, up to that day. On the Today range these are people; on longer ranges each visitor counts once for every day they came.</p>
     </section>
     <section data-view="audience" class="panel"><div class="panel-h"><h2>Time per visit</h2><span class="label" id="visitMid">Visits</span></div><p class="hint">How long a whole visit lasts: the time the site was on screen across every page of it, switching away to Polymarket and coming back included. Each row is the share of visits that lasted at least that long.</p><ul class="list" id="lVisit"></ul></section>
     <section data-view="audience" class="panel"><div class="panel-h"><h2>Time on page</h2><span class="label" id="timeMid">Page views</span></div><ul class="list" id="lTime"></ul></section>
@@ -1868,11 +1874,25 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
                    ['Coming back', all ? pct(rt, all) + '%' : '–', 'of visitors were returning']];
     $('nr').innerHTML = facts.map(([k,v,sub]) => `<div class="stat"><span class="label">${esc(k)}</span><span class="v">${esc(v)}</span><span class="s">${esc(sub)}</span></div>`).join('');
     // returning visits by days on the site (app.js "days/<range>")
-    const L = R.loyal_daily || [], RANGES = [['2', '2nd day'], ['3-4', '3–4 days'], ['5-9', '5–9 days'], ['10+', '10+ days (regulars)']];
-    const tot = RANGES.map(([k, label]) => [label, L.reduce((a, d) => a + (+d[k] || 0), 0)]);
-    const top = Math.max(1, ...tot.map(t => t[1])), sum = tot.reduce((a, t) => a + t[1], 0);
-    $('lLoyal').innerHTML = sum ? tot.map(([label, n]) => `<li class="row"><span class="bar" style="width:${(100 * n / top).toFixed(1)}%"></span><span class="name">${esc(label)}</span><span class="pct">${pct(n, sum)}%</span><span class="n">${fmt(n)}</span></li>`).join('')
-      : '<li class="empty">No returning visits counted yet in this range.</li>';
+    // returning visits by days on the site (app.js "days/<range>"; "10+" until Dec 7, 2026), how many of the last 7 days
+    // a visitor came ("week/<n>") and their streak of days in a row ("streak/<range>"): each a row of bars, summed over the range
+    const bars = (el, daily, ranges, empty) => {
+      const tot = ranges.map(([k, label]) => [label, (daily || []).reduce((a, d) => a + (+d[k] || 0), 0)]);
+      const top = Math.max(1, ...tot.map(t => t[1])), sum = tot.reduce((a, t) => a + t[1], 0);
+      $(el).innerHTML = sum ? tot.map(([label, n]) => `<li class="row"><span class="bar" style="width:${(100 * n / top).toFixed(1)}%"></span><span class="name">${esc(label)}</span><span class="pct">${pct(n, sum)}%</span><span class="n">${fmt(n)}</span></li>`).join('')
+        : `<li class="empty">${esc(empty)}</li>`;
+      return {tot, sum};
+    };
+    const L = R.loyal_daily || [];
+    const old10 = L.reduce((a, d) => a + (+d['10+'] || 0), 0);
+    bars('lLoyal', L, [['2', '2nd day'], ['3-4', '3–4 days'], ['5-9', '5–9 days'], ['10-19', '10–19 days'], ['20-29', '20–29 days'], ['30-49', '30–49 days'], ['50+', '50+ days']]
+      .concat(old10 ? [['10+', '10+ days (before Dec 7)']] : []), 'No returning visits counted yet in this range.');
+    const W = bars('lWeek', R.week_daily, [['7', 'Every day (7 of 7)'], ['6', '6 of 7 days'], ['5', '5 of 7 days'], ['4', '4 of 7 days'], ['3', '3 of 7 days'], ['2', '2 of 7 days'], ['1', 'Just today (1 of 7)']],
+      'Starts filling in from Dec 7, 2026.');
+    const reg = W.tot.slice(0, 3).reduce((a, t) => a + t[1], 0);
+    $('regLine').textContent = W.sum ? `· ${pct(reg, W.sum)}% came 5+ of the last 7 days` : '';
+    bars('lStreak', R.streak_daily, [['14+', '14+ days in a row'], ['7-13', '7–13 days in a row'], ['5-6', '5–6 days in a row'], ['3-4', '3–4 days in a row'], ['2', '2 days in a row'], ['1', 'Not yesterday (1)']],
+      'Starts filling in from Dec 7, 2026.');
   }
   // post kit: the results image, the best caption and its tracked link, shared in one tap
   let LAST_POSTS = [];

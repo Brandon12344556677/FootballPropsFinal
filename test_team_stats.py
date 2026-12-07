@@ -349,3 +349,12 @@ class Insights(unittest.TestCase):
         self.assertEqual(team_stats.daily_by(hits, team_stats.visitor_kind), [{"day": "2026-10-12", "new": 4, "returning": 2}])
         self.assertEqual(team_stats.daily_by(hits, team_stats.days_kind), [{"day": "2026-10-12", "2": 1, "10+": 1}])
         self.assertEqual(team_stats.daily_by(hits, team_stats.click_kind), [{"day": "2026-10-12", "signup": 1, "email": 3}])
+
+    def test_loyalty_bands_week_and_streak(self):
+        """Since Dec 7, 2026: finer day bands, days visited of the last 7, and streaks (app.js)."""
+        ev = lambda p, n: {"path": p, "event": True, "stats": [{"day": "2026-12-07", "daily": n}]}
+        hits = [ev("days/10-19", 2), ev("days/50+", 1), ev("days/10+", 3), ev("week/7", 4), ev("week/1", 9), ev("week/8", 5),
+                ev("streak/14+", 2), ev("streak/3-4", 1), ev("streak/15", 1), {"path": "/week/7", "stats": [{"day": "2026-12-07", "daily": 50}]}]
+        self.assertEqual(team_stats.daily_by(hits, team_stats.days_kind), [{"day": "2026-12-07", "10-19": 2, "50+": 1, "10+": 3}])
+        self.assertEqual(team_stats.daily_by(hits, team_stats.week_kind), [{"day": "2026-12-07", "7": 4, "1": 9}])
+        self.assertEqual(team_stats.daily_by(hits, team_stats.streak_kind), [{"day": "2026-12-07", "14+": 2, "3-4": 1}])

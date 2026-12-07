@@ -1674,7 +1674,9 @@ window.PSLive.liveBoard=function(o){
 // and all "view/<n>" together are its page views (up to VIEW_CAP a visitor). Only the number is
 // sent: no ID, no cookie. team_stats.py reads these (VIEW_RE) for the team dashboard. On the day's
 // first page it also sends "visitor/new" or "visitor/returning" (VISITOR_RE), and a returning visitor sends
-// "days/<range>" (DAYS_RE): how many different days this browser has visited, as 2, 3-4, 5-9 or 10+.
+// "days/<range>" (DAYS_RE): how many different days this browser has visited, as 2, 3-4, 5-9, 10-19, 20-29, 30-49 or 50+
+// (10+ until Dec 7, 2026); and every visitor sends "week/<1-7>" (WEEK_RE, the days it visited in the last 7) and
+// "streak/<range>" (STREAK_RE, days in a row up to today: 1, 2, 3-4, 5-6, 7-13, 14+).
 (function(){
   const VIEW_CAP = 25;
   const day = new Date().toLocaleDateString('en-CA', {timeZone: 'America/New_York'});
@@ -1687,7 +1689,7 @@ window.PSLive.liveBoard=function(o){
   if (n > VIEW_CAP) return;
   // new or returning: on the first page of the day, whether this browser has been here before
   // (the date of its first visit stays in local storage; only "new" or "returning" is sent)
-  let kind = null, range = null;
+  let kind = null, range = null, week = null, streak = null;
   if (n === 1) {
     kind = 'new';
     try { const first = localStorage.getItem('psl_first'); if (first && first !== day) kind = 'returning'; if (!first) localStorage.setItem('psl_first', day); } catch(e) {}
@@ -1696,8 +1698,23 @@ window.PSLive.liveBoard=function(o){
       const prev = parseInt(localStorage.getItem('psl_days') || '0', 10) || 0;
       const days = kind === 'returning' ? Math.max(prev, 1) + 1 : 1;
       localStorage.setItem('psl_days', String(days));
-      if (kind === 'returning') range = days >= 10 ? '10+' : days >= 5 ? '5-9' : days >= 3 ? '3-4' : '2';
+      if (kind === 'returning') range = days >= 50 ? '50+' : days >= 30 ? '30-49' : days >= 20 ? '20-29' : days >= 10 ? '10-19'
+        : days >= 5 ? '5-9' : days >= 3 ? '3-4' : '2';
     } catch(e) {}
+    // how regular this browser is (since Dec 7, 2026): the days it visited in the last 7 (1-7) and its streak of days in
+    // a row up to today. The last 30 visit dates stay in local storage; only the two ranges are sent.
+    try {
+      const num = d => { const [y, m, dd] = d.split('-').map(Number); return Date.UTC(y, m - 1, dd) / 864e5; };
+      let vd = JSON.parse(localStorage.getItem('psl_vd') || '[]');
+      vd = (Array.isArray(vd) ? vd : []).filter(d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d));
+      if (!vd.includes(day)) vd.push(day);
+      vd = vd.sort().slice(-30);
+      localStorage.setItem('psl_vd', JSON.stringify(vd));
+      const t = num(day), have = new Set(vd.map(num));
+      week = vd.filter(d => t - num(d) >= 0 && t - num(d) < 7).length;
+      let s = 0; while (have.has(t - s)) s++;
+      streak = s >= 14 ? '14+' : s >= 7 ? '7-13' : s >= 5 ? '5-6' : s >= 3 ? '3-4' : String(Math.max(1, s));
+    } catch(e) { week = null; streak = null; }
   }
   let tries = 0;
   (function send(){
@@ -1706,6 +1723,8 @@ window.PSLive.liveBoard=function(o){
       gc.count({path: 'view/' + n, title: 'Page view ' + n + ' today', event: true});
       if (kind) gc.count({path: 'visitor/' + kind, title: (kind === 'new' ? 'New' : 'Returning') + ' visitor', event: true});
       if (range) gc.count({path: 'days/' + range, title: 'Returning visitor, ' + range + ' days', event: true});
+      if (week) gc.count({path: 'week/' + week, title: 'Visited ' + week + ' of the last 7 days', event: true});
+      if (streak) gc.count({path: 'streak/' + streak, title: 'Visit streak ' + streak + ' days', event: true});
     } else if (++tries < 40) setTimeout(send, 250);   // count.js loads async; give up after 10 s (blocked)
   })();
 })();
