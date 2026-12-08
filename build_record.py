@@ -42,17 +42,18 @@ PAGE = "record.html"
 TEMPLATE = "record_template.html"
 BOTD = "botd.json"
 WINDOW = 30             # days in the "last 30 days" column
-NAMES = {"nfl": "NFL", "nba": "NBA", "nhl": "NHL", "mlb": "MLB", "tennis": "Tennis"}
+NAMES = {"nfl": "NFL", "nba": "NBA", "nhl": "NHL", "mlb": "MLB", "tennis": "Tennis", "soccer": "Soccer"}
 # Every list a board publishes, in the order the page shows them. "Vpre" is the Value picks made under an
 # older rule (MLB's overs before unders only; NBA's unders and picks outside 30-60c / 20+ games before
 # Nov 23, 2026): no longer made, still on the record, shown apart.
-# "A" is every graded tennis side with a price, listed or not (tennis.json's own "A" row).
+# "A" is every graded tennis (or soccer) side with a price, listed or not (tennis.json's and soccer.json's own "A" row).
 LISTS = {
     "nfl": [("V", "Value"), ("T", "Top 25 Surest")],
     "nba": [("V", "Value (overs, 30-60¢)"), ("Vpre", "Value, old rule (ended)"), ("T", "Top 25 Surest")],
     "nhl": [("V", "Value"), ("T", "Top 25 Surest")],
     "mlb": [("V", "Value (unders only)"), ("Vpre", "Value overs (ended)"), ("T", "Top 25 Surest")],
     "tennis": [("V", "Value"), ("T", "Top 25 Surest"), ("A", "Every priced side")],
+    "soccer": [("V", "Value (No on 3+ goals)"), ("T", "Top 25 Surest"), ("A", "Every priced side")],
 }
 BOTD_SLOTS = [("value", "Value Shot"), ("lock", "Safe Pick")]
 UNCHECKED = ("nhl", "mlb")    # the boards whose records leave out depth.unchecked picks (as edge_report.graded does)
@@ -81,7 +82,7 @@ def rows(sport, doc):
         tags = list(p.get("lists") or "")
         if not build_today.value_fits(sport, p):   # MLB unders only, NBA overs 30-60c: older Value picks show apart
             tags = ["Vpre" if x == "V" else x for x in tags]
-        if sport == "tennis":
+        if sport in ("tennis", "soccer"):
             tags.append("A")
         price = p["price"] / cents if p.get("price") and depth.real_price(p) else None
         mv = None

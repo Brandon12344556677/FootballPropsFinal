@@ -125,7 +125,7 @@ class MarketMove(unittest.TestCase):
         rows = self.graded([self.pick(0.50, 0.50 + i % 7 / 100, "hit" if i % 3 else "miss", day=f"2026-11-{i % 9 + 1:02d}")
                             for i in range(60)])
         old = [s for s in E.STRATEGIES if not getattr(s[3], "stake", None)]
-        self.assertEqual(len(E.STRATEGIES) - len(old), 10)            # rose and fell for five sports
+        self.assertEqual(len(E.STRATEGIES) - len(old), 12)            # rose and fell for six sports (soccer since Dec 8, 2026)
         keys = {k for k, _, _, _ in old}
         strip = lambda out: {s["key"]: s for s in out if s["key"] in keys}
         self.assertEqual(strip(E.build(rows, "2026-11-10")), strip(E.build(rows, "2026-11-10", strategies=old)))

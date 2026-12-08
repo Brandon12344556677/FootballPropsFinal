@@ -73,7 +73,7 @@ body{font-size:17px;line-height:1.6;color:var(--ps-soft);overflow-x:hidden;-webk
 @media(max-width:480px){.art th,.art td{padding:8px 6px}.art table{font-size:14px}}
 </style>
 <link rel="stylesheet" href="app.css?v=20261203a">
-<script src="app.js?v=20261207a"></script>
+<script src="app.js?v=20261208a"></script>
 </head>
 <body>
 <header class="apptop">
@@ -85,6 +85,7 @@ body{font-size:17px;line-height:1.6;color:var(--ps-soft);overflow-x:hidden;-webk
       <a href="./nhl.html">🏒 NHL</a>
       <a href="./mlb.html">⚾ MLB</a>
       <a href="./tennis.html">🎾 Tennis</a>
+      <a href="./soccer.html">⚽ Soccer</a>
     </nav>
   </div>
 </header>
@@ -106,6 +107,7 @@ body{font-size:17px;line-height:1.6;color:var(--ps-soft);overflow-x:hidden;-webk
       <a href="#lists">Value spots and Top 25 Surest</a>
       <a href="#views">Simple and Pro views</a>
       <a href="#tennis">Tennis</a>
+      <a href="#soccer">Soccer</a>
       <a href="#grading">How picks are recorded and graded</a>
       <a href="#locking">When and why picks lock</a>
       <a href="#limits">Honest limits</a>
@@ -249,6 +251,17 @@ body{font-size:17px;line-height:1.6;color:var(--ps-soft);overflow-x:hidden;-webk
         <li><b>A new sport is a test.</b> Tennis has its own page, record and Past picks, but it isn't featured on the home page's picks, Pick of the Day, the daily email or social posts until it has a few hundred graded picks behind it.</li>
       </ul>
 
+      <h2 id="soccer">Soccer (since December 8, 2026)</h2>
+      <p>The only soccer player props either exchange lists are <b>goals</b>: a player to score 1+, 2+ or 3+ in a match, on Kalshi (Champions League, Premier League, La Liga, Serie A, Bundesliga, Ligue 1 and MLS) and on Polymarket US. Both open these markets about an hour before kickoff, once the lineups are out, and both settle a player who doesn't <b>start</b> at the market's last fair price. So only starters are priced, and a pick on a player who doesn't start is void (DNP).</p>
+      <ul>
+        <li><b>The model.</b> A player's chance to score 1+ is 1 &minus; e<sup>&minus;&lambda;</sup>, where &lambda; is his goals per 90 minutes (recent games count more, blended with his shots on target times his position's conversion rate, and pulled toward his position's average until he has played enough minutes), times the minutes he usually plays as a starter, times his team's attack against the opponent's defence and a home edge, then calibrated. 2+ and 3+ come from the same rate. The data is ESPN's match reports for those leagues and the Europa League since July 2025. Fit on 2025 and checked on 2026, it was well calibrated (it said 34%, players scored 34%).</li>
+        <li><b>Tested against real prices, and it mostly lost.</b> On Kalshi's prices at kickoff for about 8,400 goal markets from August to December 2026, the market predicted better than the model (log loss 0.2295 against 0.2336). Buying every Yes lost 37% after Kalshi's fee, and no rule that used the model's chance made money on both halves of those dates. The one rule that did was simple: <b>buy No on 3+ goals</b>. It made +1.2% (90% range +0.7% to +1.7%; +1.1% and +1.3% in the two halves, 494 bets). No on 2+ lost 0.4% and No on 1+ lost 1.4%.</li>
+        <li><b>Value spots (soccer):</b> No on 3+ goals, where the exchange's bid-ask is 5&cent; or tighter and $25+ is offered within 2&cent;. These cost 96&ndash;99&cent;, so a win pays very little and one loss wipes out dozens of wins. Small and not proven on our own picks yet.</li>
+        <li><b>Top 25 Surest (soccer):</b> the NHL and MLB rule: up to 25 sides with a <b>90%+</b> model chance and a live price with $25+ offered, ranked by chance, one per player per match.</li>
+        <li><b>Recorded and graded.</b> Every side either exchange prices is recorded with the model's chance and the cheaper price ($25+ offered, as everywhere), refreshed until it locks 30 minutes before kickoff. With markets opening about an hour before, that's two or three updates. Goals in extra time count; shootouts and own goals don't, as both exchanges settle. A match with no result 36 hours after its start is void.</li>
+        <li><b>A new sport is a test.</b> Soccer has its own page, record and Past picks, but it isn't featured on the home page's picks, Pick of the Day or social posts until it has a record of its own.</li>
+      </ul>
+
       <h2 id="grading">How picks are recorded and graded</h2>
       <ul>
         <li>An automated job runs <b>every 10 minutes</b>. It records every modeled prop on the Polymarket board — with the model's chance and the price at that moment — <b>before the game starts</b>, and refreshes it until the pick <b>locks</b>: when its game starts within 30 minutes, so 20&ndash;30 minutes before kickoff, tip-off, puck drop or first pitch. After that it is frozen. The boards mark it <b>🔒 Locked</b>, and its Top 25 / Value status, chance and price no longer change. Locking at least 10 minutes ahead means the last update before the game can't change a pick you've already seen.</li>
@@ -289,6 +302,7 @@ body{font-size:17px;line-height:1.6;color:var(--ps-soft);overflow-x:hidden;-webk
         <a href="nhl.html">NHL</a>
         <a href="mlb.html">MLB</a>
         <a href="tennis.html">Tennis</a>
+        <a href="soccer.html">Soccer</a>
         <a href="record.html">Record</a>
         <a href="players/">Players</a>
         <a href="privacy.html">Privacy</a>

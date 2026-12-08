@@ -107,7 +107,8 @@ class Render(unittest.TestCase):
         doms = {"/": ('<b class="pc-who">', []), "/nfl.html": ("<p>empty</p>", []),
                 "/nba.html": ("<p>off season</p>", []), "/nhl.html": ("", ["Uncaught TypeError: x (/app.js)"]),
                 "/mlb.html": ('<b class="pc-who">', []),
-                "/tennis.html": ("", ["Uncaught SyntaxError: Unexpected end of input"])}   # Nov 2026: unseen for 5 days
+                "/tennis.html": ("", ["Uncaught SyntaxError: Unexpected end of input"]),   # Nov 2026: unseen for 5 days
+                "/soccer.html": ("<p>no matches today</p>", [])}
         with mock.patch.object(watchdog, "browser", return_value="chrome"), \
                 mock.patch.object(watchdog, "render", side_effect=lambda exe, url: doms[url.replace(watchdog.SITE, "").split("?")[0]]):
             out = watchdog.check_render({"picks": [{"sport": "nfl"}, {"sport": "mlb"}]})

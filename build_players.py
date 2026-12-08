@@ -333,7 +333,7 @@ def main():
                 urls += [f"{SITE}/{OUT}/{sport}/{fn}" for fn in sorted(os.listdir(d)) if fn.endswith(".html")]
     for sport, data_file, picks_file, template in T.SPORTS:
         if sport in T.NOT_FEATURED:
-            continue      # tennis: its own page only (no prop pages, no team games)
+            continue      # tennis, soccer: their own page only (no prop pages, no team games)
         if not all(os.path.exists(f) for f in (data_file, picks_file, template)):
             continue
         try:

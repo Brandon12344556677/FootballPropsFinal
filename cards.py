@@ -1,7 +1,7 @@
 """Link-preview cards (og:image, 1200x630) for every shared link, drawn by og/draw.html in headless Chrome.
 
   og/site.png     players/, games/, best/, guides: what the site is and how big the record is
-  og/<sport>.png  each sport page (nfl, nba, nhl, mlb, tennis): its lists over the last 30 days, losses shown as losses
+  og/<sport>.png  each sport page (nfl, nba, nhl, mlb, tennis, soccer): its lists over the last 30 days, losses shown as losses
   og/home.png     the home page: today's Pick of the Day (both picks), or the site card's numbers before it's made
   og/record.png   the Record page: every sport's Value units over 30 days
   p/<sport>/<key>.png  one per Value pick's share page (build_games.py queues them in .cards/queue.json)
@@ -38,8 +38,8 @@ try:
     ET = ZoneInfo("America/New_York")
 except Exception:
     pass
-SPORTS = ("nfl", "nba", "nhl", "mlb", "tennis")
-NAME = {"nfl": "NFL", "nba": "NBA", "nhl": "NHL", "mlb": "MLB", "tennis": "Tennis"}
+SPORTS = ("nfl", "nba", "nhl", "mlb", "tennis", "soccer")
+NAME = {"nfl": "NFL", "nba": "NBA", "nhl": "NHL", "mlb": "MLB", "tennis": "Tennis", "soccer": "Soccer"}
 DAILY = {"site", "home", "record"} | set(SPORTS)
 MAX_PICKS = 40          # share-page cards drawn per run at most (the rest wait for the next pass)
 FORMAT = "png8"         # og/draw.html's 256-colour PNG (about 4x smaller than the canvas PNG)
@@ -75,7 +75,8 @@ def sport_card(rec, sport):
     """Tiles from record.json: Value over 30 days in units, Top 25's hit rate against what the model said, picks graded."""
     s = next((x for x in (rec or {}).get("sports") or [] if x.get("sport") == sport), None)
     name = NAME[sport]
-    title = f"Tennis match picks, priced and graded" if sport == "tennis" else f"Today's {name} player props, priced and graded"
+    title = ("Tennis match picks, priced and graded" if sport == "tennis" else "Soccer goal props, priced and graded" if sport == "soccer"
+             else f"Today's {name} player props, priced and graded")
     sub = "The model's chance next to the Polymarket and Kalshi price · updated every 10 minutes"
     tiles = []
     if s:

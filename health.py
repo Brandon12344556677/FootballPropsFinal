@@ -43,6 +43,7 @@ DATA = [  # sport, data file, picks file
     ("NHL", "nhl.json", "nhl_picks.json"),
     ("MLB", "mlb.json", "mlb_picks.json"),
     ("Tennis", "tennis.json", "tennis_picks.json"),
+    ("Soccer", "soccer.json", "soccer_picks.json"),
 ]
 
 SKIP_RE = re.compile(r"^(\s*)(.+?): (?:\S+ )?skipped \((.*?)\)")
