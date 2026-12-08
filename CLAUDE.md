@@ -19,7 +19,7 @@ README.md has the full feature tour; this file is the working rules.
   until it has a track record.
 - `build_today.py` → `today.json` (home feed), runs `botd.py` → `botd.json` (Pick of the Day; called Bet of the Day before Oct 12, 2026).
 - `build_record.py` → `record.html` + `record.json` (from `record_template.html`; since Nov 17, 2026): the public Record page, every list in
-  every sport with units, 30-day figures, weekly units lines, calibration and model-vs-market, losing lists named first ("What's losing").
+  every sport with units, 30-day figures, weekly units lines, calibration and model-vs-market, the lists that are up first ("What's winning", since Dec 8, 2026), then every list that is down ("What's losing").
   Reuses build_today's calibration/fair_weight and depth.real_price; tennis shown apart as a sport under test. Non-fatal step.
 - `build_players.py` → `players/`, `build_games.py` → `games/` (one page per upcoming game), `best/` (today's best props
   per sport) and `p/` (link-preview pages for shared picks, kept 14 days after the game), `cards.py` (after build_games: the 1200x630

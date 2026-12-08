@@ -109,6 +109,12 @@ h2{margin:0}
 
   <nav class="rc-jump" id="rc-jump" aria-label="On this page"></nav>
 
+  <section class="panel" id="winning">
+    <h2>What's winning</h2>
+    <p class="rc-sub">The lists that are up units, best first. A list that is down overall but up over the last 30 days is named too. What's losing comes right after.</p>
+    <div id="rc-winning"></div>
+  </section>
+
   <section class="panel" id="losing">
     <h2>What's losing</h2>
     <p class="rc-sub">The lists that are down units, worst first. A list that is up overall but down over the last 30 days is named too.</p>
@@ -293,8 +299,17 @@ function sportPanel(s){
   $('rc-gen').textContent=day(R.day, true);
   $('rc-asof').textContent=`Numbers last changed ${day(R.gen, true)}, ${R.gen.slice(11,16)} UTC. Checked with every site update.`;
   $('rc-stamp').textContent=`Worked out from the same pick files the sport pages read, with every site update. The numbers last changed ${day(R.gen, true)} at ${R.gen.slice(11,16)} UTC.`;
-  $('rc-jump').innerHTML='<a href="#losing">What\'s losing</a>'+R.sports.map(s=>`<a href="#${s.sport}">${s.name}</a>`).join('')+
+  $('rc-jump').innerHTML='<a href="#winning">What\'s winning</a><a href="#losing">What\'s losing</a>'+R.sports.map(s=>`<a href="#${s.sport}">${s.name}</a>`).join('')+
     '<a href="#potd">Pick of the Day</a><a href="#calibration">Calibration</a><a href="#market">Model vs. market</a>';
+
+  // what's winning (shown first), then what's losing
+  const W=R.winning||[], ahead=W.filter(l=>l.priced && l.units>0), lift=W.filter(l=>!(l.priced && l.units>0));
+  const wline=l=>`<li><b>${l.name} · ${l.list}</b>: <span class="rc-up">${units(l.units)} units</span> over ${num(l.priced)} priced picks`+
+    `${l.roi!=null? ` (${sign(l.roi)}${pct(Math.abs(l.roi))} return)` : ''}.${l.d30!=null? ` Last ${R.window} days: <span class="${cls(l.d30)}">${units(l.d30)}</span>.` : ` No picks in the last ${R.window} days.`}</li>`;
+  const wline2=l=>`<li><b>${l.name} · ${l.list}</b>: <span class="rc-up">${units(l.d30)} units</span> over the last ${R.window} days (${units(l.units)} all-time).</li>`;
+  $('rc-winning').innerHTML=(ahead.length? `<h3 class="rc-h3">Up all-time</h3><ul class="rc-lose">${ahead.map(wline).join('')}</ul>` :
+      '<p class="rc-sub">No list is up units all-time right now.</p>')+
+    (lift.length? `<h3 class="rc-h3">Down all-time, up over the last ${R.window} days</h3><ul class="rc-lose">${lift.map(wline2).join('')}</ul>` : '');
 
   // what's losing
   const down=R.losing.filter(l=>l.priced && l.units<0), dip=R.losing.filter(l=>!(l.priced && l.units<0));
