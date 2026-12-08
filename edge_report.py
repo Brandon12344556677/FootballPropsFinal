@@ -44,10 +44,10 @@ ROI4 = os.path.join("team", "roi4.enc")                 # roi4.py: the 4% return
 BOTD = "botd.json"
 ET = ZoneInfo("America/New_York")
 FILES = [("nfl", "picks.json"), ("nhl", "nhl_picks.json"), ("mlb", "mlb_picks.json"), ("nba", "nba_picks.json"),
-         ("tennis", "tennis_picks.json")]
+         ("tennis", "tennis_picks.json"), ("soccer", "soccer_picks.json")]
 NHL_REGULAR = "2026-09-29"     # NHL 2026-27 regular season opener: anything earlier is left out (current season only)
 BOOT = 400
-WAITING = {"nba", "tennis"}   # rows shown even before their first graded pick (NBA season Oct 2026; tennis added Nov 2, 2026)
+WAITING = {"nba", "tennis", "soccer"}   # rows shown even before their first graded pick (NBA season Oct 2026; tennis added Nov 2, 2026; soccer Dec 8, 2026)
 WAITING_KEYS = {"parlays", "parlays-nba", "parlays-nfl", "parlay-potd", "spreads-all", "spreads-nba", "spreads-nfl", "spreads-nhl", "spreads-mlb", "botd-value", "botd-lock", "botd-lock-9091", "roi4", "roi4-posted", "roi4-limit"}     # and rows for lists that start posting later
 OWN_ROWS = {"parlay", "parlay-nba", "parlay-nfl", "parlay-potd", "spread", "botd", "roi4", "roi4-posted", "roi4-limit"}  # rows that repeat picks already counted: only their own strategies grade them
 MOVE = 3   # cents the price must have moved from its first recording (px0) to the close (pxc) for the market-move rows
@@ -93,6 +93,16 @@ STRATEGIES = [   # (key, label, sport or None, test)
     ("tennis-games-over", "Tennis total games, overs", "tennis", lambda p: p["stat"] == "games" and p["side"] == "over"),
     ("tennis-games-under", "Tennis total games, unders", "tennis", lambda p: p["stat"] == "games" and p["side"] == "under"),
     ("all-tennis", "Every tennis pick", "tennis", lambda p: True),
+    # soccer (since Dec 8, 2026): goal props only. Value = No on 3+ goals (the one backtest rule that held)
+    ("soccer-value", "Soccer Value (No on 3+ goals, bid-ask 5c or tighter)", "soccer", lambda p: "V" in p["lists"]),
+    ("soccer-top", "Soccer Top 25 Surest", "soccer", lambda p: "T" in p["lists"]),
+    ("soccer-no3", "Soccer No on 3+ goals, every priced one", "soccer", lambda p: p["side"] == "under" and float(p["line"] or 0) == 2.5),
+    ("soccer-no2", "Soccer No on 2+ goals", "soccer", lambda p: p["side"] == "under" and float(p["line"] or 0) == 1.5),
+    ("soccer-no1", "Soccer No on 1+ goals (to not score)", "soccer", lambda p: p["side"] == "under" and float(p["line"] or 0) == 0.5),
+    ("soccer-yes", "Soccer Yes on every rung (to score 1+, 2+, 3+)", "soccer", lambda p: p["side"] == "over"),
+    ("soccer-yes-edge", "Soccer Yes where the model is 5+ points over the price", "soccer",
+     lambda p: p["side"] == "over" and (p["prob"] or 0) - p["pr"] >= 0.05),
+    ("all-soccer", "Every soccer pick", "soccer", lambda p: True),
     ("nhl-rose", f"NHL picks whose price rose {MOVE}c+ before lock, bought at the closing price", "nhl", moved(1)),
     ("nhl-fell", f"NHL picks whose price fell {MOVE}c+ before lock, bought at the closing price", "nhl", moved(-1)),
     ("nfl-rose", f"NFL picks whose price rose {MOVE}c+ before lock, bought at the closing price", "nfl", moved(1)),
@@ -103,6 +113,8 @@ STRATEGIES = [   # (key, label, sport or None, test)
     ("nba-fell", f"NBA picks whose price fell {MOVE}c+ before lock, bought at the closing price", "nba", moved(-1)),
     ("tennis-rose", f"Tennis picks whose price rose {MOVE}c+ before lock, bought at the closing price", "tennis", moved(1)),
     ("tennis-fell", f"Tennis picks whose price fell {MOVE}c+ before lock, bought at the closing price", "tennis", moved(-1)),
+    ("soccer-rose", f"Soccer picks whose price rose {MOVE}c+ before lock, bought at the closing price", "soccer", moved(1)),
+    ("soccer-fell", f"Soccer picks whose price fell {MOVE}c+ before lock, bought at the closing price", "soccer", moved(-1)),
     ("botd-value", "Value Shot (Pick of the Day, pays 2x+)", "botd", lambda p: p["lists"] == "value"),
     ("botd-lock", "Safe Pick of the Day", "botd", lambda p: p["lists"] == "lock"),
     # the Safe Pick's 90-91c band (was 90-96c), from the day it started: its own record, apart from the old band's
@@ -323,9 +335,9 @@ def current_season(rows):
     return [p for p in rows if not (p["sport"] == "nhl" and p["day"] < NHL_REGULAR)]
 
 
-# Private rules with no sport skip these: tennis prices match markets, not props, and is kept off the
+# Private rules with no sport skip these: tennis prices match markets, not props, soccer is under test, and both are kept off the
 # private methods (and so off 3 Picks of the Day) as build_today.NOT_FEATURED keeps it off the feeds.
-PRIVATE_SKIP = {"tennis"}
+PRIVATE_SKIP = {"tennis", "soccer"}
 
 
 def rule_test(r):

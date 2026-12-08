@@ -1,0 +1,835 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prop Streak Lab — Soccer Goal Picks</title>
+<meta name="description" content="Free soccer research: the model's chance for every starter to score 1, 2 or 3+ goals against Polymarket and Kalshi, with every pick graded in public.">
+<link rel="canonical" href="https://propstreaklab.com/soccer.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://propstreaklab.com/soccer.html">
+<meta property="og:title" content="Soccer Goal Picks | Prop Streak Lab">
+<meta property="og:description" content="Free soccer research: the model's chance for every starter to score 1, 2 or 3+ goals against Polymarket and Kalshi, with every pick graded in public.">
+<meta property="og:image" content="https://propstreaklab.com/og/soccer.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Prop Streak Lab: the model's chance next to the market price, and the record">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<script data-goatcounter="https://propstreaklive.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* The page's short names are aliases of app.css's tokens (one set of design tokens). */
+:root{
+  color-scheme:dark;
+  --bg:var(--ps-bg); --surface:var(--ps-surface); --surface-2:var(--ps-surface-2); --line:var(--ps-line); --line-soft:var(--ps-line-soft);
+  --text:var(--ps-text); --soft:var(--ps-soft); --muted:var(--ps-muted);
+  --accent:var(--ps-green); --hit:var(--ps-green); --miss:var(--ps-red); --gold:var(--ps-gold);
+}
+*{box-sizing:border-box}
+a{color:var(--accent)}
+h2{margin:0}
+.tnum{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+
+/* panels + headings */
+.mkthead{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:10px}
+.mktnote{font-size:var(--ps-fs-sm);color:var(--soft);margin:8px 2px;max-width:82ch;line-height:1.55}
+.mktmuted{color:var(--muted);font-weight:400;font-size:var(--ps-fs-xs)}
+.hint{font-size:var(--ps-fs-sm);color:var(--muted);margin:8px 2px 10px}
+.chartwrap{overflow-x:auto}
+.chartwrap svg{display:block;width:100%;height:auto}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.twocol>*{min-width:0}
+.twocol .panel{margin-bottom:0}
+@media(max-width:820px){.twocol{grid-template-columns:1fr}}
+
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:var(--ps-fs-sm)}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line-soft);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-family:var(--ps-cond);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-size:var(--ps-fs-xs);border-bottom:1px solid var(--line)}
+.edgetbl th{cursor:pointer;user-select:none}
+.edgetbl th.sorted::after{content:" ▾";color:var(--accent)} .edgetbl th.sorted.asc::after{content:" ▴"}
+.edgetbl td:nth-child(2),.edgetbl th:nth-child(2){text-align:left}
+.up{color:var(--hit)} .down,.dn{color:var(--miss)}
+.res{font-family:var(--ps-cond);font-weight:700;font-size:var(--ps-fs-xs);padding:2px 8px;border-radius:var(--ps-r-sm);text-transform:uppercase;border:1px solid var(--line)}
+.res.h{background:var(--hit);color:var(--ps-green-ink);border-color:transparent}
+.res.m{background:var(--miss);color:var(--ps-text);border-color:transparent}
+.res.d,.res.w{background:var(--surface-2);color:var(--muted)}
+.res.w{border-style:dashed}
+.listchip{display:inline-block;font-family:var(--ps-cond);font-weight:700;font-size:var(--ps-fs-xs);padding:1px 6px;border-radius:4px;border:1px solid var(--line);margin-right:3px;text-transform:uppercase}
+.listchip.T{background:var(--accent);color:var(--ps-green-ink);border-color:transparent}
+.listchip.V{background:transparent;color:var(--accent);border-color:rgba(var(--ps-green-rgb),.6)}
+.pmpx{font-family:var(--ps-num);font-weight:700;color:var(--text)}
+.pmpx.pos{color:var(--hit)} .pmpx.neg{color:var(--miss)}
+.pmdim{color:var(--muted);font-size:var(--ps-fs-xs)}
+.rng{color:var(--muted);font-size:var(--ps-fs-xs)}
+
+/* the big-number grid (Past picks summary) */
+.parlaysum{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+@media(max-width:560px){.parlaysum{grid-template-columns:repeat(2,1fr)}}
+.parlaysum>div{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--ps-r-md);padding:12px;min-width:0}
+.parlaysum .lab{font-family:var(--ps-cond);font-size:var(--ps-fs-xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.parlaysum .big{font-family:var(--ps-num);font-weight:700;font-size:clamp(24px,4vw,32px);line-height:1.1;margin-top:3px}
+.parlaysum .big.hit{color:var(--hit)} .parlaysum .big.miss{color:var(--miss)}
+.parlaysum .sub{font-size:var(--ps-fs-xs);color:var(--muted);margin-top:3px}
+
+/* Past picks filters */
+.pkfilters{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0 14px}
+.pkfilters label{display:block;font-family:var(--ps-cond);font-size:var(--ps-fs-xs);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;margin-bottom:3px}
+.pkfilters select,.pkfilters input{width:100%;padding:7px 9px;font-family:var(--ps-body);font-weight:600;font-size:var(--ps-fs-sm)}
+
+/* the Value rules box */
+details.valrules>summary{cursor:pointer}
+.valrules{background:rgba(var(--ps-green-rgb),.05);border:1px solid rgba(var(--ps-green-rgb),.28);border-radius:var(--ps-r-md);padding:13px 16px;margin:2px 0 14px}
+.valrules .vrhead{font-family:var(--ps-cond);text-transform:uppercase;letter-spacing:.06em;font-weight:700;font-size:var(--ps-fs-sm);color:var(--accent)}
+.valrules .vrlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.valrules .vrlist li{display:flex;gap:10px;align-items:flex-start;font-size:var(--ps-fs-sm);color:var(--text);line-height:1.5}
+.valrules .vrnum{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--ps-green-ink);font-weight:700;font-size:var(--ps-fs-xs);display:flex;align-items:center;justify-content:center;margin-top:1px}
+.valrules .vrwhy{color:var(--soft)}
+.valrules .vrfoot{margin-top:10px;padding-top:9px;border-top:1px solid var(--line-soft);font-size:var(--ps-fs-xs);color:var(--soft);line-height:1.6}
+
+/* collapsible panels */
+.panel.collapsible > .mkthead, .panel.collapsible > h2:first-child{cursor:pointer;user-select:none}
+.panel.collapsible .chev{display:inline-block;margin-left:8px;font-size:.72em;color:var(--muted);transition:transform .15s ease;vertical-align:middle}
+.panel.collapsed .chev{transform:rotate(-90deg)}
+.panel.collapsed > *:not(:first-child){display:none!important}
+.panel.collapsed{padding-bottom:14px}
+
+/* the "under test" box: the honest numbers first */
+.sctest{border:1px solid rgba(var(--ps-gold-rgb),.55);background:rgba(var(--ps-gold-rgb),.07);border-radius:var(--ps-r-lg);padding:16px 18px;margin:16px 0 4px}
+.sctest h2{font-family:var(--ps-display);font-size:var(--ps-fs-lg);font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sctest .tbadge2{font-family:var(--ps-cond);font-size:var(--ps-fs-xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 9px;border-radius:var(--ps-r-pill);background:var(--gold);color:var(--ps-bg)}
+.sctest p{margin:8px 0 0;font-size:var(--ps-fs-sm);color:var(--soft);line-height:1.6;max-width:86ch}
+.sctest p b{color:var(--text)}
+.sctest .neg{color:var(--miss);font-weight:700}
+.sctest .pos{color:var(--hit);font-weight:700}
+.screc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.screc span{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--ps-r-sm);padding:5px 10px;font-size:var(--ps-fs-xs);color:var(--soft)}
+.screc b{color:var(--text)}
+
+/* rules */
+.scrules{margin:4px 0 0;padding-left:20px;font-size:var(--ps-fs-sm);color:var(--soft);line-height:1.6}
+.scrules li{margin:4px 0}
+.scrules b{color:var(--text)}
+
+/* league chips */
+.sclgs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.sclgs .chip{font-size:var(--ps-fs-sm);cursor:pointer}
+
+/* match cards */
+.scgrid{display:grid;gap:14px}
+.scm{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--ps-r-lg);padding:14px 16px;min-width:0}
+.scm.locked{opacity:.8}
+.scmeta{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;font-size:var(--ps-fs-xs);color:var(--muted);margin-bottom:10px}
+.sclg{font-family:var(--ps-cond);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.scbadge{font-family:var(--ps-cond);font-weight:700;font-size:var(--ps-fs-xs);text-transform:uppercase;letter-spacing:.05em;padding:2px 9px;border-radius:var(--ps-r-pill);border:1px solid var(--line)}
+.scbadge.ok{background:rgba(var(--ps-green-rgb),.14);color:var(--accent);border-color:rgba(var(--ps-green-rgb),.5)}
+.scbadge.prob{background:rgba(var(--ps-gold-rgb),.12);color:var(--gold);border-color:rgba(var(--ps-gold-rgb),.5)}
+.scbadge.live{background:var(--miss);color:var(--ps-text);border-color:transparent}
+.scteams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin-bottom:8px}
+.scteam{min-width:0}
+.scteam b{display:block;font-family:var(--ps-display);font-size:var(--ps-fs-lg);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scteam span{font-size:var(--ps-fs-xs);color:var(--muted)}
+.scteam span b{display:inline;font-family:var(--ps-num);font-size:var(--ps-fs-sm);color:var(--soft)}
+.scteam.away{text-align:right}
+.scvs{font-family:var(--ps-cond);font-size:var(--ps-fs-xs);color:var(--muted);text-transform:uppercase}
+.scxg{height:6px;border-radius:3px;background:rgba(var(--ps-red-rgb),.45);overflow:hidden;margin:0 0 10px}
+.scxg i{display:block;height:100%;background:var(--accent)}
+.scprobnote{font-size:var(--ps-fs-xs);color:var(--gold);margin:0 0 8px;line-height:1.5}
+.scptbl td,.scptbl th{padding:6px 8px}
+.scptbl td:nth-child(2),.scptbl th:nth-child(2){text-align:left}
+.scpn{font-weight:600;color:var(--text);max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.scpn small{color:var(--muted);font-weight:400;margin-left:6px;font-size:var(--ps-fs-xs)}
+.scpn .linkbtn{color:var(--text);text-decoration:none;font-weight:600}
+.scpn .linkbtn:hover{color:var(--accent);text-decoration:underline}
+.scab{font-family:var(--ps-cond);font-size:var(--ps-fs-xs);font-weight:700;color:var(--soft)}
+.scp1{font-family:var(--ps-num);font-weight:700;color:var(--text)}
+.fm{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 4px;margin-left:3px;border-radius:6px;font-size:var(--ps-fs-xs);font-weight:700;
+  font-variant-numeric:tabular-nums;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+.fm.g{background:rgba(var(--ps-green-rgb),.18);border-color:rgba(var(--ps-green-rgb),.6);color:var(--accent)}
+.fm.sub{opacity:.6}
+.scmore{margin-top:8px}
+.scempty{padding:18px;text-align:center;color:var(--muted);font-size:var(--ps-fs-sm)}
+
+footer{color:var(--muted);font-size:var(--ps-fs-xs);margin-top:26px;border-top:1px solid var(--line-soft);padding-top:16px;line-height:1.65}
+
+/* touch screens: 44px taps for this page's own controls */
+@media (pointer:coarse){
+  .sclgs .chip,.scmore,.linkbtn,.pkfilters input,#pkmore,#pkall,#pk_reset{min-height:var(--ps-tap)}
+  .scpn .linkbtn{min-height:0;position:relative}
+  .scpn .linkbtn::before{content:"";position:absolute;left:0;right:0;top:50%;height:var(--ps-tap);transform:translateY(-50%)}
+  .edgetbl th{padding-top:14px;padding-bottom:14px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<link rel="stylesheet" href="app.css?v=20261203a">
+<script src="app.js?v=20261208a"></script>
+<script src="/christmas.js?v=20261129a"></script>
+
+<header class="apptop">
+  <div class="apptop-in">
+    <a class="brand" href="./" aria-label="Prop Streak Lab home"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f2038"/><path d="M32,6 Q32,32 54,32 Q32,32 32,58 Q32,32 10,32 Q32,32 32,6 Z" fill="#22d07f"/></svg><b>Prop <i>Streak</i> Lab</b></a>
+    <nav class="sportnav" aria-label="Sports">
+      <a href="./nfl.html">🏈 NFL</a>
+      <a href="./nba.html">🏀 NBA</a>
+      <a href="./nhl.html">🏒 NHL</a>
+      <a href="./mlb.html">⚾ MLB</a>
+      <a href="./tennis.html">🎾 Tennis</a>
+      <a href="./soccer.html" aria-current="page">⚽ Soccer</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap app">
+  <section class="apphero">
+    <h1>Who <i>scores</i> tonight.</h1>
+    <p class="lede">The model's chance for every starter to score (1+, 2+ and 3+ goals) in the Champions League, Europe's top leagues and MLS, priced against the goal markets on Polymarket and Kalshi, with every pick graded in public.</p>
+      <div id="pstrust" class="pstrust" hidden></div>
+  </section>
+
+  <section class="sctest" id="undertest" aria-label="Soccer is under test">
+    <h2>🧪 Soccer is under test <span class="tbadge2">New · Dec 8, 2026</span></h2>
+    <p>Soccer was added on <b>December 8, 2026</b>. Before adding it we tested the model on Kalshi's prices at kickoff for about <b>8,400 goal markets from August to December 2026</b>, and the result was humbling: <span class="neg">the market beat the model</span>. <span class="neg">Every rule that bought "Yes" (a player to score) lost money.</span></p>
+    <p>The only rule that made money in both halves of those dates was <b>buying "No" on a player scoring 3+ goals</b>: <span class="pos">+1.2%</span> after Kalshi's fee (90% range +0.7% to +1.7%, 494 bets). That is the whole <b>Value</b> list. It pays very little per pick, because those prices are usually <b>96¢ to 99¢</b>: one hat-trick wipes out the profit of dozens of wins. Everything else is priced and graded in Past picks, wins and losses, so you can see how it does on real picks.</p>
+    <div class="screc" id="screc"></div>
+  </section>
+
+  <section id="valueweekbar" class="scoreboard" hidden aria-label="How Value spots have done"></section>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="week" aria-selected="true">📅 Today</button>
+    <button class="tab" role="tab" data-tab="past" aria-selected="false">📒 Past picks</button>
+  </div>
+
+<div id="page-week">
+  <div id="gamestrip" class="gamestrip" hidden></div>
+  <div id="fltbar" hidden></div>
+  <div class="panel" id="valuepanel" hidden>
+    <div class="mkthead"><h2>⚡ Value spots</h2><span class="mktmuted">No on 3+ goals, bid-ask 5¢ or tighter, $25+ offered</span><span class="mktmuted" id="recV"></span></div>
+    <details class="valrules">
+      <summary class="vrhead">What counts as a soccer value spot: all three rules have to be true</summary>
+      <ol class="vrlist">
+        <li><span class="vrnum">1</span><span><b>It's "No" on the player scoring 3+ goals</b> (shown as Under 2.5 goals). <span class="vrwhy">The only rule that made money in both halves of the backtest. Every "Yes" rule lost.</span></span></li>
+        <li><span class="vrnum">2</span><span><b>The exchange's bid-ask spread is 5¢ or tighter.</b> <span class="vrwhy">A wide spread means a thin, stale market; the backtest only counted tight ones.</span></span></li>
+        <li><span class="vrnum">3</span><span><b>$25+ is offered within 2¢ of the price.</b> <span class="vrwhy">The price you could actually get, the cheaper of Polymarket and Kalshi, as on every sport page.</span></span></li>
+      </ol>
+      <div class="vrfoot">Backtest: Kalshi prices at kickoff on about 8,400 goal markets, August to December 2026: <b>+1.2% after Kalshi's fee</b> (90% range +0.7% to +1.7%, 494 bets). That is a thin edge at 96-99¢ prices, so one loss costs about as much as 30 wins pay. Small and unproven on our own picks: the record above keeps score.</div>
+    </details>
+    <div id="valuebody"></div>
+  </div>
+  <div class="panel" id="edgepanel">
+    <div class="mkthead">
+      <h2>🔒 Top 25 Surest<button type="button" class="qhelp hq" data-help="surest" aria-expanded="false" aria-label="What is Top 25 Surest?"><span class="qi" aria-hidden="true">?</span></button></h2>
+      <button id="edgescan" class="btn" type="button">Scan the board</button>
+      <span id="edgestatus" class="mktmuted"></span>
+      <span class="mktmuted" id="recT"></span>
+    </div>
+    <div id="edgebody"></div>
+  </div>
+  <div class="panel" id="matchpanel">
+    <div class="mkthead"><h2>⚽ Matches</h2><span class="mktmuted" id="matchcount"></span></div>
+    <div class="sclgs" id="lgchips" role="group" aria-label="League"></div>
+    <div id="matchbody"></div>
+  </div>
+  <div class="panel" id="rulespanel">
+    <div class="mkthead"><h2>📏 How soccer picks work</h2></div>
+    <ul class="scrules">
+      <li><b>Only starters are priced.</b> Both exchanges list goal markets about an hour before kickoff, once the lineups are out. Before that, each match shows the team's last starting XI as a <b>Probable XI</b>, with the model's chances but no prices.</li>
+      <li><b>Picks lock 30 minutes before kickoff.</b> From then on a pick's list, chance and price stay as published, and it's graded at that price.</li>
+      <li><b>A player who doesn't start is void.</b> Both exchanges settle him at the last fair price, so his picks count neither way.</li>
+      <li><b>Goals in extra time count; penalty shootouts and own goals don't.</b> The same as the exchanges settle it.</li>
+      <li><b>Top 25 Surest:</b> up to 25 sides the model gives 90%+ with $25+ offered on Polymarket or Kalshi, one side per player per match.</li>
+    </ul>
+  </div>
+</div>
+
+<div id="tab-picks" hidden>
+  <div class="panel">
+    <div class="mkthead"><h2>📒 Past picks — how they held up</h2><span class="mktmuted" id="pkstatus"></span></div>
+    <p class="mktnote">Every side Polymarket or Kalshi prices for a starter (1+, 2+ and 3+ goals, Yes and No) is recorded live before kickoff with the model's chance, tagged Top 25 Surest / Value where it qualified, and graded from the final. A player who didn't start is void. Filter by anything below.</p>
+    <div id="pklock"></div>
+    <div class="pkfilters" id="pkfilters"></div>
+    <div id="pksummary"></div>
+  </div>
+  <div class="twocol">
+    <div class="panel">
+      <h2>Calibration</h2>
+      <p class="hint">When the model said X%, how often did it hit? Bars should match the dotted diagonal.</p>
+      <div class="chartwrap"><svg id="calchart" viewBox="0 0 520 240" preserveAspectRatio="xMidYMid meet" role="img" aria-label="calibration chart"></svg></div>
+      <div class="chartwrap"><table class="caltbl" id="caltbl"></table></div>
+    </div>
+    <div class="panel">
+      <h2>By week</h2>
+      <p class="hint">Hit rate of the filtered picks, week by week (Monday to Sunday; bar label = picks graded).</p>
+      <div class="chartwrap"><svg id="wkchart" viewBox="0 0 520 240" preserveAspectRatio="xMidYMid meet" role="img" aria-label="hit rate by week"></svg></div>
+      <div id="wkempty" class="mktnote" hidden>No graded picks match these filters yet.</div>
+    </div>
+  </div>
+  <div class="panel" id="pfpanel" hidden>
+    <h2>Profit — if you'd bet 1 unit on every pick</h2>
+    <p class="hint">Running units for the filtered picks that had a recorded market price, staking 1 unit on each at the price you'd have paid, before fees. A win at 97¢ returns +0.03u; a loss is −1u. Picks with no market price aren't counted here.</p>
+    <div class="chartwrap"><svg id="pfchart" viewBox="0 0 520 240" preserveAspectRatio="xMidYMid meet" role="img" aria-label="cumulative units won"></svg></div>
+    <div id="pfempty" class="mktnote" hidden>No priced, graded picks match these filters yet.</div>
+    <div id="pfnote" class="mktnote" hidden></div>
+  </div>
+  <div class="panel">
+    <h2>Breakdown</h2>
+    <p class="hint">Record by list and by market for the current filters (the list filter itself is ignored in the first table so every list shows).</p>
+    <div class="twocol" style="margin-bottom:0">
+      <div class="chartwrap"><table class="caltbl" id="bylist"></table></div>
+      <div class="chartwrap"><table class="caltbl" id="byprop"></table></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="mkthead"><h2>Picks</h2><span class="mktmuted" id="pkcount"></span></div>
+    <p class="mktnote">
+      <span class="listchip T">T</span> = Top 25 Surest: up to 25 sides with a 90%+ model chance and $25+ offered on Polymarket or Kalshi, one per player per match ·
+      <span class="listchip V">V</span> = Value: No on 3+ goals, bid-ask 5¢ or tighter, $25+ offered
+    </p>
+    <div class="chartwrap"><table class="edgetbl" id="pktbl"></table></div>
+    <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button id="pkmore" class="btn ghost" type="button" hidden>Show more</button><button id="pkall" class="btn ghost" type="button" hidden>Show all</button><span class="mktmuted" id="pkcountb"></span></div>
+  </div>
+</div>
+
+  <footer style="text-align:center">
+    Prop Streak Lab · model estimates for entertainment, not betting advice · <a href="./">Home</a> · <a href="./nfl.html">NFL</a> · <a href="./nba.html">NBA</a> · <a href="./nhl.html">NHL</a> · <a href="./mlb.html">MLB</a> · <a href="./tennis.html">Tennis</a> · ⚽ Soccer<br>
+    <span style="display:inline-block;margin-top:10px"><a href="players/">Players</a> · <a href="arbitrage.html">Arbitrage</a> · <a href="record.html">Record</a> · <a href="methodology.html">How the model works</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms &amp; Conditions</a> · <a href="cookies.html">Cookies Policy</a> · <a href="mailto:info@propstreaklab.com">Contact</a> · <a href="games/">Games</a> · <a href="best/">Best props</a> · <a href="guides/">Guides</a></span><br>
+    <span style="display:inline-block;margin-top:6px">Informational and entertainment use only. Not affiliated with or endorsed by any league, club or player, Polymarket or Kalshi. © 2026 Prop Streak Lab.</span><br>
+    <span style="display:inline-block;margin-top:6px">Data accuracy: lineups, results, schedules and prices come from third-party sources (ESPN, Polymarket, Kalshi) and may be delayed, incomplete, or occasionally wrong. Model outputs are estimates, not guarantees. Verify independently before relying on anything here.</span><br>
+    <span style="display:inline-block;margin-top:6px">For adults, 18+. If gambling stops being fun, stop. Call 1-800-522-4700 (US, National Problem Gambling Helpline) or visit <a href="https://www.ncpgambling.org" rel="noopener" target="_blank">ncpgambling.org</a>. Prop Streak Lab does not accept bets or facilitate wagering.</span>
+  </footer>
+</div>
+
+<style>
+.pslcookie{position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:var(--ps-surface);border:1px solid var(--ps-line);border-radius:12px;box-shadow:0 18px 44px rgba(0,0,0,.5);max-width:720px;margin:0 auto}
+.pslcookie-in{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px}
+.pslcookie p{margin:0;font-size:13px;color:var(--ps-soft);line-height:1.5;flex:1;min-width:230px;text-align:left}
+.pslcookie a{color:var(--ps-green)}
+.pslcookie button{background:var(--ps-green);color:var(--ps-green-ink);border:0;border-radius:8px;font-weight:700;padding:9px 18px;cursor:pointer;font-family:inherit;font-size:14px}
+.pslcookie button:hover{filter:brightness(1.08)}
+</style>
+<div id="pslcookie" class="pslcookie" role="region" aria-label="Privacy notice" hidden>
+  <div class="pslcookie-in">
+    <p>We use only <b>essential local storage</b> for your preferences and <b>cookieless, privacy-friendly analytics</b> — no ads, no cross-site tracking. <a href="cookies.html">Cookie Policy</a> · <a href="privacy.html">Privacy</a></p>
+    <button id="pslcookieok" type="button">Got it</button>
+  </div>
+</div>
+<script>
+(function(){var K='psl_notice_ok';try{if(localStorage.getItem(K)==='1')return;}catch(e){}
+var el=document.getElementById('pslcookie');if(!el)return;el.hidden=false;
+var ok=document.getElementById('pslcookieok');if(ok)ok.onclick=function(){el.hidden=true;try{localStorage.setItem(K,'1');}catch(e){}};})();
+</script>
+
+<script>
+const DB = __SOCCERDATA__;
+const SPORT_NAME = 'Soccer', SPORT_KEY = 'soccer', TIPOFF = 'kickoff';
+const LOCK_MIN = (DB.model && DB.model.lockMin) || 30;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s||'').toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'');
+const pct = p => p == null ? '—' : (p > 0 && p < 0.01) ? '<1%' : (p < 1 && p > 0.99) ? '>99%' : Math.round(p * 100) + '%';
+const cents = p => p == null ? '—' : Math.round(p * 100) + '¢';
+const MATCHES = Array.isArray(DB.matches) ? DB.matches : [];
+const MATCH_BY = new Map(MATCHES.map(m => [String(m.mid), m]));
+const LEAGUES = DB.leagues || {};
+// mid|pid -> the player's row on his match card (p1/p2/p3, xm, rate, f = last 5 [minutes, goals])
+const XI = new Map();
+MATCHES.forEach(m => (m.players || []).forEach(p => XI.set(String(m.mid) + '|' + String(p.id), p)));
+// The markets, as every page's STATS list (build_today.py reads the labels from here).
+const STATS = [{key:'g', label:'goals'}];
+function statLabel(k){ const s = STATS.find(x => x.key === k); return s ? s.label : k; }
+let LEAGUE = 'all';
+function leagueOk(lg){ return LEAGUE === 'all' || lg === LEAGUE; }
+function leagueName(lg){ return LEAGUES[lg] || lg || ''; }
+
+function dlabel(iso){ if(!iso) return ''; const d = new Date(iso + 'T12:00:00'); if(!isFinite(d.getTime())) return iso;
+  return d.toLocaleDateString('en-US', {month:'short', day:'numeric'}); }
+function startText(s){ const t = Date.parse(s); if(!isFinite(t)) return '';
+  return new Date(t).toLocaleString(undefined, {weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit', timeZoneName:'short'}); }
+function matchLabel(m){ return m ? (m.home.abbr || m.home.name) + ' v ' + (m.away.abbr || m.away.name) : ''; }
+function pickMatchLabel(p){ const m = MATCH_BY.get(String(p.mid)); return m ? matchLabel(m) : (p.ha === 'away' ? p.opp + ' v ' + p.team : p.team + ' v ' + p.opp); }
+
+// ---- the bet in words: line 0.5/1.5/2.5 = 1+/2+/3+ goals; over = Yes, under = No ----
+function rungOf(line){ return Math.round(+line + 0.5); }
+function betOf(p){
+  const n = rungOf(p.line), under = p.side === 'under';
+  const what = under ? (n === 1 ? 'not to score' : 'No on ' + n + '+') : (n === 1 ? 'to score' : 'Yes on ' + n + '+');
+  return {side: under ? 'under' : 'over', line: String(+p.line), text: 'goals (' + what + ')'};
+}
+function betText(p){ const b = betOf(p); return (b.side === 'under' ? 'Under ' : 'Over ') + b.line + ' ' + b.text; }
+function marketKey(p){ return rungOf(p.line) + '|' + (p.side === 'under' ? 'under' : 'over'); }
+const MARKETS = [['1|over','To score (Yes on 1+)'],['1|under','Not to score (No on 1+)'],['2|over','Yes on 2+ goals'],['2|under','No on 2+ goals'],['3|over','Yes on 3+ goals'],['3|under','No on 3+ goals']];
+// his last 5 games' goals, for the spark bars
+function formOf(p){ const x = XI.get(String(p.mid) + '|' + String(p.pid)); return x && Array.isArray(x.f) ? x.f.map(r => +r[1]) : []; }
+
+// ---- picks: soccer_picks_recent.json first (pending + latest results), the full file when Past opens ----
+let PICKS = null, PICKS_FULL = false, fullPicksLoading = false;
+// A thin-market rule-out: it would have made a list but had under $25 offered near its price on both
+// exchanges, so it was never recommended and Past picks leaves it out (as PS.thinOut on the other pages).
+function thinOut(p){ if(!p || !p.th || p.lists || p.price == null || p.prob == null) return false;
+  const value = +p.line === 2.5 && p.side === 'under' && p.sp != null && p.sp <= 0.05;
+  return value || p.prob >= 0.90; }
+function setPicks(d, full){
+  if(!full && PICKS_FULL) return;
+  if(!d || !Array.isArray(d.picks) || !Array.isArray(d.cols)){ PICKS = PICKS || []; }
+  else { const cols = d.cols; PICKS = d.picks.map(row => PS.capPick(Object.fromEntries(cols.map((c, i) => [c, row[i]])))).filter(p => !thinOut(p)); }
+  if(full) PICKS_FULL = true;
+  renderPickViews();
+}
+function loadPicks(){
+  if(PICKS_FULL){ PICKS_FULL = false; loadFullPicks(); return; }
+  fetch('./soccer_picks_recent.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : Promise.reject()).then(d => setPicks(d, false))
+    .catch(() => loadFullPicks());
+}
+function loadFullPicks(){ if(PICKS_FULL || fullPicksLoading) return; fullPicksLoading = true;
+  fetch('./soccer_picks.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : null).then(d => setPicks(d, true))
+    .catch(() => { PICKS = PICKS || []; PICKS_FULL = true; renderPickViews(); }).finally(() => { fullPicksLoading = false; });
+}
+function pickStarted(p){ const t = p.start ? Date.parse(p.start) : NaN; return isFinite(t) ? t <= Date.now() : false; }
+function upcomingPicks(){ return (PICKS || []).filter(p => p.res == null && !pickStarted(p)); }
+function awaitingGrade(p){ return p.res == null && pickStarted(p); }
+function renderPickViews(){ updateFilterOptions(); renderGames(); renderValueWeek(); renderEdges(); renderValue(); renderMatches(); renderPast(); }
+
+// ---- locks: soccer picks lock 30 minutes before kickoff (build_soccer.py LOCK_MIN) ----
+function lockAt(lk){ const t = Date.parse(lk); return isFinite(t) ? ' at ' + new Date(t).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) : ''; }
+function lockRibbon(lk){
+  return `<div class="lockribbon" title="${esc('Locked' + lockAt(lk) + ': kickoff is within ' + LOCK_MIN + ' minutes, so this pick is final.')}"><b>🔒 Locked</b><span>Kickoff soon · final pick</span></div>`; }
+function lockBadge(lk){
+  return `<span class="lockbadge" title="${esc('Locked' + lockAt(lk) + ': kickoff is within ' + LOCK_MIN + ' minutes, so its list, chance and price won’t change again.')}">🔒 Locked</span>`; }
+function lockNote(anyLocked){
+  return `<details class="mktnote locknote"${anyLocked ? ' open' : ''}><summary><span class="lockbadge">🔒 ${anyLocked ? 'Locked' : 'Lock rule'}</span><span>${anyLocked ? 'Locked picks are final.' : 'Picks lock ' + LOCK_MIN + ' minutes before kickoff.'} <u>When and why</u></span></summary><div>` +
+    `<p><b>When:</b> a pick locks once kickoff is within ${LOCK_MIN} minutes. The exchanges only list goal markets about an hour before kickoff, once the lineups are out, so the window is short.</p>` +
+    `<p><b>What stops changing:</b> whether it’s on Top 25 or Value, the model’s chance, and its price. No new picks are added for that match.</p>` +
+    `<p><b>Why:</b> so the record shows exactly what you saw before the match, graded at its locked price.</p></div></details>`; }
+
+// ---- pick cards (Top 25 Surest, Value spots): the same cards as every sport page ----
+function normPick(p){ const px = p.price == null ? null : p.price;
+  return {pid:p.pid, mid:p.mid, gid:p.gid, lg:p.lg, name:p.player, team:p.team || '', opp:p.opp || '', sk:p.stat || 'g', statText:statLabel(p.stat),
+    bet:betOf(p), raw:p, line:p.line, side:p.side || 'over', prob:p.prob, price:px, pp:p.pp, kp:p.kp, vn:p.vn || (px == null ? null : 'P'),
+    pd:p.pd, kd:p.kd, px0:p.px0 == null ? null : p.px0, lk:p.lk || null, start:p.start,
+    lists:p.lists || '', edge:(px == null || p.prob == null) ? null : p.prob - px}; }
+function listRows(tag){ return upcomingPicks().filter(p => (p.lists || '').includes(tag) && p.prob != null && leagueOk(p.lg)).map(normPick); }
+
+// ---- Filter bar (PS.filterBar) over Value and Top 25, and the game strip over the match cards too ----
+let FLT = null;
+function fltRow(r){ return {gid:String(r.mid), sk:r.sk, side:r.side, price:r.price, pid:r.pid, sport:SPORT_KEY}; }
+function fltRows(rows){ return FLT ? rows.filter(r => FLT.test(fltRow(r))) : rows; }
+function fltOn(){ if(!FLT) return false; const f = FLT.get(); return !!(f.game || f.stat || f.side || f.band || f.star); }
+function fltGame(){ return FLT ? FLT.get().game : ''; }
+function fltNote(n, what){ return `<p class="mktnote">None of the ${n} ${what} match your filter. <button type="button" class="linkbtn" data-fclear="1">Clear the filter</button></p>`; }
+function fltShown(n, of){ return fltOn() ? `<p class="mktnote" style="margin-top:8px">Filtered: <b>${n}</b> of ${of} shown. <button type="button" class="linkbtn" data-fclear="1">Clear the filter</button></p>` : ''; }
+function wireFltClear(el){ el.querySelectorAll('[data-fclear]').forEach(b => b.onclick = () => { if(FLT) FLT.clear(); }); }
+function shownMatches(){ return MATCHES.filter(m => leagueOk(m.lg)); }
+function updateFilterOptions(){ const wrap = $('fltbar'); if(!wrap || !FLT) return;
+  const up = PICKS === null ? [] : upcomingPicks().filter(p => p.prob != null && leagueOk(p.lg));
+  wrap.hidden = !up.length;   // nothing priced yet (lineups not out): no bar
+  // every match is an option, so a game picked on the strip before its prices are out stays picked
+  FLT.setOptions({games:shownMatches().map(m => [String(m.mid), matchLabel(m)]), stats:STATS.map(s => [s.key, s.label])});
+}
+FLT = PS.filterBar($('fltbar'), {key:SPORT_KEY, options:{games:[], stats:[]}, onChange:() => { renderEdges(); renderValue(); renderGames(); renderMatches(); }});
+// ---- The games strip (PS.gameStrip, the same on every sport page): one chip per match in the next two days;
+// a tap sets the filter bar's game and a second tap clears it. ----
+function renderGames(){ const el = $('gamestrip'); if(!el) return;
+  const up = PICKS === null ? [] : upcomingPicks().filter(p => p.prob != null);
+  const games = shownMatches().filter(m => m.state === 'pre' || m.state == null).map(m => {
+    const mine = up.filter(p => String(p.mid) === String(m.mid));
+    return {key:String(m.mid), label:matchLabel(m), start:m.start, n:mine.length, listed:mine.filter(p => /[TV]/.test(p.lists || '')).length}; });
+  PS.gameStrip(el, {games, label:'Matches', current:fltGame(),
+    onPick:k => { if(!FLT) return; const f = FLT.get(); f.game = k; FLT.set(f); }});
+}
+// The Value record banner at the top (PS.valueBanner, the same on every sport page).
+function renderValueWeek(){
+  const R = DB.record || {};
+  PS.valueBanner($('valueweekbar'), {r:R.V, season:'since Dec 8', rule:'No on 3+ goals, bid-ask 5¢ or tighter, $25+ offered',
+    live:PICKS ? upcomingPicks().filter(p => (p.lists || '').includes('V')).length : 0, onRecord:() => showTab('past'),
+    onLive:() => { showTab('week'); const p = $('valuepanel'); if(p) p.scrollIntoView({behavior:'smooth'}); }});
+}
+// The record line inside the "under test" box: every list, losses in red.
+function renderTestRecord(){ const el = $('screc'); if(!el) return;
+  const R = DB.record || {}, rows = [['V','Value'],['T','Top 25 Surest'],['A','Every graded pick']];
+  const u = x => `<b class="${x >= 0 ? 'pos' : 'neg'}">${x >= 0 ? '+' : '−'}${Math.abs(+x || 0).toFixed(1)}u</b>`;
+  const parts = rows.filter(([k]) => R[k] && R[k].n).map(([k, name]) => { const r = R[k];
+    return `<span>${esc(name)}: <b>${r.hit}/${r.n}</b> hit (${Math.round(100 * r.hit / r.n)}%)${r.priced ? ' · ' + u(r.units) + ' on ' + r.priced + ' priced' : ''}</span>`; });
+  el.innerHTML = parts.length ? parts.join('') : `<span>Our own record: nothing graded yet. The first picks are graded after their matches; every one shows here and in <a href="#past" data-tab-go="past">Past picks</a>.</span>`;
+}
+
+let edgeSort = {key:'prob', dir:-1}, valueSort = {key:'start', dir:1};
+function sortRows(rows, key, dir){ return [...rows].sort((a, b) => {
+  if(key === 'start') return dir * (String(a.start || '').localeCompare(String(b.start || '')));
+  if(key === 'name') return dir * (String(a.name).localeCompare(String(b.name)));
+  return dir * (((a[key] == null ? -Infinity : a[key]) - (b[key] == null ? -Infinity : b[key]))); }); }
+function isThin(r){ return r.vn !== 'K' && r.pd != null && r.pd < 25; }
+function priceCell(r){
+  if(r.price == null) return `<span class="pmdim" title="Neither Polymarket nor Kalshi lists this exact market right now">no market yet</span>`;
+  if(isThin(r)) return PS.thinPrice() + PS.venues(r.pp, r.kp, r.vn, true, r.kd != null && r.kd < 25);
+  const signed = v => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v * 100));
+  const cls = r.edge == null ? '' : r.edge >= 0.04 ? 'pos' : r.edge <= -0.04 ? 'neg' : '';
+  return `<span class="pmpx ${cls}">${Math.round(r.price * 100)}¢</span> <span class="rng">${r.edge == null ? '' : '<span class="edgebit">' + signed(r.edge) + ' edge · </span>'}${(1 / r.price).toFixed(2)}×</span>` +
+    PS.pxMove(r.px0, r.price) + PS.venues(r.pp, r.kp, r.vn, r.pd != null && r.pd < 25, r.kd != null && r.kd < 25); }
+const initials = n => { const w = String(n || '').trim().split(/\s+/); return ((w[0] || '')[0] || '') + (w.length > 1 ? (w[w.length - 1][0] || '') : ''); };
+const SORTS = [['prob','Chance'],['edge','Edge'],['price','Price'],['start','Kickoff'],['name','Player']];
+function pickTable(rows, sort, fair){
+  const pills = SORTS.map(([k, l]) => `<button type="button" class="sortpill" data-k="${k}" aria-pressed="${sort.key === k}">${l}${sort.key === k ? (sort.dir > 0 ? ' ↑' : ' ↓') : ''}</button>`).join('');
+  let h = `<div class="sortbar"><span class="sortlab">Sort</span>${pills}</div><div class="pickgrid">`;
+  rows.forEach((r, idx) => {
+    const fpx = r.price, fp = fair && fpx != null ? PS.fairOf(r.prob, fpx) : r.prob;
+    const tier = fp >= 0.9 ? 'hi' : fp >= 0.7 ? 'mid' : 'lo', vals = formOf(r);
+    h += `<article class="pickcard ${tier}${r.lk ? ' locked' : ''}" style="${PS.teamVars(SPORT_KEY, r.team)}">` + (r.lk ? lockRibbon(r.lk) : '') +
+      `<div class="pc-top"><span class="av">${esc(initials(r.name))}</span>` +
+        `<div class="pc-who"><b>${esc(r.name)}</b><span><span class="tbadge">${esc(r.team)}</span>vs ${esc(r.opp)} · ${esc(leagueName(r.lg))}</span>${r.start ? PS.gameTime(r.start) : ''}</div>` +
+        PS.probRing(r.prob, {fair, price:fpx, title:leagueName(r.lg)}) + `</div>` +
+      `<div class="pc-bet"><span class="leantag ${esc(r.bet.side)}">${esc(r.bet.side)}</span><b>${esc(r.bet.line)}</b><span>${esc(r.bet.text)}</span>${vals.length >= 3 ? PS.spark(vals, r.line, r.side) : ''}</div>` +
+      `<div class="pc-foot"><span class="pc-price livecell">${priceCell(r)}</span>${r.lk ? lockBadge(r.lk) : ''}${PS.starBtn(SPORT_KEY, {pid:r.pid, name:r.name, team:r.team})}<button class="edgeload" type="button" data-i="${idx}">Details</button></div>` +
+    `</article>`;
+  });
+  return h + `</div>` + lockNote(rows.some(r => r.lk)); }
+// The reasons on a pick's details sheet (trusted markup, data escaped).
+function whyOf(r){
+  const p = r.raw, x = XI.get(String(p.mid) + '|' + String(p.pid)), m = MATCH_BY.get(String(p.mid)), out = [];
+  if(x && x.rate != null) out.push(`Scores about <b>${(+x.rate).toFixed(2)} goals per 90 minutes</b> (the model's rate, blended with his shots on target and shrunk toward his position).`);
+  if(x && x.xm) out.push(`Expected to play about <b>${esc(x.xm)} minutes</b>.`);
+  if(x && Array.isArray(x.f) && x.f.length){ const g = x.f.reduce((a, f) => a + (+f[1] || 0), 0); out.push(`<b>${g} goal${g === 1 ? '' : 's'}</b> in his last ${x.f.length} games.`); }
+  if(m && Array.isArray(m.xg)){ const mine = p.ha === 'away' ? m.xg[1] : m.xg[0]; out.push(`The model expects his team to score about <b>${(+mine).toFixed(1)}</b> goals.`); }
+  if(p.prob != null && r.price != null){ const a = Math.round(p.prob * 100), c = Math.round(r.price * 100), d = a - c;
+    out.push(d >= 3 ? `The model gives it <b>${a}%</b> and the market price is <b>${c}¢</b>: the model rates it ${d} points higher. In the backtest the market was the better guide, so treat that gap with caution.`
+           : d <= -3 ? `The model gives it <b>${a}%</b> but the market price is <b>${c}¢</b>: the market rates it higher.`
+           : `The model gives it <b>${a}%</b>, about the same as the market price (${c}¢).`); }
+  return out;
+}
+function goToMatch(mid){ showTab('week'); const el = $('m-' + mid); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
+function openPickSheet(r){
+  PS.pickSheet({name:r.name, team:r.team, sport:SPORT_KEY, vs:'vs ' + r.opp, when:leagueName(r.lg), prob:r.prob, side:r.bet.side, line:r.bet.line, statText:r.bet.text,
+    price:isThin(r) ? null : r.price, vn:r.vn, live:false, listed:r.lists.includes('V'), why:whyOf(r),
+    watch:{on:PS.watch.has(SPORT_KEY, r.pid), toggle:() => PS.watch.toggle({sport:SPORT_KEY, pid:r.pid, name:r.name, team:r.team})},
+    links:PS.exchangeUrls(DB.links, r.raw.gid, 'g'),   // the match's Polymarket US event and the Kalshi goals event
+    vals:formOf(r), onOpen:() => goToMatch(r.mid)});
+}
+function wireTable(el, rows, sort, rerender){
+  el.querySelectorAll('.edgeload').forEach(b => b.onclick = () => openPickSheet(rows[+b.dataset.i]));
+  el.querySelectorAll('.pickcard').forEach(c => { const b = c.querySelector('.edgeload'); if(!b) return; c.classList.add('tappable');
+    c.onclick = e => { if(e.target.closest('button,a,summary')) return; b.click(); }; });
+  el.querySelectorAll('.sortpill').forEach(t => t.onclick = () => { const k = t.dataset.k;
+    if(sort.key === k) sort.dir *= -1; else { sort.key = k; sort.dir = ['name','start'].includes(k) ? 1 : -1; }
+    rerender(); }); }
+// Empty states: why a list has nothing yet.
+function waitNote(what){
+  if(!shownMatches().length) return `<p class="mktnote">No ${LEAGUE === 'all' ? '' : esc(leagueName(LEAGUE)) + ' '}matches in the next two days, so ${what} is empty. It fills once the next matchday's lineups are out.</p>`;
+  return `<p class="mktnote">${what} fills about an hour before each kickoff: that's when the lineups come out and Polymarket and Kalshi list the goal markets. Until then the match cards below show the model's chances for each team's probable XI.</p>`; }
+function updateBoardStatus(){ const st = $('edgestatus'); if(!st) return;
+  const up = upcomingPicks().filter(p => p.prob != null && leagueOk(p.lg)); if(!up.length){ st.textContent = ''; return; }
+  const v = up.filter(p => (p.lists || '').includes('V')).length, ms = new Set(up.map(p => p.mid)).size;
+  st.textContent = `${up.length} sides priced · ${v} value · ${ms} match${ms === 1 ? '' : 'es'}`; }
+function renderEdges(){ const body = $('edgebody'); if(!body) return;
+  if(PICKS === null){ body.innerHTML = PS.skeleton(6); return; }
+  updateBoardStatus();
+  const all = listRows('T');
+  if(!all.length){ body.innerHTML = upcomingPicks().some(p => leagueOk(p.lg))
+      ? `<p class="mktnote">Nothing makes the list right now. A side needs a <b>90%+ model chance</b> <i>and</i> a <b>live Polymarket or Kalshi price</b> with $25+ offered. It refills as markets post and prices update (every 10 minutes).</p>`
+      : waitNote('The Top 25 Surest board'); return; }
+  const shown = fltRows(all), total = Math.min(all.length, 25);
+  if(!shown.length){ body.innerHTML = fltNote(total, 'Top 25 Surest picks'); wireFltClear(body); return; }
+  const rows = sortRows(shown, edgeSort.key, edgeSort.dir).slice(0, 25);
+  body.innerHTML = pickTable(rows, edgeSort) + fltShown(rows.length, total) +
+    `<p class="mktnote" style="margin-top:8px">Up to 25 sides the model gives a <b>90%+ chance</b> with a live Polymarket or Kalshi price and $25+ offered, one side per player per match, ranked by the model's chance${total < 25 ? ` (${total} right now)` : ''}. Most are "No" on 2+ or 3+ goals, so they pay little: one loss can cost what 10 to 30 wins pay. Recorded before ${TIPOFF} and graded in <b>Past picks</b>.</p>`;
+  wireTable(body, rows, edgeSort, renderEdges); wireFltClear(body); }
+function renderValue(){ const panel = $('valuepanel'), body = $('valuebody'); if(!panel || !body) return;
+  if(PICKS === null){ panel.hidden = true; return; }
+  panel.hidden = false;
+  const all = listRows('V');
+  if(!all.length){ body.innerHTML = upcomingPicks().some(p => leagueOk(p.lg))
+      ? `<p class="mktnote">No value spots right now. Every "No on 3+ goals" side is checked against the three rules above at its live price, and none clears them. It refills as prices move (every 10 minutes).</p>`
+      : waitNote('Value spots'); return; }
+  const shown = fltRows(all), total = all.length;
+  if(!shown.length){ body.innerHTML = fltNote(total, 'value spots'); wireFltClear(body); return; }
+  const rows = sortRows(shown, valueSort.key, valueSort.dir).slice(0, 60);
+  body.innerHTML = pickTable(rows, valueSort, true) + fltShown(rows.length, total) +
+    `<p class="mktnote" style="margin-top:8px"><b>${total}</b> "No on 3+ goals" side${total === 1 ? '' : 's'} clear all three rules at the recorded price. Each pays a few cents on the dollar; a single hat-trick costs a whole unit. Recorded before ${TIPOFF} and graded in <b>Past picks</b>. Backward-looking; not advice.</p>`;
+  wireTable(body, rows, valueSort, renderValue); wireFltClear(body);
+}
+
+// ---- match cards: league, kickoff, teams, expected goals, lineup status, every starter's chances ----
+const OPEN_XI = new Set();   // matches showing every player, not just the top 8
+const XI_SHOWN = 8;
+function scorePick(mid, pid){ return (PICKS || []).find(p => String(p.mid) === String(mid) && String(p.pid) === String(pid) && +p.line === 0.5 && p.side === 'over' && p.res == null); }
+function formChips(f){
+  if(!Array.isArray(f) || !f.length) return '<span class="mktmuted">—</span>';
+  return f.map(r => { const mins = +r[0] || 0, g = +r[1] || 0;
+    return `<span class="fm${g > 0 ? ' g' : ''}${mins < 45 ? ' sub' : ''}" title="${esc(mins + ' min, ' + g + ' goal' + (g === 1 ? '' : 's'))}">${g}</span>`; }).join(''); }
+function renderLeagueChips(){ const el = $('lgchips'); if(!el) return;
+  const lgs = [...new Set(MATCHES.map(m => m.lg))];
+  if(lgs.length < 2){ el.innerHTML = ''; el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = [['all', 'All leagues']].concat(lgs.map(lg => [lg, leagueName(lg)])).map(([k, l]) =>
+    `<button type="button" class="chip" data-lg="${esc(k)}" aria-pressed="${LEAGUE === k}">${esc(l)}</button>`).join('');
+}
+function renderMatches(){ const body = $('matchbody'); if(!body) return;
+  renderLeagueChips();
+  const g = fltGame();
+  let ms = shownMatches();
+  if(g) ms = ms.filter(m => String(m.mid) === g);
+  const n = shownMatches().length;
+  $('matchcount').textContent = n ? `${n} match${n > 1 ? 'es' : ''} in the next two days` : '';
+  if(!ms.length){ body.innerHTML = `<p class="scempty">No ${LEAGUE === 'all' ? '' : esc(leagueName(LEAGUE)) + ' '}matches in the next two days in the leagues we cover (Champions League, Europa League, Premier League, La Liga, Serie A, Bundesliga, Ligue 1, MLS).</p>`; return; }
+  body.innerHTML = (g ? `<p class="mktnote">Showing one match. <button type="button" class="linkbtn" data-fclear="1">Show every match</button></p>` : '') +
+    '<div class="scgrid">' + ms.map(m => {
+    const xg = Array.isArray(m.xg) ? m.xg : [null, null], tot = (+xg[0] || 0) + (+xg[1] || 0);
+    const homePct = tot > 0 ? Math.round(100 * (+xg[0] || 0) / tot) : 50;
+    const live = m.state === 'in', done = m.state === 'post';
+    const status = live ? '<span class="scbadge live">Live</span>' : done ? '<span class="scbadge">Final</span>' : m.locked ? '<span class="scbadge">🔒 Picks locked</span>' : '';
+    const lineup = m.confirmed ? '<span class="scbadge ok">Lineups confirmed</span>' : '<span class="scbadge prob">Probable XI</span>';
+    const players = Array.isArray(m.players) ? m.players : [];
+    const open = OPEN_XI.has(String(m.mid)), rows = open ? players : players.slice(0, XI_SHOWN);
+    const team = t => t === 'away' ? m.away : m.home;
+    const tbl = players.length ? `<div class="chartwrap"><table class="scptbl"><thead><tr><th>Team</th><th>Player</th><th title="The model's chance he scores at least once">To score</th>` +
+        `<th class="pro-only" title="Chance of 2+ goals">2+</th><th class="pro-only" title="Chance of 3+ goals">3+</th><th class="pro-only" title="Expected minutes">Min</th><th class="pro-only" title="Goals per 90 minutes, the model's rate">G/90</th>` +
+        `<th class="pro-only" title="The cheaper Yes price to score, with the exchange">Price</th><th title="Goals in his last 5 games, oldest first (faded: under 45 minutes)">Last 5</th></tr></thead><tbody>` +
+      rows.map(p => { const sp = scorePick(m.mid, p.id), px = sp && sp.price != null ? sp : null;
+        const nm = px ? `<button type="button" class="linkbtn" data-open="${esc(m.mid)}|${esc(p.id)}">${esc(p.n)}</button>` : esc(p.n);
+        return `<tr><td class="scab">${esc(team(p.t).abbr || '')}</td><td class="scpn">${nm}${p.pos ? `<small>${esc(p.pos)}</small>` : ''}</td>` +
+          `<td class="scp1 tnum">${pct(p.p1)}</td><td class="pro-only tnum">${pct(p.p2)}</td><td class="pro-only tnum">${pct(p.p3)}</td>` +
+          `<td class="pro-only tnum">${p.xm != null ? esc(p.xm) : '—'}</td><td class="pro-only tnum">${p.rate != null ? (+p.rate).toFixed(2) : '—'}</td>` +
+          `<td class="pro-only tnum">${px ? cents(px.price) + ' <span class="mktmuted">' + esc(PS.venueName(px.vn)) + '</span>' : '<span class="mktmuted">—</span>'}</td>` +
+          `<td>${formChips(p.f)}</td></tr>`; }).join('') + `</tbody></table></div>` +
+      (players.length > XI_SHOWN ? `<button type="button" class="btn ghost scmore" data-xi="${esc(m.mid)}">${open ? 'Show the top ' + XI_SHOWN : 'Show all ' + players.length + ' players'}</button>` : '')
+      : `<p class="scempty">No starter with enough history to price yet.</p>`;
+    return `<article class="scm${m.locked ? ' locked' : ''}" id="m-${esc(m.mid)}">` +
+      `<div class="scmeta"><span class="sclg">${esc(m.lgn || leagueName(m.lg))}</span><span>${esc(startText(m.start))}</span>${lineup}${status}</div>` +
+      `<div class="scteams"><div class="scteam"><b>${esc(m.home.name)}</b><span>Home · expected goals <b>${xg[0] != null ? (+xg[0]).toFixed(2) : '—'}</b></span></div>` +
+        `<span class="scvs">v</span><div class="scteam away"><b>${esc(m.away.name)}</b><span>Away · expected goals <b>${xg[1] != null ? (+xg[1]).toFixed(2) : '—'}</b></span></div></div>` +
+      `<div class="scxg" aria-hidden="true"><i style="width:${homePct}%"></i></div>` +
+      (m.confirmed ? '' : `<p class="scprobnote">Probable XI: each team's last starting lineup. The real lineups, and the Polymarket and Kalshi prices, come out about an hour before kickoff.</p>`) +
+      tbl + `</article>`;
+  }).join('') + '</div>';
+  wireFltClear(body);
+}
+
+// ---- Past picks: the same summary, charts, breakdown and table as every sport page ----
+const DISP = "Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+function cv(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+const LIST_NAME = {T:'Top 25 Surest', V:'Value'};
+const PK_DEFAULT = {list:'listed', lg:'', mk:'', pmin:'', pmax:'', res:'', q:''};
+const pkF = Object.assign({}, PK_DEFAULT);
+let pkSort = {key:'date', dir:-1}, pkShown = 150, pkBuiltFor = null;
+const PK_MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function weekOf(iso){ const t = Date.parse((iso || '') + 'T12:00:00Z'); if(!isFinite(t)) return '';
+  const d = new Date(t); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); }
+function weekLabel(w){ const d = new Date(w + 'T12:00:00Z'); return isFinite(d.getTime()) ? PK_MON[d.getUTCMonth()] + ' ' + d.getUTCDate() : w; }
+// 1 unit at the recorded price; a price that can't have been real (under 10¢, or 35¢+ off the first price) counts 0, as depth.real_price.
+function realPrice(p){ return p.price && p.price >= 0.10 && (p.px0 == null || Math.abs(p.price - p.px0) <= 0.35); }
+function unitsOf(p){ if(!realPrice(p)) return 0; return p.res === 'hit' ? 1 / p.price - 1 : p.res === 'miss' ? -1 : 0; }
+function renderPast(){ const st = $('pkstatus'); if(!st) return;
+  if(PICKS === null || !PICKS_FULL){ $('pksummary').innerHTML = '<p class="mktnote">Loading every past pick…</p>'; return; }
+  const nG = PICKS.filter(p => p.res === 'hit' || p.res === 'miss').length, nP = PICKS.filter(p => p.res == null).length;
+  st.textContent = `${PICKS.length.toLocaleString()} picks (${nG.toLocaleString()} graded, ${nP.toLocaleString()} pending)`;
+  const wait = PICKS.filter(awaitingGrade), wm = new Set(wait.map(p => p.mid)).size;
+  $('pklock').innerHTML = wait.length ? `<p class="mktnote">⏳ <b>${wait.length} pick${wait.length === 1 ? '' : 's'}</b> from ${wm} match${wm === 1 ? '' : 'es'} that ${wm === 1 ? 'has' : 'have'} kicked off ${wait.length === 1 ? 'is' : 'are'} locked in as recorded before ${TIPOFF}, graded once the final is in.</p>` : '';
+  if(pkBuiltFor !== PICKS){ buildPickFilters(); pkBuiltFor = PICKS; }
+  renderPicks();
+}
+function buildPickFilters(){
+  const wrap = $('pkfilters');
+  const lgs = [...new Set(PICKS.map(p => p.lg).filter(Boolean))].sort();
+  const sel = (id, label, opts) => `<div><label for="pk_${id}">${label}</label><select id="pk_${id}">${opts.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select></div>`;
+  const pctOpts = [['', 'Any']]; for(let i = 0; i <= 100; i += 5) pctOpts.push([String(i), i + '%']);
+  wrap.innerHTML =
+    sel('list', 'List', [['listed','Recommended (Top 25 Surest / Value)'],['T','Top 25 Surest'],['V','Value spots'],['all','All tracked sides']]) +
+    sel('lg', 'League', [['', 'All']].concat(lgs.map(l => [l, leagueName(l)]))) +
+    sel('mk', 'Market', [['', 'All']].concat(MARKETS)) +
+    sel('pmin', 'Model chance ≥', pctOpts) +
+    sel('pmax', 'Model chance ≤', pctOpts) +
+    sel('res', 'Result', [['', 'All'],['graded','Graded (hit/miss)'],['hit','Hit'],['miss','Miss'],['dnp','Void'],['pending','Pending']]) +
+    `<div><label for="pk_q">Player or team</label><input type="search" id="pk_q" placeholder="Search…"></div>` +
+    `<div><label>&nbsp;</label><button id="pk_reset" class="btn ghost" type="button" style="width:100%">Reset</button></div>`;
+  Object.keys(pkF).forEach(k => { const el = $('pk_' + k); if(!el) return;
+    el.value = pkF[k]; el.addEventListener(k === 'q' ? 'input' : 'change', () => { pkF[k] = el.value; pkShown = 150; renderPicks(); }); });
+  $('pk_reset').onclick = () => { Object.assign(pkF, PK_DEFAULT);
+    Object.keys(pkF).forEach(k => { const el = $('pk_' + k); if(el) el.value = pkF[k]; }); pkShown = 150; renderPicks(); };
+}
+function pkRows(ignoreList){
+  const f = pkF, q = norm(f.q);
+  return PICKS.filter(p => {
+    if(p.prob == null) return false;
+    if(!ignoreList){ if(f.list === 'listed'){ if(!p.lists) return false; } else if(f.list !== 'all' && !(p.lists || '').includes(f.list)) return false; }
+    if(f.lg && p.lg !== f.lg) return false;
+    if(f.mk && marketKey(p) !== f.mk) return false;
+    if(f.pmin || f.pmax){ const pc = Math.round(p.prob * 100); if(f.pmin && pc < +f.pmin) return false; if(f.pmax && pc > +f.pmax) return false; }
+    if(f.res){ if(f.res === 'pending'){ if(p.res != null) return false; } else if(f.res === 'graded'){ if(p.res !== 'hit' && p.res !== 'miss') return false; } else if(p.res !== f.res) return false; }
+    if(q && !norm(p.player).includes(q) && !norm(p.team).includes(q) && !norm(p.opp).includes(q)) return false;
+    return true;
+  });
+}
+function renderPicks(){
+  const rows = pkRows(), graded = rows.filter(p => p.res === 'hit' || p.res === 'miss');
+  const hits = graded.filter(p => p.res === 'hit').length, pending = rows.filter(p => p.res == null).length, voids = rows.filter(p => p.res === 'dnp').length;
+  const avgPred = graded.length ? graded.reduce((a, p) => a + p.prob, 0) / graded.length : null;
+  const priced = graded.filter(realPrice), units = priced.reduce((a, p) => a + unitsOf(p), 0), roi = priced.length ? units / priced.length * 100 : null;
+  const showProfit = priced.length > 0;
+  $('pksummary').innerHTML = `<div class="parlaysum">` +
+    `<div><div class="lab">Graded</div><div class="big">${graded.length.toLocaleString()}</div><div class="sub">${voids} void · ${pending} pending</div></div>` +
+    `<div><div class="lab">Hit rate</div><div class="big">${graded.length ? Math.round(100 * hits / graded.length) + '%' : '—'}</div><div class="sub">${hits} of ${graded.length}</div></div>` +
+    `<div><div class="lab">Model said</div><div class="big">${avgPred != null ? Math.round(avgPred * 100) + '%' : '—'}</div><div class="sub">average predicted chance</div></div>` +
+    (showProfit ? `<div><div class="lab">Units ${units >= 0 ? 'won' : 'lost'}</div><div class="big ${units >= 0 ? 'hit' : 'miss'}">${units >= 0 ? '+' : '−'}${Math.abs(units).toFixed(1)}u</div>` +
+      `<div class="sub">${priced.length.toLocaleString()} priced bets · ${roi >= 0 ? '+' : '−'}${Math.abs(roi).toFixed(1)}% return</div></div>` : '') +
+  `</div>`;
+  drawCalibration(graded); drawByWeek(graded); $('pfpanel').hidden = !showProfit; if(showProfit) drawProfit(priced); renderBreakdown(pkRows(true));
+  renderPickTable(pkF.res === 'pending' ? rows : rows.filter(p => p.res != null));
+}
+function recordRow(label, ps){
+  const g = ps.filter(p => p.res === 'hit' || p.res === 'miss'), h = g.filter(p => p.res === 'hit').length;
+  const pred = g.length ? g.reduce((a, p) => a + p.prob, 0) / g.length : null;
+  const pr = g.filter(realPrice), u = pr.reduce((a, p) => a + unitsOf(p), 0);
+  return `<tr><td>${esc(label)}</td><td class="tnum">${g.length}</td><td class="tnum">${g.length ? Math.round(100 * h / g.length) + '%' : '—'}</td><td class="tnum">${pred != null ? Math.round(pred * 100) + '%' : '—'}</td>` +
+    `<td class="tnum ${pr.length ? (u >= 0 ? 'up' : 'down') : ''}">${pr.length ? (u >= 0 ? '+' : '−') + Math.abs(u).toFixed(1) + 'u' : '—'}</td></tr>`;
+}
+function renderBreakdown(rows){
+  const head = `<thead><tr><th>List</th><th>Graded</th><th>Hit</th><th>Model said</th><th>Units</th></tr></thead><tbody>`;
+  $('bylist').innerHTML = head +
+    recordRow('Top 25 Surest', rows.filter(p => (p.lists || '').includes('T'))) + recordRow('Value spots', rows.filter(p => (p.lists || '').includes('V'))) +
+    recordRow('Any recommended', rows.filter(p => p.lists)) + recordRow('Not recommended', rows.filter(p => !p.lists)) + '</tbody>';
+  const sub = pkF.list === 'all' ? rows : rows.filter(p => pkF.list === 'listed' ? !!p.lists : (p.lists || '').includes(pkF.list));
+  $('byprop').innerHTML = head.replace('<th>List</th>', '<th>Market</th>') + MARKETS.map(([k, l]) => recordRow(l, sub.filter(p => marketKey(p) === k))).join('') + '</tbody>';
+}
+function drawCalibration(graded){
+  const svg = $('calchart'), tbl = $('caltbl');
+  const C = {hit:cv('--ps-green'), accent:cv('--ps-gold'), muted:cv('--ps-muted'), text:cv('--ps-text')};
+  const B = [[0,0.1],[0.1,0.3],[0.3,0.5],[0.5,0.7],[0.7,0.9],[0.9,0.97],[0.97,1.01]];   // most goal chances sit near 0 or near 1
+  const rows = B.map(([a, b]) => { const g = graded.filter(p => p.prob >= a && p.prob < b); const h = g.filter(p => p.res === 'hit').length;
+    return {a, b:Math.min(b, 1), n:g.length, hit:g.length ? h / g.length : null, pred:g.length ? g.reduce((s, p) => s + p.prob, 0) / g.length : null}; });
+  const W = 520, H = 240, padL = 44, padR = 14, padT = 16, padB = 36, pw = W - padL - padR, ph = H - padT - padB;
+  const x = v => padL + v * pw, y = v => padT + ph - v * ph;
+  let s = `<line x1="${x(0)}" y1="${y(0)}" x2="${x(1)}" y2="${y(1)}" stroke="${C.muted}" stroke-dasharray="4 4"/>`;
+  [0, 0.25, 0.5, 0.75, 1].forEach(v => { s += `<text x="${padL - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="${C.muted}" font-family="${DISP}">${Math.round(v * 100)}%</text>`;
+    s += `<text x="${x(v)}" y="${H - padB + 16}" text-anchor="middle" font-size="12" fill="${C.muted}" font-family="${DISP}">${Math.round(v * 100)}%</text>`; });
+  s += `<text x="${padL + pw / 2}" y="${H - 3}" text-anchor="middle" font-size="12" fill="${C.muted}" font-family="${DISP}">model said</text>`;
+  rows.forEach(r => { if(!r.n) return; const x0 = x(r.a) + 2, x1 = x(r.b) - 2, yy = y(r.hit);
+    s += `<rect x="${x0}" y="${yy}" width="${Math.max(2, x1 - x0)}" height="${Math.max(1, y(0) - yy)}" rx="3" fill="${C.hit}" opacity=".85"><title>${Math.round(r.a * 100)}–${Math.round(r.b * 100)}%: hit ${Math.round(r.hit * 100)}% of ${r.n}</title></rect>`;
+    s += `<circle cx="${(x0 + x1) / 2}" cy="${y(r.pred)}" r="4" fill="${C.accent}"/>`; });
+  svg.innerHTML = s;
+  tbl.innerHTML = `<thead><tr><th>Model said</th><th>Picks</th><th>Actually hit</th><th>Avg predicted</th><th>Gap</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${Math.round(r.a * 100)}–${Math.round(r.b * 100)}%</td><td class="tnum">${r.n}</td><td class="tnum">${r.n ? Math.round(r.hit * 100) + '%' : '—'}</td><td class="tnum">${r.n ? Math.round(r.pred * 100) + '%' : '—'}</td><td class="tnum ${r.n ? (r.hit - r.pred >= 0 ? 'up' : 'down') : ''}">${r.n ? ((r.hit - r.pred >= 0 ? '+' : '') + Math.round((r.hit - r.pred) * 100)) : '—'}</td></tr>`).join('') + `</tbody>`;
+}
+function drawByWeek(graded){
+  const svg = $('wkchart'), empty = $('wkempty');
+  const C = {hit:cv('--ps-green'), miss:cv('--ps-red'), line:cv('--ps-line'), muted:cv('--ps-muted'), text:cv('--ps-text')};
+  const groups = {}; graded.forEach(p => { const k = weekOf(p.date); if(!k) return; groups[k] = groups[k] || {k, n:0, h:0}; groups[k].n++; if(p.res === 'hit') groups[k].h++; });
+  const g = Object.values(groups).sort((a, b) => a.k.localeCompare(b.k)).slice(-20);
+  if(!g.length){ svg.innerHTML = ''; empty.hidden = false; return; } empty.hidden = true;
+  const W = 520, H = 240, padL = 40, padR = 10, padT = 16, padB = 40, pw = W - padL - padR, ph = H - padT - padB, slot = pw / g.length, bw = Math.min(slot * 0.7, 40);
+  const y = v => padT + ph - v * ph; let s = '';
+  [0, 0.5, 1].forEach(v => { s += `<line x1="${padL}" y1="${y(v)}" x2="${W - padR}" y2="${y(v)}" stroke="${C.line}" stroke-width="${v === 0.5 ? 1.5 : 0.6}"/><text x="${padL - 5}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="${C.muted}" font-family="${DISP}">${Math.round(v * 100)}%</text>`; });
+  g.forEach((w, i) => { const r = w.h / w.n, cx = padL + slot * i + slot / 2;
+    s += `<rect x="${cx - bw / 2}" y="${y(r)}" width="${bw}" height="${Math.max(1, y(0) - y(r))}" rx="3" fill="${r >= 0.5 ? C.hit : C.miss}" opacity=".9"><title>Week of ${weekLabel(w.k)}: ${w.h}/${w.n}</title></rect>`;
+    s += `<text x="${cx}" y="${y(r) - 4}" text-anchor="middle" font-size="12" fill="${C.text}" font-family="${DISP}">${w.n}</text>`;
+    if(g.length <= 10 || i % 2 === 0) s += `<text x="${cx}" y="${H - padB + 16}" text-anchor="middle" font-size="12" fill="${C.muted}" font-family="${DISP}">${weekLabel(w.k)}</text>`; });
+  svg.innerHTML = s;
+}
+function drawProfit(priced){
+  const svg = $('pfchart'), empty = $('pfempty'), note = $('pfnote');
+  const C = {hit:cv('--ps-green'), miss:cv('--ps-red'), line:cv('--ps-line'), muted:cv('--ps-muted'), text:cv('--ps-text')};
+  const g = [...priced].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  if(!g.length){ svg.innerHTML = ''; empty.hidden = false; note.hidden = true; return; } empty.hidden = true;
+  if(g.length < 200){ note.hidden = false; note.innerHTML = `⚠ <b>Small sample</b> — ${g.length.toLocaleString()} graded bet${g.length === 1 ? '' : 's'} so far. At 96-99¢ prices one loss swings this a lot; the real verdict comes after a few hundred.`; } else note.hidden = true;
+  let cum = 0; const pts = g.map((p, i) => { cum += unitsOf(p); return {i, cum}; });
+  const finalU = cum;
+  let lo = Math.min(0, ...pts.map(o => o.cum)), hi = Math.max(0, ...pts.map(o => o.cum));
+  if(hi - lo < 1){ hi += 0.5; lo -= 0.5; } const pd = (hi - lo) * 0.12; hi += pd; lo -= pd;
+  const W = 520, H = 240, padL = 50, padR = 14, padT = 16, padB = 26, pw = W - padL - padR, ph = H - padT - padB, n = pts.length;
+  const x = i => n <= 1 ? padL + pw / 2 : padL + i / (n - 1) * pw, y = v => padT + ph - (v - lo) / (hi - lo) * ph;
+  let s = '';
+  for(let t = 0; t <= 4; t++){ const v = lo + (hi - lo) * t / 4; s += `<line x1="${padL}" y1="${y(v)}" x2="${W - padR}" y2="${y(v)}" stroke="${C.line}" stroke-width="0.6"/><text x="${padL - 6}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="${C.muted}" font-family="${DISP}">${v >= 0 ? '+' : ''}${v.toFixed(1)}u</text>`; }
+  if(lo < 0 && hi > 0) s += `<line x1="${padL}" y1="${y(0)}" x2="${W - padR}" y2="${y(0)}" stroke="${C.muted}" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+  const col = finalU >= 0 ? C.hit : C.miss;
+  const linePath = pts.map((o, i) => `${i ? 'L' : 'M'}${x(o.i).toFixed(1)} ${y(o.cum).toFixed(1)}`).join(' ');
+  const base = y((0 >= lo && 0 <= hi) ? 0 : lo);
+  s += `<path d="${linePath} L${x(n - 1).toFixed(1)} ${base.toFixed(1)} L${x(0).toFixed(1)} ${base.toFixed(1)} Z" fill="${col}" opacity="0.12"/>`;
+  s += `<path d="${linePath}" fill="none" stroke="${col}" stroke-width="2"/>`;
+  s += `<circle cx="${x(n - 1).toFixed(1)}" cy="${y(pts[n - 1].cum).toFixed(1)}" r="3.5" fill="${col}"/>`;
+  s += `<text x="${W - padR}" y="${padT + 12}" text-anchor="end" font-size="13" font-weight="700" fill="${C.text}" font-family="${DISP}">${finalU >= 0 ? '+' : ''}${finalU.toFixed(1)}u after ${n} bet${n === 1 ? '' : 's'}</text>`;
+  svg.innerHTML = s;
+}
+function renderPickTable(rows){
+  const k = pkSort.key, d = pkSort.dir;
+  const sorted = [...rows].sort((a, b) => { const va = a[k], vb = b[k];
+    if(typeof va === 'string' || typeof vb === 'string') return d * String(va ?? '').localeCompare(String(vb ?? ''));
+    return d * ((va == null ? -Infinity : va) - (vb == null ? -Infinity : vb)); });
+  const shown = sorted.slice(0, pkShown);
+  const cols = [['date','Date'],['player','Player'],['opp','Match'],['lg','League'],['line','Bet'],['prob','Model'],['px0','Price'],['actual','Goals'],['res','Result'],['lists','Lists']];
+  const th = (kk, l) => `<th data-k="${kk}" class="${pkSort.key === kk ? 'sorted' + (pkSort.dir > 0 ? ' asc' : '') : ''}">${l}</th>`;
+  const resTag = p => p.res === 'hit' ? '<span class="res h">Hit</span>' : p.res === 'miss' ? '<span class="res m">Miss</span>' : p.res === 'dnp' ? '<span class="res d">Void</span>' : '<span class="res w">Pending</span>';
+  let h = `<thead><tr>${cols.map(c => th(c[0], c[1])).join('')}</tr></thead><tbody>`;
+  shown.forEach(p => { const b = betOf(p);
+    h += `<tr><td class="tnum">${esc(dlabel(p.date))}</td><td>${esc(p.player)} <span class="mktmuted">${esc(p.team)}</span></td><td>${esc(pickMatchLabel(p))}</td><td>${esc(leagueName(p.lg))}</td>` +
+      `<td><span class="leantag ${esc(b.side)}">${esc(b.side)}</span> ${esc(b.line)} <span class="mktmuted">${esc(b.text)}</span></td><td class="tnum">${pct(p.prob)}</td>` +
+      `<td class="tnum">${p.px0 != null && p.pxc != null ? PS.pxMove(p.px0, p.pxc, true) : p.price != null ? cents(p.price) : '—'}${p.vn && p.price != null ? ' <span class="vtag' + (p.vn === 'K' ? ' k' : '') + '" title="The exchange this price is from: the cheaper of Polymarket and Kalshi when it was recorded">' + PS.venueName(p.vn) + '</span>' : ''}</td>` +
+      `<td class="tnum">${p.actual == null ? '—' : esc(p.actual)}</td><td>${resTag(p)}</td>` +
+      `<td>${(p.lists || '').split('').filter(c => LIST_NAME[c]).map(c => `<span class="listchip ${c}" title="${LIST_NAME[c]}">${c}</span>`).join('')}</td></tr>`;
+  });
+  $('pktbl').innerHTML = h + '</tbody>';
+  const remaining = rows.length - shown.length, step = 150;
+  const countTxt = rows.length ? `Showing ${shown.length.toLocaleString()} of ${rows.length.toLocaleString()} picks` : `No picks match these filters yet`;
+  $('pkcount').textContent = countTxt;
+  $('pkcountb').textContent = remaining > 0 ? countTxt : '';
+  $('pkmore').hidden = remaining <= 0;
+  $('pkmore').textContent = `Show ${Math.min(step, remaining).toLocaleString()} more`;
+  $('pkmore').onclick = () => { pkShown += step; renderPickTable(rows); };
+  $('pkall').hidden = remaining <= 0;
+  $('pkall').textContent = `Show all ${rows.length.toLocaleString()}`;
+  $('pkall').onclick = () => { pkShown = rows.length; renderPickTable(rows); };
+  $('pktbl').querySelectorAll('th').forEach(t => t.onclick = () => { const kk = t.dataset.k; if(!kk) return;
+    if(pkSort.key === kk) pkSort.dir *= -1; else { pkSort.key = kk; pkSort.dir = ['player','opp','lg','lists'].includes(kk) ? 1 : -1; } renderPickTable(rows); });
+}
+
+// ---- tabs ----
+const PAGE_IDS = {week:'page-week', past:'tab-picks'};
+function showTab(t){
+  if(!PAGE_IDS[t]) t = 'week';
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+  Object.entries(PAGE_IDS).forEach(([k, id]) => { $(id).hidden = k !== t; });
+  if(t === 'past') loadFullPicks();
+}
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { showTab(b.dataset.tab); try{ history.replaceState(null, '', '#' + b.dataset.tab); }catch(e){} }));
+document.addEventListener('click', e => {
+  const tg = e.target.closest('[data-tab-go]'); if(tg){ e.preventDefault(); showTab(tg.dataset.tabGo); return; }
+  const lg = e.target.closest('[data-lg]');
+  if(lg){ LEAGUE = lg.dataset.lg; updateFilterOptions(); renderGames(); renderEdges(); renderValue(); renderMatches(); return; }
+  const xi = e.target.closest('[data-xi]');
+  if(xi){ const k = String(xi.dataset.xi); if(OPEN_XI.has(k)) OPEN_XI.delete(k); else OPEN_XI.add(k); renderMatches(); return; }
+  const op = e.target.closest('[data-open]');
+  if(op){ const [mid, pid] = String(op.dataset.open).split('|'); const p = scorePick(mid, pid); if(p) openPickSheet(normPick(p)); }
+});
+(function renderRecords(){ const R = DB.record || {};
+  [['recT','T'],['recV','V']].forEach(([id, k]) => { const el = $(id); if(!el) return; const r = R[k];
+    if(!r || !r.n){ el.innerHTML = '· live record: no graded picks yet — <a href="#past" data-tab-go="past">Past picks</a>'; return; }
+    el.innerHTML = `· <b>live record ${r.hit}/${r.n} (${Math.round(100 * r.hit / r.n)}%)</b>${r.priced ? `, <span class="${r.units >= 0 ? 'up' : 'down'}">${r.units >= 0 ? '+' : '−'}${Math.abs(r.units).toFixed(1)}u</span>` : ''} — <a href="#past" data-tab-go="past">details</a>`; }); })();
+// Collapsible panels (the ▾ on each header), remembered per panel on this device.
+(function(){
+  const pg = $('page-week'); if(!pg) return;
+  pg.querySelectorAll('.panel').forEach(panel => {
+    const head = panel.firstElementChild; if(!head) return;
+    const h2 = head.matches('h2') ? head : head.querySelector('h2'); if(!h2) return;
+    const label = panel.id || h2.textContent.trim().slice(0, 24);
+    panel.classList.add('collapsible');
+    const chev = document.createElement('span'); chev.className = 'chev'; chev.textContent = '▾'; chev.setAttribute('aria-hidden', 'true'); h2.appendChild(chev);
+    const key = 'psl_' + SPORT_KEY + '_open_' + label;
+    let open; try{ const s = localStorage.getItem(key); open = s != null ? s === '1' : true; }catch(e){ open = true; }
+    panel.classList.toggle('collapsed', !open);
+    head.setAttribute('role', 'button'); head.setAttribute('tabindex', '0'); head.setAttribute('aria-expanded', String(open));
+    const set = v => { open = v; panel.classList.toggle('collapsed', !open); head.setAttribute('aria-expanded', String(open)); try{ localStorage.setItem(key, open ? '1' : '0'); }catch(e){} };
+    head.addEventListener('click', e => { if(e.target.closest('button,input,select,a,label')) return; set(!open); });
+    head.addEventListener('keydown', e => { if((e.key === 'Enter' || e.key === ' ') && !e.target.closest('button,input,select,a,label')){ e.preventDefault(); set(!open); } });
+  });
+})();
+(function(){ const b = $('edgescan'); if(!b) return;
+  b.onclick = () => { const st = $('edgestatus'); if(st) st.textContent = 'Scanning the board…'; loadPicks(); }; })();
+
+renderTestRecord();
+updateFilterOptions(); renderGames(); renderValueWeek(); renderEdges(); renderValue(); renderMatches();
+loadPicks();
+function fromHash(){ const h = location.hash.slice(1); if(PAGE_IDS[h]) showTab(h); }
+window.addEventListener('hashchange', fromHash);
+fromHash();
+</script>

@@ -466,7 +466,7 @@ window.PS = (function(){
     document.querySelectorAll('.psview button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===v)));
     const gc=window.goatcounter;
     if(how && gc && typeof gc.count==='function'){
-      const page=(location.pathname.match(/\/(nfl|nba|nhl|mlb|tennis)\.html$/) || [])[1] || 'home', k='view-'+v+(how==='switch'? '-switch' : '');
+      const page=(location.pathname.match(/\/(nfl|nba|nhl|mlb|tennis|soccer)\.html$/) || [])[1] || 'home', k='view-'+v+(how==='switch'? '-switch' : '');
       gc.count({path:'click/'+k+'/'+page, title:(how==='switch'? 'Switched to ' : 'Chose ')+v+' on '+page, event:true});
     }
   }
@@ -501,7 +501,7 @@ window.PS = (function(){
   }
   function ageGate(){
     let ok=false; try{ ok=localStorage.getItem('psl_age_ok')==='1'; }catch(e){}
-    const board=/\/(nfl|nba|nhl|mlb|tennis)\.html$/.test(location.pathname);   // PAGE_SPORT is declared further down
+    const board=/\/(nfl|nba|nhl|mlb|tennis|soccer)\.html$/.test(location.pathname);   // PAGE_SPORT is declared further down
     if(!document.body || (ok && (!board || viewAsked()))) return;
     const g=document.createElement('div'); g.className='psgate'; g.setAttribute('role','dialog'); g.setAttribute('aria-modal','true'); g.setAttribute('aria-labelledby','psgate-h');
     g.innerHTML=`<div class="psgate-card"></div>`;
@@ -571,8 +571,8 @@ window.PS = (function(){
   }
 
   // which sport board this is (null on the home page and the other pages)
-  const PAGE_SPORT=(location.pathname.match(/\/(nfl|nba|nhl|mlb|tennis)\.html$/)||[])[1]||null;
-  const SPORT_LBL={nfl:'NFL', nba:'NBA', nhl:'NHL', mlb:'MLB', tennis:'Tennis'};
+  const PAGE_SPORT=(location.pathname.match(/\/(nfl|nba|nhl|mlb|tennis|soccer)\.html$/)||[])[1]||null;
+  const SPORT_LBL={nfl:'NFL', nba:'NBA', nhl:'NHL', mlb:'MLB', tennis:'Tennis', soccer:'Soccer'};
 
   // share pages that exist for this board's picks (p/keys.json, build_games.py): {sport: {key: expiry}}
   let SHARE_KEYS=null;
@@ -1021,7 +1021,7 @@ window.PS = (function(){
   const frac=x=>{ if(x==null || x==='') return null; const v=+x; return isFinite(v)? (v>1? v/100 : v) : null; };
   const pctTxt=p=>{ const v=p*100; return (v>0 && v<10? v.toFixed(1) : Math.round(v))+'%'; };
   const multTxt=m=> m>=100? Math.round(m).toLocaleString()+'×' : m.toFixed(m<10? 2 : 1)+'×';
-  const SPORT_NAME={nfl:'NFL', nba:'NBA', nhl:'NHL', mlb:'MLB', tennis:'Tennis'};
+  const SPORT_NAME={nfl:'NFL', nba:'NBA', nhl:'NHL', mlb:'MLB', tennis:'Tennis', soccer:'Soccer'};
   const listTags=lists=>{ const s=lists===true? 'L' : String(lists||'');
     return (s.includes('T')? '<span class="pst-tag top">on Top 25</span>' : '')+(s.includes('V')? '<span class="pst-tag val">on Value</span>' : '')+
       (s==='L'? '<span class="pst-tag">on a list</span>' : ''); };
@@ -1733,7 +1733,7 @@ window.PSLive.liveBoard=function(o){
 // e.g. "click/polymarket-site/nfl" (what was clicked, then which page). No ID or cookie.
 // team_stats.py reads these for the team dashboard and keeps them out of the visit counts.
 (function(){
-  const PAGE = (location.pathname.match(/\/(nfl|nba|nhl|mlb|tennis)\.html$/) || [])[1] || 'home';
+  const PAGE = (location.pathname.match(/\/(nfl|nba|nhl|mlb|tennis|soccer)\.html$/) || [])[1] || 'home';
   function kind(u){
     const h = u.hostname.replace(/^www\./,''), p = u.pathname;
     if (/(^|\.)polymarket\.(us|com)$/.test(h)) return /^\/(join|squad)\b/.test(p) ? 'polymarket-signup' : p === '/' ? 'polymarket-site' : 'polymarket-market';

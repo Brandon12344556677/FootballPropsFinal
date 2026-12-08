@@ -15,6 +15,7 @@ timeout 6m python build_nba.py 2>&1 | tee "$LOGDIR/build_nba.log" || echo "NBA b
 timeout 6m python build_nhl.py 2>&1 | tee "$LOGDIR/build_nhl.log" || echo "NHL build failed — skipping NHL files this run"
 timeout 7m python build_mlb.py 2>&1 | tee "$LOGDIR/build_mlb.log" || echo "MLB build failed — skipping MLB files this run"
 timeout 6m python build_tennis.py 2>&1 | tee "$LOGDIR/build_tennis.log" || echo "Tennis build failed — skipping tennis files this run"
+timeout 4m python build_soccer.py 2>&1 | tee "$LOGDIR/build_soccer.log" || echo "Soccer build failed — skipping soccer files this run"
 
 # The home page's Today feed and Bet of the Day.
 timeout 3m python build_today.py 2>&1 | tee "$LOGDIR/build_today.log" || echo "today.json not rebuilt this run"
@@ -70,9 +71,10 @@ git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 git add nfl.html data.json slate.json picks.json weekly.json sitemap.xml robots.txt
 git add -A players 2>/dev/null || true
 git add -A games best p og 2>/dev/null || true
+git add -A soccer_results 2>/dev/null || true
 for f in nba.html nba.json nba_stats.json nba_picks.json \
          nhl.html nhl.json nhl_stats.json nhl_picks.json \
-         mlb.html mlb.json mlb_stats.json mlb_picks.json          tennis.html tennis.json tennis_picks.json tennis_picks_recent.json tennis_results.json today.json botd.json posted.json top_cache.json health.json fast_hist.json \
+         mlb.html mlb.json mlb_stats.json mlb_picks.json          tennis.html tennis.json tennis_picks.json tennis_picks_recent.json tennis_results.json soccer.html soccer.json soccer_picks.json soccer_picks_recent.json today.json botd.json posted.json top_cache.json health.json fast_hist.json \
          team/stats.enc team/edges.enc team/parlays.enc team/parlays_nba.enc team/parlays_nfl.enc team/parlay_potd.enc team/spreads.enc team/arbs.enc arbs.json team/roi4.enc team/model_rules.enc spread_scores.json team/tpod.enc nba_picks_recent.json nhl_picks_recent.json mlb_picks_recent.json search.json record.html record.json; do
   git add "$f" 2>/dev/null || true
 done

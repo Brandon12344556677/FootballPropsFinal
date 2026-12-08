@@ -36,7 +36,7 @@
 <script data-goatcounter="https://propstreaklive.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="app.css?v=20261203a">
-<script src="app.js?v=20261207a"></script>
+<script src="app.js?v=20261208a"></script>
 <script src="/christmas.js?v=20261129a"></script>
 <style>
 :root{
@@ -188,7 +188,7 @@ h2 i{color:var(--green)}
 @media (min-width:1000px){.pickbar .wrap{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}.pickbar .wrap>*{grid-column:1/-1}
   .pickbar .wrap>.sports{grid-column:1}.pickbar .wrap>.psearch{grid-column:2;display:flex}.psearch input{height:100%}
   .pickbar .sport{padding-top:10px;padding-bottom:10px;gap:10px}.pickbar .sport .ico{width:36px;height:36px;flex:none}.pickbar .sport small{font-size:12px;overflow-wrap:anywhere}}
-.pickbar .sports{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0}
+.pickbar .sports{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
 .pickbar .sport{min-width:0}
 .arbbar{padding:4px 0}
 .arbcard{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:var(--ps-tap);border-radius:var(--ps-r-lg);
@@ -427,6 +427,7 @@ footer .fine a{color:#8394ab}
         <a class="sport" href="./nhl.html"><span class="ico" aria-hidden="true">🏒</span><span><b>NHL</b><small data-rec="nhl">Hockey props</small></span></a>
         <a class="sport" href="./mlb.html"><span class="ico" aria-hidden="true">⚾</span><span><b>MLB</b><small data-rec="mlb">Baseball props</small></span></a>
         <a class="sport" href="./tennis.html"><span class="ico" aria-hidden="true">🎾</span><span><b>Tennis</b><small data-rec="tennis">ATP &amp; WTA matches</small></span></a>
+        <a class="sport" href="./soccer.html"><span class="ico" aria-hidden="true">⚽</span><span><b>Soccer</b><small data-rec="soccer">Goal props · new</small></span></a>
       </div>
       <!-- Player search across every sport, tennis included (search.json, from build_today.py), loaded on first focus -->
       <div class="psearch">
@@ -528,7 +529,7 @@ footer .fine a{color:#8394ab}
     <div class="row">
       <a class="brand" href="./"><svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f2038"/><path d="M32,6 Q32,32 54,32 Q32,32 32,58 Q32,32 10,32 Q32,32 32,6 Z" fill="#22d07f"/></svg><b>Prop <i>Streak</i> Lab</b></a>
       <nav aria-label="Footer">
-        <a href="./nfl.html">NFL</a><a href="./nba.html">NBA</a><a href="./nhl.html">NHL</a><a href="./mlb.html">MLB</a><a href="./tennis.html">Tennis</a>
+        <a href="./nfl.html">NFL</a><a href="./nba.html">NBA</a><a href="./nhl.html">NHL</a><a href="./mlb.html">MLB</a><a href="./tennis.html">Tennis</a><a href="./soccer.html">Soccer</a>
         <a href="players/">Players</a><a href="record.html">The record</a><a href="arbitrage.html">Arbitrage</a><a href="methodology.html">How the model works</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="cookies.html">Cookies Policy</a><a href="games/">Games</a><a href="best/">Best props</a><a href="        <a href="mailto:info@propstreaklab.com">Contact</a>
       </nav>
     </div>
@@ -557,7 +558,7 @@ footer .fine a{color:#8394ab}
 
 // The Today feed and the sections below it, from today.json (rebuilt every 10 minutes).
 (function(){ if(!window.PS) return;
-  const esc=PS.esc, SPORT={nfl:'🏈 NFL', nba:'🏀 NBA', nhl:'🏒 NHL', mlb:'⚾ MLB', tennis:'🎾 Tennis'};
+  const esc=PS.esc, SPORT={nfl:'🏈 NFL', nba:'🏀 NBA', nhl:'🏒 NHL', mlb:'⚾ MLB', tennis:'🎾 Tennis', soccer:'⚽ Soccer'};
   const get=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
   const ahead=p=>Date.parse(p.start)>Date.now();
   let FAIRW=0.1;   // the model's weight in the fair chance (today.json refits it hourly)
@@ -669,7 +670,7 @@ footer .fine a{color:#8394ab}
   // opens that player on their board (#player/<id>). Accents and punctuation are ignored.
   (function(){
     const inp=document.getElementById('psq'), list=document.getElementById('psres'); if(!inp||!list) return;
-    const LBL={nfl:'NFL', nba:'NBA', nhl:'NHL', mlb:'MLB', tennis:'Tennis'};
+    const LBL={nfl:'NFL', nba:'NBA', nhl:'NHL', mlb:'MLB', tennis:'Tennis', soccer:'Soccer'};
     const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,'');
     let rows=null, loading=null, hits=[], active=-1;
     const load=()=> loading || (loading=fetch('search.json',{cache:'no-cache'}).then(r=>r.ok? r.json() : null)

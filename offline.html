@@ -37,7 +37,7 @@ ul a:hover{border-color:#22d07f}
 // Links to the pages this device has saved (sw.js's psl-pages-* cache), so there's still something to open.
 (async function(){
   if(!window.caches) return;
-  const names={'/':'Home','/index.html':'Home','/nfl.html':'NFL','/nba.html':'NBA','/nhl.html':'NHL','/mlb.html':'MLB','/tennis.html':'Tennis','/record.html':'Record'};
+  const names={'/':'Home','/index.html':'Home','/nfl.html':'NFL','/nba.html':'NBA','/nhl.html':'NHL','/mlb.html':'MLB','/tennis.html':'Tennis','/soccer.html':'Soccer','/record.html':'Record'};
   const seen=new Set(), ul=document.getElementById('saved');
   for(const k of await caches.keys()){
     if(!k.startsWith('psl-')) continue;
