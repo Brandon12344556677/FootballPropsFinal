@@ -120,6 +120,22 @@ class Whole(unittest.TestCase):
         value = [b for b in rec["botd"] if b["tag"] == "value"][0]
         self.assertEqual(value["all"]["units"], 1.5)
 
+    def test_winning_names_every_list_that_is_up_best_first(self):
+        d = doc(pick(lists="V", price=0.5, res="miss"), pick(lists="T", price=0.9),
+                pick(lists="T", price=0.25, date="2026-09-20"), pick(lists="T", price=0.25, date="2026-09-20"))
+        botd = {"days": [{"date": "2026-11-10", "lock": {"res": "miss", "price": 0.95, "prob": 0.95},
+                          "value": {"res": "hit", "price": 0.4, "prob": 0.75}}]}
+        rec = br.build([("nhl", d)], botd, NOW)
+        self.assertEqual([(x["name"], x["list"]) for x in rec["winning"]], [("NHL", "Top 25 Surest"), ("Pick of the Day", "Value Shot")])
+        self.assertGreater(rec["winning"][0]["units"], rec["winning"][1]["units"])
+        self.assertEqual([(x["name"], x["list"]) for x in rec["losing"]], [("NHL", "Value"), ("Pick of the Day", "Safe Pick")])   # losers still named
+
+    def test_down_overall_but_up_this_month_is_named_after(self):
+        d = doc(pick(lists="V", price=0.5, res="miss", date="2026-09-20"), pick(lists="V", price=0.5, res="miss", date="2026-09-21"),
+                pick(lists="V", price=0.5), pick(lists="T", price=0.5, date="2026-09-20"))
+        rec = br.build([("nhl", d)], None, NOW)
+        self.assertEqual([(x["list"], x["units"], x["d30"]) for x in rec["winning"]], [("Top 25 Surest", 1.0, None), ("Value", -1.0, 1.0)])
+
     def test_up_overall_but_down_this_month_is_named(self):
         d = doc(pick(lists="T", price=0.25, date="2026-09-20"), pick(lists="T", price=0.9, res="miss"))
         rec = br.build([("nhl", d)], None, NOW)

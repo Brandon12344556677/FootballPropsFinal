@@ -11,7 +11,8 @@ botd.json) and writes:
                 ("gen": when the numbers last changed; "window": 30 days, today included)
                 "calib", "fair": the same two, pooled over the featured sports (what the home page shows),
                 "botd": Pick of the Day's two slots, shaped like a sport's lists,
-                "losing": [{"sport", "name", "list", "units", "priced", "roi", "d30"}]: every list down units}
+                "winning": [same shape]: every list up units, best first (shown first on the page),
+               "losing": [{"sport", "name", "list", "units", "priced", "roi", "d30"}]: every list down units}
                stats = {"n", "hit", "said": average model chance, "priced", "units", "roi",
                         "clvN", "clvUp", "clvDn", "clv": average price move in cents, first price to last
                         (none for tennis: NO_MOVE)}
@@ -190,6 +191,22 @@ def losing(sports, botd):
     return sorted(out, key=lambda x: (0, x["units"], x["d30"] or 0) if x["priced"] and x["units"] < 0 else (1, x["d30"], x["units"]))
 
 
+def winning(sports, botd):
+    """Every list that is up units, all-time or over the last 30 days, best first (the page shows it before "losing",
+    which still names every list that is down). Tennis's "every priced side" row isn't a list, so it's never named."""
+    out = []
+    for name, sport, lists in [(s["name"], s["sport"], s["lists"]) for s in sports] + [("Pick of the Day", "botd", botd)]:
+        for b in lists:
+            if b["tag"] == "A":
+                continue
+            a, d = b["all"], b["d30"]
+            if (a["priced"] and a["units"] > 0) or (d["priced"] and d["units"] > 0):
+                out.append({"sport": sport, "name": name, "list": b["name"], "units": a["units"], "priced": a["priced"],
+                            "roi": a["roi"], "d30": d["units"] if d["priced"] else None})
+    # up all-time first, by units; then the lists that are down overall but up this month, by the month
+    return sorted(out, key=lambda x: (0, -x["units"], -(x["d30"] or 0)) if x["priced"] and x["units"] > 0 else (1, -(x["d30"] or 0), -x["units"]))
+
+
 def build(docs, botd_doc, now):
     """record.json's contents from [(sport, picks doc), ...] and botd.json's."""
     today = now.astimezone(ET).date()
@@ -210,7 +227,7 @@ def build(docs, botd_doc, now):
     return {"gen": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "day": today.isoformat(), "window": WINDOW,
             "graded": sum(s["graded"] for s in sports if not s["test"]), "since": min(firsts) if firsts else None,
             "sports": sports, "calib": build_today.calibration(featured), "fair": build_today.fair_weight(featured),
-            "botd": botd, "losing": losing(sports, botd)}
+            "botd": botd, "winning": winning(sports, botd), "losing": losing(sports, botd)}
 
 
 def load(path):
