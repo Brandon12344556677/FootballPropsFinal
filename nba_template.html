@@ -1295,7 +1295,7 @@ function drawDist(vals, line, sk){ const svg=$('dist'); if(!vals.length){ svg.in
   vals.forEach(v=>{ let b=Math.min(bins-1,Math.floor(v/bw)); counts[b]++; });
   const cmax=Math.max(...counts,1); const x=v=>pad+(v/max)*(W-2*pad); const y=c=>H-pad-(c/cmax)*(H-2*pad);
   let s='';
-  for(let i=0;i<bins;i++){ const x0=x(i*bw), x1=x((i+1)*bw); const mid=(i+0.5)*bw; const col= mid>line? 'var(--hit)':'var(--miss)';
+  for(let i=0;i<bins;i++){ const x0=x(i*bw), x1=x((i+1)*bw); const mid=(i+0.5)*bw; const col= (state.ou==='under'? mid<line : mid>line)? 'var(--hit)':'var(--miss)';   // green = your side (the under when that's picked)
     s+=`<rect x="${x0+1}" y="${y(counts[i])}" width="${Math.max(1,x1-x0-2)}" height="${H-pad-y(counts[i])}" fill="${col}" opacity=".85"/>`; }
   const lx=x(line); s+=`<line x1="${lx}" y1="${pad-6}" x2="${lx}" y2="${H-pad}" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="4 3"/>`;
   s+=`<text x="${lx}" y="${pad-10}" fill="var(--gold)" font-size="12" text-anchor="middle">line ${line}</text>`;
@@ -1307,16 +1307,16 @@ function drawDist(vals, line, sk){ const svg=$('dist'); if(!vals.length){ svg.in
 function drawChart(vals, line, sk, gs){ const svg=$('chart'); if(!vals.length){ svg.innerHTML=''; $('charthint').textContent=''; return; }
   const W=1000,H=320,pad=34; const n=vals.length; const max=Math.max(...vals,line)*1.1||1;
   const bw=(W-2*pad)/n; const y=v=>H-pad-(v/max)*(H-2*pad);
-  let s=''; vals.forEach((v,i)=>{ const x0=pad+i*bw+2; const col=v>line?'var(--hit)':v<line?'var(--miss)':'var(--push)';
+  let s=''; vals.forEach((v,i)=>{ const x0=pad+i*bw+2; const col=v===line?'var(--push)':(state.ou==='under'? v<line : v>line)?'var(--hit)':'var(--miss)';   // green = your side
     s+=`<rect x="${x0}" y="${y(v)}" width="${Math.max(1,bw-4)}" height="${H-pad-y(v)}" fill="${col}" opacity=".9"><title>${gs?esc(gameLabel(gs[i]))+' ':''}${v}</title></rect>`; });
   const ly=y(line); s+=`<line x1="${pad}" y1="${ly}" x2="${W-pad}" y2="${ly}" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="5 4"/>`;
   s+=`<text x="${W-pad}" y="${ly-6}" fill="var(--gold)" font-size="13" text-anchor="end">line ${line}</text>`;
   svg.innerHTML=s;
-  $('charthint').textContent=`${statLabel(sk)} by game, oldest → newest. Bar color vs the ${line} line.`;
+  $('charthint').textContent=`${statLabel(sk)} by game, oldest → newest. Green = the ${state.ou==='under'?'under':'over'} ${line} came in, red = it didn't.`;
 }
 function renderTable(gs, sk){ const st=STATMAP[sk]; const last=gs.slice(-15).reverse();
   let h='<thead><tr><th>Game</th><th>Opp</th><th>MIN</th><th>PTS</th><th>REB</th><th>AST</th><th>3PM</th><th>'+esc(st.label)+'</th></tr></thead><tbody>';
-  last.forEach(g=>{ const v=st.get(g); const cls= v>state.line?'hit':v<state.line?'miss':'';
+  last.forEach(g=>{ const v=st.get(g); const cls= v===state.line?'':(state.ou==='under'? v<state.line : v>state.line)?'hit':'miss';   // green = your side
     h+=`<tr class="${cls}"><td>${esc(gameLabel(g))}</td><td>${g[16]?'vs':'@'} ${esc(g[2])}</td><td>${g[11]}</td><td>${g[4]}</td><td>${g[5]}</td><td>${g[6]}</td><td>${g[7]}</td><td><b>${v}</b></td></tr>`; });
   $('tbl').innerHTML=h+'</tbody>';
 }
