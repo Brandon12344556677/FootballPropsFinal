@@ -1,52 +1,37 @@
 {
- "date": "2026-12-07",
+ "date": "2026-12-08",
  "drafts": {
   "c": {
    "caption": {
     "title": "Pick of the Day + today's best props",
-    "description": "Pick of the Day: AJ Barner under 59.5 Rec Yds (93% model chance). Swipe for today's best today's props → Free research, link in bio. Model chance, not a guarantee. 18+. #PlayerProps"
+    "description": "Pick of the Day: Sam Hauser under 5.5 Rebounds (93% model chance). Swipe for today's best NBA, NHL props → Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #NHL #NHLProps #PlayerProps"
    },
    "ok": true,
-   "id": "p_inbox_url~v2.7716788576364840973"
+   "id": "p_inbox_url~v2.7717110145955973133"
   },
   "v1": {
-   "sport": "mlb",
-   "angle": "record",
-   "caption": "Do our MLB picks actually hit? Top 25: 502 of 533 this season (94%), every pick recorded before the game and graded after ✅ Free research, link in bio. Model chance, not a guarantee. 18+. #MLB #MLBProps #PlayerProps #SportsAnalytics",
+   "sport": "nhl",
+   "angle": "streak",
+   "caption": "2 NHL hit streaks on the line today 🔥 Longest: Jordan Eberle, 10 straight games under 1.5 points. Will it keep going? Free research, link in bio. Model chance, not a guarantee. 18+. #NHL #NHLProps #PlayerProps #SportsAnalytics",
    "ok": true,
-   "id": "v_inbox_file~v2.7716788625308813326"
+   "id": "v_inbox_file~v2.7717110148753524750"
   },
   "v2": {
    "sport": "nba",
    "angle": "record",
    "caption": "Do our NBA picks actually hit? Top 25: 2,133 of 2,374 this season (90%), every pick recorded before the game and graded after ✅ Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
    "ok": true,
-   "id": "v_inbox_file~v2.7716788631851141134"
+   "id": "v_inbox_file~v2.7717110241455851533"
   },
   "v3": {
-   "sport": "nfl",
-   "angle": "record",
-   "caption": "Do our NFL picks actually hit? Top 25: 758 of 835 this season (91%), every pick recorded before the game and graded after ✅ Free research, link in bio. Model chance, not a guarantee. 18+. #NFL #NFLProps #PlayerProps #SportsAnalytics",
-   "ok": true,
-   "id": "v_inbox_file~v2.7716788668287207437"
+   "sport": "nhl",
+   "angle": "gap",
+   "caption": "1 NHL player prop where our model and the market disagree today 👀 Biggest gap: Luca Cagnoni under 0.5 Points, model 85% vs. market 59%. Free research, link in bio. Model chance, not a guarantee. 18+. #NHL #NHLProps #PlayerProps #SportsAnalytics",
+   "ok": false,
+   "error": "spam_risk_too_many_pending_share: spam_risk_too_many_pending_share"
   }
  },
  "history": [
-  {
-   "date": "2026-11-23",
-   "sport": "nhl",
-   "angle": "streak"
-  },
-  {
-   "date": "2026-11-23",
-   "sport": "nba",
-   "angle": "gap"
-  },
-  {
-   "date": "2026-11-23",
-   "sport": "nhl",
-   "angle": "record"
-  },
   {
    "date": "2026-11-24",
    "sport": "nba",
@@ -191,8 +176,18 @@
    "date": "2026-12-07",
    "sport": "nfl",
    "angle": "record"
+  },
+  {
+   "date": "2026-12-08",
+   "sport": "nhl",
+   "angle": "streak"
+  },
+  {
+   "date": "2026-12-08",
+   "sport": "nba",
+   "angle": "record"
   }
  ],
  "reconnect": false,
- "at": "2026-12-08T04:41:58Z"
+ "at": "2026-12-09T01:29:29Z"
 }
