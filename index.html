@@ -231,6 +231,15 @@ html[data-view] .pickbar .pstrust .tr-res{display:inline-flex}
 .psearch li a[aria-selected="true"],.psearch li a:hover{background:rgba(var(--ps-green-rgb),.12)}
 .psearch li small{color:var(--muted);font-size:13px;white-space:nowrap}
 .psearch li.empty{padding:10px 12px;color:var(--muted);font-size:14px}
+#email{padding:10px 0 0}
+#email .emailbox{box-sizing:border-box;grid-template-columns:1fr;padding:8px 14px;gap:6px;border-radius:16px;border-color:rgba(var(--ps-green-rgb),.35);max-width:760px;margin:0 auto}
+#email .emailcopy{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#email .emailcopy h2{font-size:clamp(17px,1.7vw,20px);margin:0;line-height:1.15}
+#email .kicker{margin:0}
+#email .emailform{gap:6px 10px}
+#email .emailform input[type=email]{padding:7px 12px}
+#email .emailform .btn{padding-top:7px;padding-bottom:7px}
+#email .emailfine{font-size:12px}
 .emailbox{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px}
 @media (max-width:760px){.emailbox{grid-template-columns:1fr;padding:18px}}
 .emailcopy{min-width:0}
@@ -463,6 +472,25 @@ footer .fine a{color:#8394ab}
     </div>
   </section>
 
+  <!-- DAILY EMAIL: sign-up for the daily picks email (Buttondown; post_daily.py sends it). Hidden until NEWSLETTER is set below. -->
+  <section id="email" aria-labelledby="email-h" hidden>
+    <div class="wrap">
+      <div class="emailbox">
+        <div class="emailcopy">
+          <p class="kicker">Free daily email</p>
+          <h2 id="email-h">Today's best picks, <i>in your inbox</i></h2>
+        </div>
+        <form class="emailform" id="emailform" method="post" target="_blank" rel="noopener">
+          <label class="sr" for="emailaddr">Email address</label>
+          <input id="emailaddr" type="email" name="email" required placeholder="you@example.com" autocomplete="email">
+          <input type="hidden" name="tag" value="site">
+          <button class="btn btn-go" type="submit">Send me the picks</button>
+          <p class="emailfine">Around 11 AM ET, one a day, unsubscribe any time. Never sold. <a href="privacy.html">Privacy</a></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
   <!-- LIVE NOW: today's Value and Top 25 picks (today.json "live") and your tracked bets, followed through the
        games from ESPN's live box scores in the browser (app.js PSLive) -->
   <section id="live" aria-labelledby="live-h" hidden>
@@ -530,7 +558,8 @@ footer .fine a{color:#8394ab}
       <a class="brand" href="./"><svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f2038"/><path d="M32,6 Q32,32 54,32 Q32,32 32,58 Q32,32 10,32 Q32,32 32,6 Z" fill="#22d07f"/></svg><b>Prop <i>Streak</i> Lab</b></a>
       <nav aria-label="Footer">
         <a href="./nfl.html">NFL</a><a href="./nba.html">NBA</a><a href="./nhl.html">NHL</a><a href="./mlb.html">MLB</a><a href="./tennis.html">Tennis</a><a href="./soccer.html">Soccer</a>
-        <a href="players/">Players</a><a href="record.html">The record</a><a href="arbitrage.html">Arbitrage</a><a href="methodology.html">How the model works</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="cookies.html">Cookies Policy</a><a href="games/">Games</a><a href="best/">Best props</a><a href="        <a href="mailto:info@propstreaklab.com">Contact</a>
+        <a href="players/">Players</a><a href="record.html">The record</a><a href="arbitrage.html">Arbitrage</a><a href="methodology.html">How the model works</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="cookies.html">Cookies Policy</a><a href="games/">Games</a><a href="best/">Best props</a><a href="#email">Free daily email</a><a href="guides/">Guides</a>
+        <a href="mailto:info@propstreaklab.com">Contact</a>
       </nav>
     </div>
     <p class="fine">Informational and entertainment use only — not betting or financial advice. Prop Streak Lab does not accept bets or facilitate wagering. Not affiliated with or endorsed by the NFL, NBA, NHL, MLB, ATP, WTA, any team, Polymarket or Kalshi. © 2026 Prop Streak Lab LLC.</p>
@@ -725,6 +754,18 @@ footer .fine a{color:#8394ab}
         : `They're rare and last minutes: ${month} found in the last 30 days. Checked every update.`;
     });
   }
+
+  // DAILY EMAIL: the Buttondown newsletter's username (buttondown.com/<name>). Empty keeps the sign-up box hidden.
+  const NEWSLETTER='PropStreakLab';
+  (function(){
+    const sec=document.getElementById('email'), f=document.getElementById('emailform'); if(!sec || !NEWSLETTER) return;
+    f.action=`https://buttondown.com/api/emails/embed-subscribe/${encodeURIComponent(NEWSLETTER)}`;
+    const cameByLink=location.hash==='#email';   // arrived from a "Free daily email" link on another page
+    f.addEventListener('submit', ()=>{ const from=cameByLink? 'link' : location.hash==='#email'? 'home-link' : 'home';
+      const gc=window.goatcounter; if(gc && gc.count) gc.count({path:'click/email-list/'+from, title:'Joined the email list ('+from+')', event:true});
+      setTimeout(()=>{ f.querySelector('.emailfine').textContent='Check your inbox for a confirmation link.'; }, 300); });
+    sec.hidden=false;
+  })();
 
   // LIVE NOW: today's listed picks and your tracked bets, from ESPN's live box scores (app.js PSLive)
   function renderLive(t){
