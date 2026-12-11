@@ -386,6 +386,25 @@ footer .fine a{color:#8394ab}
     </div>
   </section>
 
+  <!-- DAILY EMAIL: sign-up for the daily picks email (Buttondown; post_daily.py sends it). Hidden until NEWSLETTER is set below. -->
+  <section id="email" aria-labelledby="email-h" hidden>
+    <div class="wrap">
+      <div class="emailbox">
+        <div class="emailcopy">
+          <p class="kicker">Free daily email</p>
+          <h2 id="email-h">Today's best picks, <i>in your inbox</i></h2>
+        </div>
+        <form class="emailform" id="emailform" method="post" target="_blank" rel="noopener">
+          <label class="sr" for="emailaddr">Email address</label>
+          <input id="emailaddr" type="email" name="email" required placeholder="you@example.com" autocomplete="email">
+          <input type="hidden" name="tag" value="site">
+          <button class="btn btn-go" type="submit">Send me the picks</button>
+          <p class="emailfine">Around 11 AM ET, one a day, unsubscribe any time. Never sold. <a href="privacy.html">Privacy</a></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
   <!-- POLYMARKET OFFER: our referral link (polymarket.us/join/propstreaklab, the owner's $25 sign-up offer) as a button,
        and a QR code (polymarket-qr.svg, a static file: no outside service) to open it on a phone, with the squad invite beside it
        (clicks count as click/polymarket-signup-squad/home). The QR is hidden on
@@ -469,25 +488,6 @@ footer .fine a{color:#8394ab}
       <div class="app todayfeed"><div class="pickgrid" id="todaygrid"><div class="pickcard skel"><div class="pc-top"><span class="sk sk-av"></span><div class="pc-who"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div><span class="sk sk-ring"></span></div><span class="sk sk-l3"></span><span class="sk sk-l4"></span></div><div class="pickcard skel"><div class="pc-top"><span class="sk sk-av"></span><div class="pc-who"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div><span class="sk sk-ring"></span></div><span class="sk sk-l3"></span><span class="sk sk-l4"></span></div><div class="pickcard skel"><div class="pc-top"><span class="sk sk-av"></span><div class="pc-who"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div><span class="sk sk-ring"></span></div><span class="sk sk-l3"></span><span class="sk sk-l4"></span></div><div class="pickcard skel"><div class="pc-top"><span class="sk sk-av"></span><div class="pc-who"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div><span class="sk sk-ring"></span></div><span class="sk sk-l3"></span><span class="sk sk-l4"></span></div><div class="pickcard skel"><div class="pc-top"><span class="sk sk-av"></span><div class="pc-who"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div><span class="sk sk-ring"></span></div><span class="sk sk-l3"></span><span class="sk sk-l4"></span></div><div class="pickcard skel"><div class="pc-top"><span class="sk sk-av"></span><div class="pc-who"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div><span class="sk sk-ring"></span></div><span class="sk sk-l3"></span><span class="sk sk-l4"></span></div></div><button type="button" class="btn ghost seeall" id="todayall" hidden></button><div id="todaylock"></div></div>
       <p class="todaynote" id="todaynote"></p>
       <p class="todaynote"><a href="games/">Browse every game's props →</a> · <a href="best/">Today's best props by sport →</a></p>
-    </div>
-  </section>
-
-  <!-- DAILY EMAIL: sign-up for the daily picks email (Buttondown; post_daily.py sends it). Hidden until NEWSLETTER is set below. -->
-  <section id="email" aria-labelledby="email-h" hidden>
-    <div class="wrap">
-      <div class="emailbox">
-        <div class="emailcopy">
-          <p class="kicker">Free daily email</p>
-          <h2 id="email-h">Today's best picks, <i>in your inbox</i></h2>
-        </div>
-        <form class="emailform" id="emailform" method="post" target="_blank" rel="noopener">
-          <label class="sr" for="emailaddr">Email address</label>
-          <input id="emailaddr" type="email" name="email" required placeholder="you@example.com" autocomplete="email">
-          <input type="hidden" name="tag" value="site">
-          <button class="btn btn-go" type="submit">Send me the picks</button>
-          <p class="emailfine">Around 11 AM ET, one a day, unsubscribe any time. Never sold. <a href="privacy.html">Privacy</a></p>
-        </form>
-      </div>
     </div>
   </section>
 
