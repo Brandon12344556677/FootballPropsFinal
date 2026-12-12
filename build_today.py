@@ -44,13 +44,15 @@ SPORTS = [
     ("mlb", "mlb.json", "mlb_picks.json", "mlb_template.html"),
     ("tennis", "tennis.json", "tennis_picks.json", "tennis_template.html"),
     ("soccer", "soccer.json", "soccer_picks.json", "soccer_template.html"),
+    ("wnba", "wnba.json", "wnba_picks.json", "wnba_template.html"),
 ]
 # New sports: on their own page, with their record, last results and recent-picks file, but kept off
 # everything the site features (Today's picks, Pick of the Day, 3 Picks of the Day, posts, streaks, the
 # home live tracker, the pooled calibration and fair-chance fits) until they've built a track record.
 # Tennis (added Nov 2, 2026) prices match markets, not player props, so the prop-shaped feeds don't fit it yet.
 # Soccer (added Dec 8, 2026): goal props only, under test until it has a record of its own.
-NOT_FEATURED = {"tennis", "soccer"}
+# WNBA (added Dec 11, 2026): Kalshi player props only, under test until it has a record of its own.
+NOT_FEATURED = {"tennis", "soccer", "wnba"}
 OUT = "today.json"
 SEARCH_OUT = "search.json"   # the home page player search: [sport, id, name, team, pos] per player
 MAX_PICKS = 12          # the page shows up to 6; spares cover games that start before the next build
