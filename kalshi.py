@@ -38,6 +38,7 @@ SERIES = {
             "KXMLBSB": "sb", "KXMLBKS": "k", "KXMLBOUTS": "outs", "KXMLBHA": "ha", "KXMLBERA": "er",
             "KXMLBWA": "pbb"},
     "nhl": {"KXNHLPTS": "pts", "KXNHLGOAL": "g", "KXNHLAST": "a", "KXNHLSAVE": "sv"},
+    "wnba": {"KXWNBAPTS": "pts", "KXWNBAREB": "reb", "KXWNBAAST": "ast", "KXWNBA3PT": "tpm"},
     "nba": {"KXNBAPTS": "pts", "KXNBAREB": "reb", "KXNBAAST": "ast", "KXNBA3PT": "tpm", "KXNBASTL": "stl",
             "KXNBABLK": "blk", "KXNBAPRA": "pra", "KXNBAPR": "pr", "KXNBAPA": "pa", "KXNBARA": "ra"},
     "nfl": {"KXNFLPASSYDS": "pass_yds", "KXNFLPASSTDS": "pass_td", "KXNFLPASSCOMP": "pass_cmp",

@@ -42,7 +42,7 @@ PAGE = "record.html"
 TEMPLATE = "record_template.html"
 BOTD = "botd.json"
 WINDOW = 30             # days in the "last 30 days" column
-NAMES = {"nfl": "NFL", "nba": "NBA", "nhl": "NHL", "mlb": "MLB", "tennis": "Tennis", "soccer": "Soccer"}
+NAMES = {"nfl": "NFL", "nba": "NBA", "wnba": "WNBA", "nhl": "NHL", "mlb": "MLB", "tennis": "Tennis", "soccer": "Soccer"}
 # Every list a board publishes, in the order the page shows them. "Vpre" is the Value picks made under an
 # older rule (MLB's overs before unders only; NBA's unders and picks outside 30-60c / 20+ games before
 # Nov 23, 2026): no longer made, still on the record, shown apart.
@@ -54,6 +54,7 @@ LISTS = {
     "mlb": [("V", "Value (unders only)"), ("Vpre", "Value overs (ended)"), ("T", "Top 25 Surest")],
     "tennis": [("V", "Value"), ("T", "Top 25 Surest"), ("A", "Every priced side")],
     "soccer": [("V", "Value (No on 3+ goals)"), ("T", "Top 25 Surest"), ("A", "Every priced side")],
+    "wnba": [("V", "Value"), ("T", "Top 25 Surest")],
 }
 BOTD_SLOTS = [("value", "Value Shot"), ("lock", "Safe Pick")]
 UNCHECKED = ("nhl", "mlb")    # the boards whose records leave out depth.unchecked picks (as edge_report.graded does)

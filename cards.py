@@ -38,8 +38,8 @@ try:
     ET = ZoneInfo("America/New_York")
 except Exception:
     pass
-SPORTS = ("nfl", "nba", "nhl", "mlb", "tennis", "soccer")
-NAME = {"nfl": "NFL", "nba": "NBA", "nhl": "NHL", "mlb": "MLB", "tennis": "Tennis", "soccer": "Soccer"}
+SPORTS = ("nfl", "nba", "wnba", "nhl", "mlb", "tennis", "soccer")
+NAME = {"nfl": "NFL", "nba": "NBA", "wnba": "WNBA", "nhl": "NHL", "mlb": "MLB", "tennis": "Tennis", "soccer": "Soccer"}
 DAILY = {"site", "home", "record"} | set(SPORTS)
 MAX_PICKS = 40          # share-page cards drawn per run at most (the rest wait for the next pass)
 FORMAT = "png8"         # og/draw.html's 256-colour PNG (about 4x smaller than the canvas PNG)
