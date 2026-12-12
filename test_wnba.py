@@ -62,5 +62,19 @@ class WnbaBoard(unittest.TestCase):
         self.assertEqual(W.kalshi_games(None, {}, []), [])
 
 
+class WnbaPlayersAndSearch(unittest.TestCase):
+    def test_player_pages_and_search(self):
+        import build_players as P
+        self.assertEqual(P.SPORT_NAME["wnba"], "WNBA")
+        self.assertNotIn("wnba", P.NO_PAGES)              # player pages, though off the featured feeds
+        self.assertEqual(P.cols_for("wnba", "G")[0], "pts")
+        rows = build_today.search_rows("wnba", {"season": 2026, "players": [
+            {"id": 1, "n": "A'ja Wilson", "t": "LV", "p": "C", "g": [[2026, "2026-10-10"]]},
+            {"id": 2, "n": "Old Timer", "t": "LV", "p": "G", "g": [[2023, "2023-07-01"]]}]})
+        self.assertEqual(rows, [["wnba", "1", "A'ja Wilson", "LV", "C"]])
+        with open("index.html", encoding="utf-8") as f:
+            self.assertIn("wnba:'WNBA'", f.read())       # the home search labels them
+
+
 if __name__ == "__main__":
     unittest.main()

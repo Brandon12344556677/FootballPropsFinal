@@ -189,6 +189,13 @@ class PrivateRuleFilterTest(unittest.TestCase):
         self.assertTrue(all(s.get("private") for s in out))
         self.assertTrue(E.rule_test({"sport": "nhl"})(self.pick(prob=None, p0=None, pos=None, lists="")))
 
+    def test_spread_limit(self):
+        t = E.rule_test({"sport": "nhl", "smax": 3})
+        self.assertTrue(t(self.pick(ks=3)))
+        self.assertFalse(t(self.pick(ks=4)))                   # wider than 3c
+        self.assertFalse(t(self.pick()))                       # no Kalshi spread recorded: doesn't fit
+        self.assertTrue(E.rule_test({"sport": "nhl"})(self.pick()))   # no limit: spread not needed
+
 
 if __name__ == "__main__":
     unittest.main()

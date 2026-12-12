@@ -32,11 +32,18 @@ class Parse(unittest.TestCase):
         self.assertEqual(k, {"player": "Trent Grisham", "sk": "h", "line": 1.5, "date": "2026-10-07",
                              "over": 0.2, "under": 0.82, "tradeable": True,
                              "ticker": "KXMLBHIT-26OCT072000TBNYY-NYYTGRISHAM12-2",
-                             "od": 60.0, "ud": 16.4})      # 300 x 20c offered to buy the over, 20 x 82c the under
+                             "sp": 0.02, "od": 60.0, "ud": 16.4})      # 300 x 20c offered to buy the over, 20 x 82c the under
 
     def test_nfl_event_has_no_time(self):
         k = kalshi.parse(market(event="KXNFLRECYDS-26OCT11HOUTEN", sub="Calvin Ridley: 50+", strike=49.5), "rec_yds")
         self.assertEqual((k["line"], k["date"]), (49.5, "2026-10-11"))
+
+    def test_structured_rung(self):
+        # Kalshi listed most of the 2026 WNBA season as "structured" markets: the same "Player: N+" rung
+        k = kalshi.parse(market(event="KXWNBAPTS-26AUG21MINWSH", sub="Georgia Amoore: 15+", strike=14.5,
+                                strike_type="structured"), "pts")
+        self.assertEqual((k["player"], k["line"], k["date"]), ("Georgia Amoore", 14.5, "2026-08-21"))
+        self.assertIsNone(kalshi.parse(market(strike_type="between"), "h"))
 
     def test_no_bid_means_no_under(self):
         k = kalshi.parse(market(yb="0.0000", ya="0.0500", na="1.0000"), "h")
@@ -72,6 +79,7 @@ class Pricing(unittest.TestCase):
         self.assertEqual(n, 2)
         self.assertEqual((over["price"], over["vn"], over["kp"]), (0.2, "K", 0.2))       # Kalshi 20c < Polymarket 22c
         self.assertEqual((under["price"], under["vn"], under["kp"]), (0.8, "P", 0.82))   # Polymarket 80c < Kalshi 82c
+        self.assertEqual((over["ks"], under["ks"]), (2, 2))                              # Kalshi's 18-20c spread, in cents
 
     def test_apply_needs_same_line_and_game_day(self):
         mk = [kalshi.parse(market(), "h")]

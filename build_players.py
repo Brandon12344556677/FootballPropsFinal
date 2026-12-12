@@ -32,12 +32,16 @@ OUT = "players"
 PER_SPORT = 60
 REBUILD_HOUR_ET = 11   # the day's markets are up by late morning
 ET = ZoneInfo("America/New_York")
-SPORT_NAME = {"nfl": "NFL", "nba": "NBA", "nhl": "NHL", "mlb": "MLB"}
+SPORT_NAME = {"nfl": "NFL", "nba": "NBA", "wnba": "WNBA", "nhl": "NHL", "mlb": "MLB"}
+NO_PAGES = {"tennis", "soccer"}   # match markets / goal props only: their own page, no player pages (the WNBA has them,
+                                  # though it stays off the featured feeds like these two)
+EXCHANGE = {"wnba": "Kalshi"}     # where a sport's prices come from, when it isn't Polymarket US
 # The stats a page's game log shows, by sport and position (first = the headline stat).
 COLUMNS = {
     "nfl": {"QB": ["pass_yds", "pass_td", "pass_int", "rush_yds"], "RB": ["rush_yds", "rush_att", "rec", "rec_yds"],
             "FB": ["rush_yds", "rec", "rec_yds"], "WR": ["rec_yds", "rec", "tgt", "rec_td"], "TE": ["rec_yds", "rec", "tgt", "rec_td"]},
     "nba": {"*": ["pts", "reb", "ast", "tpm", "min"]},
+    "wnba": {"*": ["pts", "reb", "ast", "tpm", "min"]},
     "nhl": {"G": ["sv", "toi"], "*": ["pts", "g", "a", "sog", "hit"]},
     "mlb": {"SP": ["k", "outs", "ha", "er"], "RP": ["k", "outs", "ha", "er"], "P": ["k", "outs", "ha", "er"], "*": ["h", "tb", "r", "rbi", "hr"]},
 }
@@ -225,7 +229,7 @@ def player_page(sport, p, props, getters, labels, built):
     nxt = props[0] if props else None
     vs = f" vs {nxt['opp']}" if nxt and nxt.get("opp") else ""
     desc = (f"{name} ({team}, {pos}) {S} player props: the last 10 games, recent averages, and the model's chance "
-            f"for this week's lines{vs}, priced against Polymarket. Every pick graded in public.")
+            f"for this week's lines{vs}, priced against {EXCHANGE.get(sport, 'Polymarket')}. Every pick graded in public.")
     url = f"{SITE}/{OUT}/{sport}/{slug(name)}.html"
     out = [HEAD.format(title=esc(title), desc=esc(desc), url=url, og_title=esc(og_title), site=SITE, css=CSS,
                        crumbs=f'<a href="/players/">Players</a> · <a href="/{sport}.html">{S}</a>')]
@@ -256,7 +260,7 @@ def player_page(sport, p, props, getters, labels, built):
                        f'<td><span class="tag {cls}">{lab}</span></td></tr>')
         out.append('  <div class="card scroll"><table class="props"><thead><tr><th>Prop</th><th>Line</th><th class="n">Model</th><th class="n">Price</th>'
                    '<th class="n">Fair</th><th>Call</th></tr></thead><tbody>' + "".join(trs) + "</tbody></table></div>\n")
-        out.append(f'  <p class="note">Prices from Polymarket US as of {esc(built)}. <b>Fair</b> is the model blended with the price '
+        out.append(f'  <p class="note">Prices from {EXCHANGE.get(sport, "Polymarket US")} as of {esc(built)}. <b>Fair</b> is the model blended with the price '
                    f'({round(FAIR_W*100)}% model, {round((1-FAIR_W)*100)}% market — the mix that has predicted graded picks best); '
                    'the market usually knows more than the game logs. Tap a prop for the live price and the full breakdown.</p>\n')
         cta = pick_link(sport, props[0])
@@ -281,12 +285,12 @@ def player_page(sport, p, props, getters, labels, built):
 
 
 def index_page(entries):
-    out = [HEAD.format(title="Player Props by Player — NFL, NBA, NHL, MLB | Prop Streak Lab",
-                       desc="Player prop pages for the most-bet NFL, NBA, NHL and MLB players: recent games, averages and the model's chance for this week's lines.",
+    out = [HEAD.format(title="Player Props by Player — NFL, NBA, WNBA, NHL, MLB | Prop Streak Lab",
+                       desc="Player prop pages for the most-bet NFL, NBA, WNBA, NHL and MLB players: recent games, averages and the model's chance for this week's lines.",
                        url=f"{SITE}/{OUT}/", og_title="Player props, player by player", site=SITE, css=CSS,
                        crumbs='<a href="/">Home</a>')]
     out.append('  <h1>Players</h1>\n  <p class="sub">The most-bet players on each board — recent games, averages and this week\'s props.</p>\n')
-    for sport in ("nfl", "nba", "nhl", "mlb"):
+    for sport in ("nfl", "nba", "wnba", "nhl", "mlb"):
         lst = sorted(entries.get(sport, []), key=lambda e: e[0])
         if not lst:
             continue
@@ -332,7 +336,7 @@ def main():
             if os.path.isdir(d):
                 urls += [f"{SITE}/{OUT}/{sport}/{fn}" for fn in sorted(os.listdir(d)) if fn.endswith(".html")]
     for sport, data_file, picks_file, template in T.SPORTS:
-        if sport in T.NOT_FEATURED:
+        if sport in NO_PAGES:
             continue      # tennis, soccer: their own page only (no prop pages, no team games)
         if not all(os.path.exists(f) for f in (data_file, picks_file, template)):
             continue

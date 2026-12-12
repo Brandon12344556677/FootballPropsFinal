@@ -195,7 +195,7 @@ def graded(sport, doc):
         out.append({"sport": sport, "day": day, "pr": pr, "win": p["res"] == "hit", "side": p.get("side") or "over",
                     "stat": p.get("stat"), "line": p.get("line"), "lists": p.get("lists") or "",
                     "p0": p0, "prob": p.get("prob"), "pos": p.get("pos"), "tour": p.get("tour"),   # for the private rules' filters
-                    "neff": p.get("neff"),
+                    "neff": p.get("neff"), "ks": p.get("ks"),
                     "pc": pc, "mv": None if pc is None or p0 is None else round((pc - p0) * 100)})   # whole cents
     return out
 
@@ -351,7 +351,8 @@ PRIVATE_SKIP = {"tennis", "soccer", "wnba"}
 def rule_test(r):
     """A private rule as a pick test. Fields (any may be empty): sport, side, stat, line, pmin/pmax (the
     price), list ("V" Value spots, "T" Top 25), emin/emax (the model's chance minus the price, in points),
-    xpos (positions left out, comma-separated), drop (cents: a pick whose price fell this much or more
+    xpos (positions left out, comma-separated), smax (cents: only picks whose Kalshi bid-ask spread was
+    this or tighter; picks with no Kalshi spread recorded don't fit), drop (cents: a pick whose price fell this much or more
     from its first price is skipped, as the Secret methods tab flags it before the game) and since (a
     day: only picks from then on count, so a rule found on past picks is judged on new ones)."""
     def num(v):
@@ -364,6 +365,7 @@ def rule_test(r):
     lst, emin, emax, drop = r.get("list") or None, num(r.get("emin")), num(r.get("emax")), num(r.get("drop"))
     xpos = {x.strip().upper() for x in str(r.get("xpos") or "").split(",") if x.strip()}
     since = r.get("since") or None
+    smax = num(r.get("smax"))
 
     def test(p):
         if sport is None and p["sport"] in PRIVATE_SKIP:
@@ -377,6 +379,8 @@ def rule_test(r):
         if lst and lst not in (p.get("lists") or ""):
             return False
         if xpos and (p.get("pos") or "").upper() in xpos:
+            return False
+        if smax is not None and (p.get("ks") is None or p["ks"] > smax):
             return False
         if emin is not None or emax is not None:
             if p.get("prob") is None:

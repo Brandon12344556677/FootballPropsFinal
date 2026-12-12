@@ -700,7 +700,7 @@ footer .fine a{color:#8394ab}
   // opens that player on their board (#player/<id>). Accents and punctuation are ignored.
   (function(){
     const inp=document.getElementById('psq'), list=document.getElementById('psres'); if(!inp||!list) return;
-    const LBL={nfl:'NFL', nba:'NBA', nhl:'NHL', mlb:'MLB', tennis:'Tennis', soccer:'Soccer'};
+    const LBL={nfl:'NFL', nba:'NBA', wnba:'WNBA', nhl:'NHL', mlb:'MLB', tennis:'Tennis', soccer:'Soccer'};
     const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,'');
     let rows=null, loading=null, hits=[], active=-1;
     const load=()=> loading || (loading=fetch('search.json',{cache:'no-cache'}).then(r=>r.ok? r.json() : null)

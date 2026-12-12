@@ -82,7 +82,7 @@ def parse(m, sk):
     """One Kalshi market -> {"player", "sk", "line", "date", "over", "under", "tradeable",
     "ticker", "od", "ud"}, or None if it isn't a plain "Player: N+" rung. date is the game's US
     Eastern date (ISO); od/ud are the dollars offered at the best over / under price."""
-    if m.get("status") not in (None, "active", "open") or m.get("strike_type") != "greater":
+    if m.get("status") not in (None, "active", "open") or m.get("strike_type") not in ("greater", "structured"):
         return None
     rm = RUNG.match(m.get("yes_sub_title") or "")
     em = EVENT.match(m.get("event_ticker") or "")
@@ -101,6 +101,7 @@ def parse(m, sk):
     ys, bs = _f(m.get("yes_ask_size_fp")), _f(m.get("yes_bid_size_fp"))
     return {"player": rm.group(1).strip(), "sk": sk, "line": round(line, 1), "date": date.isoformat(),
             "over": over, "under": under, "tradeable": tradeable, "ticker": m.get("ticker"),
+            "sp": round(spread, 3) if spread is not None else None,   # bid-ask spread (the same for both sides)
             "od": round(over * ys, 2) if over is not None and ys is not None else None,     # Yes ask x its size
             "ud": round(under * bs, 2) if under is not None and bs is not None else None}   # No ask = 1 - Yes bid
 
@@ -217,6 +218,7 @@ def apply(picks, markets, keyfn, is_open):
             kp = side_price(k, p["side"])
             p["kp"] = round(kp, 3) if kp is not None else None
             p["kd"] = k["od" if p["side"] == "over" else "ud"] if kp is not None else None
+            p["ks"] = round(k["sp"] * 100) if kp is not None and k.get("sp") is not None else None   # spread, cents
             p["_kt"] = k["ticker"] if kp is not None else None     # for depth.verify (not saved)
         depth.choose(p)
         n += p.get("kp") is not None
