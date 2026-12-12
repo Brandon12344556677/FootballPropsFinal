@@ -110,7 +110,7 @@ README.md has the full feature tour; this file is the working rules.
   The dashboard is split into tabs (Overview, Audience, Picks & edges, 4% return, Rules, Social, Sponsors, Affiliates, Expenses: each panel has
   `data-view`). Sign-ups, Parlays, Parlay of the Day and 3 Picks of the Day were removed Dec 1, 2026 (Sign-ups' tracked links, clicks and link builder
   moved to Audience; its email panel went with the newsletter). parlay.py and tpod.py still run and feed the edge tracker; their tabs are gone. Spreads and Secret methods were removed the same day: spreads.py still
-  runs, and the private strategies in rules.enc are still graded (kept off Picks & edges) but can no longer be seen or edited on the dashboard (rules.js,
+  runs, and the private strategies in rules.enc are still graded (their own "Private methods" table under the edge tracker in Picks & edges since Dec 12, 2026) but can no longer be edited on the dashboard (rules.js,
   methodtoday.js and spreadlive.js are no longer loaded). `app.js` feeds it anonymous GoatCounter events, `time/<range>`, `click/<what>/<page>`, `view/<n>`, `visitor/new|returning`
   (the visitor's n-th page today: page views and unique visitors) and `ref/<code>/visit|new`; their labels are mirrored in `team_stats.py`
   (TIME_RANGES, CLICK_RE, VIEW_RE, REF_RE) and `team/index.html`. `view/<n>` and `ref/` are disclosed in privacy.html and cookies.html.
