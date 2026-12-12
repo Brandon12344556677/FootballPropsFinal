@@ -505,6 +505,9 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     <p class="hint">This season's picks (NHL from the regular season on) with a market price, each graded as a flat $1 bet at that price. The likely range is where the true return probably sits; treat an edge as real only once the whole range is above 0%.</p>
     <p class="hint" style="margin-top:6px"><span class="arw up">▲</span><span class="arw down">▼</span> next to a number: up or down since the previous day's results (hover one for the earlier value).</p>
     <div class="edwrap"><table class="edges"><thead><tr><th>Strategy</th><th class="n">Picks</th><th class="n">Hit</th><th class="n">Return</th><th class="n">Likely range</th><th class="n">Last 7 days</th><th>Verdict</th></tr></thead><tbody id="edRows"></tbody></table></div>
+    <h3 class="subh" id="pvHead" hidden>Private methods</h3>
+    <p class="hint" id="pvNote" hidden>The team's own rules (saved encrypted, never in the public code), graded the same way. Each row counts every past pick that fits the rule, including the ones it was found on; under its name, its record since the day it was added, the number that shows whether it really works.</p>
+    <div class="edwrap" id="pvWrap" hidden><table class="edges"><thead><tr><th>Method</th><th class="n">Picks</th><th class="n">Hit</th><th class="n">Return</th><th class="n">Likely range</th><th class="n">Last 7 days</th><th>Verdict</th></tr></thead><tbody id="pvRows"></tbody></table></div>
   </section>
 
   <section data-view="rules" class="panel" id="ruPanel">
@@ -1368,7 +1371,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
       const arw=(cur, prev, shown, day)=>{ if(cur==null || prev==null) return ''; const a=shown(cur), b=shown(prev); if(a===b) return '';
         const up=a>b; return ` <span class="arw ${up?'up':'down'}" title="${up?'Up':'Down'} from ${esc(String(b))}${day? ' before the '+esc(day)+' results' : ''}">${up?'▲':'▼'}</span>`; };
       const pctShown=v=>Math.round(v*1000)/10, hitShown=v=>Math.round(v*100);
-      // private strategies (rules.enc, keys "private-...") stay off this list (the Secret methods tab that showed them was removed Dec 1, 2026)
+      // private strategies (rules.enc, keys "private-...") get their own table under this one (the Secret methods tab that showed them was removed Dec 1, 2026)
       const isPriv=s=>s.private || String(s.key||'').startsWith('private');
       const day=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short', day:'numeric'});
       // a private rule's start day and its record on the picks before it (what it was found on), under its name
@@ -1379,6 +1382,9 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
         `<td class="n ${cls(s.roi)}"><b>${p(s.roi)}</b>${arw(s.roi, s.prev&&s.prev.roi, pctShown, s.prev_day)}</td><td class="n">${p(s.lo)} to ${p(s.hi)}</td><td class="n ${cls(s.roi7)}">${p(s.roi7)}${arw(s.roi7, s.prev&&s.prev.roi7, pctShown, s.prev_day)}${s.n7? ' <small>('+s.n7+')</small>' : ''}</td>`+
         `<td><span class="chip ${s.verdict==='Edge holding'?'do':s.verdict==='Losing'?'bad':''}">${esc(s.verdict)}</span></td></tr>`;
       $('edRows').innerHTML=(e.strategies||[]).filter(s=>!isPriv(s)).map(rowHtml).join('');
+      const priv=(e.strategies||[]).filter(isPriv);
+      $('pvRows').innerHTML=priv.map(rowHtml).join('');
+      ['pvHead','pvNote','pvWrap'].forEach(id=>$(id).hidden=!priv.length);
       $('edUpd').textContent=`${fmt(e.picks)} graded picks · updated ${new Date(e.generated_at).toLocaleString('en-US',{month:'short', day:'numeric', hour:'numeric', minute:'2-digit'})}`;
       $('edPanel').hidden=false;
     } catch(err){}
