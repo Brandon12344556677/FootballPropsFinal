@@ -44,10 +44,10 @@ ROI4 = os.path.join("team", "roi4.enc")                 # roi4.py: the 4% return
 BOTD = "botd.json"
 ET = ZoneInfo("America/New_York")
 FILES = [("nfl", "picks.json"), ("nhl", "nhl_picks.json"), ("mlb", "mlb_picks.json"), ("nba", "nba_picks.json"),
-         ("tennis", "tennis_picks.json"), ("soccer", "soccer_picks.json")]
+         ("tennis", "tennis_picks.json"), ("soccer", "soccer_picks.json"), ("wnba", "wnba_picks.json")]
 NHL_REGULAR = "2026-09-29"     # NHL 2026-27 regular season opener: anything earlier is left out (current season only)
 BOOT = 400
-WAITING = {"nba", "tennis", "soccer"}   # rows shown even before their first graded pick (NBA season Oct 2026; tennis added Nov 2, 2026; soccer Dec 8, 2026)
+WAITING = {"nba", "tennis", "soccer", "wnba"}   # rows shown even before their first graded pick (NBA season Oct 2026; tennis added Nov 2, 2026; soccer Dec 8, 2026; WNBA Dec 11, 2026, first games May 2027)
 WAITING_KEYS = {"parlays", "parlays-nba", "parlays-nfl", "parlay-potd", "spreads-all", "spreads-nba", "spreads-nfl", "spreads-nhl", "spreads-mlb", "botd-value", "botd-lock", "botd-lock-9091", "roi4", "roi4-posted", "roi4-limit"}     # and rows for lists that start posting later
 OWN_ROWS = {"parlay", "parlay-nba", "parlay-nfl", "parlay-potd", "spread", "botd", "roi4", "roi4-posted", "roi4-limit"}  # rows that repeat picks already counted: only their own strategies grade them
 MOVE = 3   # cents the price must have moved from its first recording (px0) to the close (pxc) for the market-move rows
@@ -103,6 +103,12 @@ STRATEGIES = [   # (key, label, sport or None, test)
     ("soccer-yes-edge", "Soccer Yes where the model is 5+ points over the price", "soccer",
      lambda p: p["side"] == "over" and (p["prob"] or 0) - p["pr"] >= 0.05),
     ("all-soccer", "Every soccer pick", "soccer", lambda p: True),
+    # WNBA (since Dec 11, 2026; first games May 2027): Kalshi player props only
+    ("wnba-value", "WNBA Value spots", "wnba", lambda p: "V" in p["lists"]),
+    ("wnba-top", "WNBA Top 25 Surest", "wnba", lambda p: "T" in p["lists"]),
+    ("wnba-overs", "WNBA overs", "wnba", lambda p: p["side"] == "over"),
+    ("wnba-unders", "WNBA unders", "wnba", lambda p: p["side"] == "under"),
+    ("all-wnba", "Every WNBA pick", "wnba", lambda p: True),
     ("nhl-rose", f"NHL picks whose price rose {MOVE}c+ before lock, bought at the closing price", "nhl", moved(1)),
     ("nhl-fell", f"NHL picks whose price fell {MOVE}c+ before lock, bought at the closing price", "nhl", moved(-1)),
     ("nfl-rose", f"NFL picks whose price rose {MOVE}c+ before lock, bought at the closing price", "nfl", moved(1)),
@@ -115,6 +121,8 @@ STRATEGIES = [   # (key, label, sport or None, test)
     ("tennis-fell", f"Tennis picks whose price fell {MOVE}c+ before lock, bought at the closing price", "tennis", moved(-1)),
     ("soccer-rose", f"Soccer picks whose price rose {MOVE}c+ before lock, bought at the closing price", "soccer", moved(1)),
     ("soccer-fell", f"Soccer picks whose price fell {MOVE}c+ before lock, bought at the closing price", "soccer", moved(-1)),
+    ("wnba-rose", f"WNBA picks whose price rose {MOVE}c+ before lock, bought at the closing price", "wnba", moved(1)),
+    ("wnba-fell", f"WNBA picks whose price fell {MOVE}c+ before lock, bought at the closing price", "wnba", moved(-1)),
     ("botd-value", "Value Shot (Pick of the Day, pays 2x+)", "botd", lambda p: p["lists"] == "value"),
     ("botd-lock", "Safe Pick of the Day", "botd", lambda p: p["lists"] == "lock"),
     # the Safe Pick's 90-91c band (was 90-96c), from the day it started: its own record, apart from the old band's
@@ -187,7 +195,7 @@ def graded(sport, doc):
         out.append({"sport": sport, "day": day, "pr": pr, "win": p["res"] == "hit", "side": p.get("side") or "over",
                     "stat": p.get("stat"), "line": p.get("line"), "lists": p.get("lists") or "",
                     "p0": p0, "prob": p.get("prob"), "pos": p.get("pos"), "tour": p.get("tour"),   # for the private rules' filters
-                    "neff": p.get("neff"),
+                    "neff": p.get("neff"), "ks": p.get("ks"),
                     "pc": pc, "mv": None if pc is None or p0 is None else round((pc - p0) * 100)})   # whole cents
     return out
 
@@ -337,13 +345,14 @@ def current_season(rows):
 
 # Private rules with no sport skip these: tennis prices match markets, not props, soccer is under test, and both are kept off the
 # private methods (and so off 3 Picks of the Day) as build_today.NOT_FEATURED keeps it off the feeds.
-PRIVATE_SKIP = {"tennis", "soccer"}
+PRIVATE_SKIP = {"tennis", "soccer", "wnba"}
 
 
 def rule_test(r):
     """A private rule as a pick test. Fields (any may be empty): sport, side, stat, line, pmin/pmax (the
     price), list ("V" Value spots, "T" Top 25), emin/emax (the model's chance minus the price, in points),
-    xpos (positions left out, comma-separated), drop (cents: a pick whose price fell this much or more
+    xpos (positions left out, comma-separated), smax (cents: only picks whose Kalshi bid-ask spread was
+    this or tighter; picks with no Kalshi spread recorded don't fit), drop (cents: a pick whose price fell this much or more
     from its first price is skipped, as the Secret methods tab flags it before the game) and since (a
     day: only picks from then on count, so a rule found on past picks is judged on new ones)."""
     def num(v):
@@ -356,6 +365,7 @@ def rule_test(r):
     lst, emin, emax, drop = r.get("list") or None, num(r.get("emin")), num(r.get("emax")), num(r.get("drop"))
     xpos = {x.strip().upper() for x in str(r.get("xpos") or "").split(",") if x.strip()}
     since = r.get("since") or None
+    smax = num(r.get("smax"))
 
     def test(p):
         if sport is None and p["sport"] in PRIVATE_SKIP:
@@ -369,6 +379,8 @@ def rule_test(r):
         if lst and lst not in (p.get("lists") or ""):
             return False
         if xpos and (p.get("pos") or "").upper() in xpos:
+            return False
+        if smax is not None and (p.get("ks") is None or p["ks"] > smax):
             return False
         if emin is not None or emax is not None:
             if p.get("prob") is None:

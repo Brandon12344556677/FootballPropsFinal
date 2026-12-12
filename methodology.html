@@ -73,7 +73,7 @@ body{font-size:17px;line-height:1.6;color:var(--ps-soft);overflow-x:hidden;-webk
 @media(max-width:480px){.art th,.art td{padding:8px 6px}.art table{font-size:14px}}
 </style>
 <link rel="stylesheet" href="app.css?v=20261203a">
-<script src="app.js?v=20261208a"></script>
+<script src="app.js?v=20261211a"></script>
 </head>
 <body>
 <header class="apptop">
@@ -82,6 +82,7 @@ body{font-size:17px;line-height:1.6;color:var(--ps-soft);overflow-x:hidden;-webk
     <nav class="sportnav" aria-label="Sports">
       <a href="./nfl.html">🏈 NFL</a>
       <a href="./nba.html">🏀 NBA</a>
+      <a href="./wnba.html">🏀 WNBA</a>
       <a href="./nhl.html">🏒 NHL</a>
       <a href="./mlb.html">⚾ MLB</a>
       <a href="./tennis.html">🎾 Tennis</a>
@@ -262,6 +263,14 @@ body{font-size:17px;line-height:1.6;color:var(--ps-soft);overflow-x:hidden;-webk
         <li><b>A new sport is a test.</b> Soccer has its own page, record and Past picks, but it isn't featured on the home page's picks, Pick of the Day or social posts until it has a record of its own.</li>
       </ul>
 
+      <h2 id="wnba">WNBA (since December 11, 2026)</h2>
+      <p>The WNBA page runs the <b>NBA model and rules unchanged</b> on WNBA box scores from ESPN: the same game-log engine, the same matchup and minutes adjustments, the same calibration. Points, rebounds, assists and threes.</p>
+      <ul>
+        <li><b>Kalshi prices only.</b> Neither Polymarket nor Polymarket US lists WNBA player props, so every price on the page is Kalshi's, and every pick is a line Kalshi lists.</li>
+        <li><b>Tested against real prices, and it lost.</b> On 11,595 WNBA player games from 2025 and 2026, each predicted from earlier games only, the NBA calibration held up, so it is used as it is. But on Kalshi&rsquo;s prices for the whole 2026 season (16,710 lines from May 8 to October 31, the last price before tip-off, bought at the ask and after Kalshi&rsquo;s fee), the <b>market predicted better than the model</b> (log loss 0.589 against 0.593). Buying every over lost 8.6%, every under 15.6%, and the NBA Value rule would have made 98 picks: 39.8% won, &minus;9.3%. No rule we tried made money in both halves of the season. The page still shows the model&rsquo;s chance for every line; treat its lists as unproven until the 2027 record says otherwise.</li>
+        <li><b>Value spots and Top 25 Surest (WNBA):</b> the NBA rules: Value = overs Kalshi prices at 30&ndash;60&cent; with the model 15+ points higher, 20+ games of history and $25+ offered within 2&cent;; Top 25 = the 25 highest model chances with a live price and $25+ offered.</li>
+        <li><b>Kept apart until it has a record.</b> Like tennis and soccer, WNBA picks stay off the home page, Pick of the Day and the other featured lists, and are shown apart on the Record page. The season runs May to October; the page is quiet until then.</li>
+      </ul>
       <h2 id="grading">How picks are recorded and graded</h2>
       <ul>
         <li>An automated job runs <b>every 10 minutes</b>. It records every modeled prop on the Polymarket board — with the model's chance and the price at that moment — <b>before the game starts</b>, and refreshes it until the pick <b>locks</b>: when its game starts within 30 minutes, so 20&ndash;30 minutes before kickoff, tip-off, puck drop or first pitch. After that it is frozen. The boards mark it <b>🔒 Locked</b>, and its Top 25 / Value status, chance and price no longer change. Locking at least 10 minutes ahead means the last update before the game can't change a pick you've already seen.</li>
@@ -300,6 +309,7 @@ body{font-size:17px;line-height:1.6;color:var(--ps-soft);overflow-x:hidden;-webk
         <a href="./#email">Free daily email</a>
         <a href="nfl.html">NFL</a>
         <a href="nba.html">NBA</a>
+        <a href="wnba.html">WNBA</a>
         <a href="nhl.html">NHL</a>
         <a href="mlb.html">MLB</a>
         <a href="tennis.html">Tennis</a>

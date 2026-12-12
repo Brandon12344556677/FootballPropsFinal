@@ -125,7 +125,7 @@ class MarketMove(unittest.TestCase):
         rows = self.graded([self.pick(0.50, 0.50 + i % 7 / 100, "hit" if i % 3 else "miss", day=f"2026-11-{i % 9 + 1:02d}")
                             for i in range(60)])
         old = [s for s in E.STRATEGIES if not getattr(s[3], "stake", None)]
-        self.assertEqual(len(E.STRATEGIES) - len(old), 12)            # rose and fell for six sports (soccer since Dec 8, 2026)
+        self.assertEqual(len(E.STRATEGIES) - len(old), 14)            # rose and fell for seven sports (soccer since Dec 8, 2026, WNBA Dec 11)
         keys = {k for k, _, _, _ in old}
         strip = lambda out: {s["key"]: s for s in out if s["key"] in keys}
         self.assertEqual(strip(E.build(rows, "2026-11-10")), strip(E.build(rows, "2026-11-10", strategies=old)))
@@ -188,6 +188,13 @@ class PrivateRuleFilterTest(unittest.TestCase):
         self.assertEqual((new["n"], new["since"], new["live"]["n"]), (2, "2026-10-20", 1))   # all past picks; live = from Oct 20
         self.assertTrue(all(s.get("private") for s in out))
         self.assertTrue(E.rule_test({"sport": "nhl"})(self.pick(prob=None, p0=None, pos=None, lists="")))
+
+    def test_spread_limit(self):
+        t = E.rule_test({"sport": "nhl", "smax": 3})
+        self.assertTrue(t(self.pick(ks=3)))
+        self.assertFalse(t(self.pick(ks=4)))                   # wider than 3c
+        self.assertFalse(t(self.pick()))                       # no Kalshi spread recorded: doesn't fit
+        self.assertTrue(E.rule_test({"sport": "nhl"})(self.pick()))   # no limit: spread not needed
 
 
 if __name__ == "__main__":

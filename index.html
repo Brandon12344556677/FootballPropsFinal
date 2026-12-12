@@ -36,7 +36,7 @@
 <script data-goatcounter="https://propstreaklive.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="app.css?v=20261203a">
-<script src="app.js?v=20261208a"></script>
+<script src="app.js?v=20261211a"></script>
 <script src="/christmas.js?v=20261129a"></script>
 <style>
 :root{
@@ -452,6 +452,7 @@ footer .fine a{color:#8394ab}
       <div class="sports">
         <a class="sport" href="./nfl.html"><span class="ico" aria-hidden="true">🏈</span><span><b>NFL</b><small data-rec="nfl">Football props</small></span></a>
         <a class="sport" href="./nba.html"><span class="ico" aria-hidden="true">🏀</span><span><b>NBA</b><small data-rec="nba">Basketball props</small></span></a>
+        <a class="sport" href="./wnba.html"><span class="ico" aria-hidden="true">🏀</span><span><b>WNBA</b><small data-rec="wnba">Kalshi props · new</small></span></a>
         <a class="sport" href="./nhl.html"><span class="ico" aria-hidden="true">🏒</span><span><b>NHL</b><small data-rec="nhl">Hockey props</small></span></a>
         <a class="sport" href="./mlb.html"><span class="ico" aria-hidden="true">⚾</span><span><b>MLB</b><small data-rec="mlb">Baseball props</small></span></a>
         <a class="sport" href="./tennis.html"><span class="ico" aria-hidden="true">🎾</span><span><b>Tennis</b><small data-rec="tennis">ATP &amp; WTA matches</small></span></a>
@@ -557,7 +558,7 @@ footer .fine a{color:#8394ab}
     <div class="row">
       <a class="brand" href="./"><svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f2038"/><path d="M32,6 Q32,32 54,32 Q32,32 32,58 Q32,32 10,32 Q32,32 32,6 Z" fill="#22d07f"/></svg><b>Prop <i>Streak</i> Lab</b></a>
       <nav aria-label="Footer">
-        <a href="./nfl.html">NFL</a><a href="./nba.html">NBA</a><a href="./nhl.html">NHL</a><a href="./mlb.html">MLB</a><a href="./tennis.html">Tennis</a><a href="./soccer.html">Soccer</a>
+        <a href="./nfl.html">NFL</a><a href="./nba.html">NBA</a><a href="./wnba.html">WNBA</a><a href="./nhl.html">NHL</a><a href="./mlb.html">MLB</a><a href="./tennis.html">Tennis</a><a href="./soccer.html">Soccer</a>
         <a href="players/">Players</a><a href="record.html">The record</a><a href="arbitrage.html">Arbitrage</a><a href="methodology.html">How the model works</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="cookies.html">Cookies Policy</a><a href="games/">Games</a><a href="best/">Best props</a><a href="#email">Free daily email</a><a href="guides/">Guides</a>
         <a href="mailto:info@propstreaklab.com">Contact</a>
       </nav>
@@ -699,7 +700,7 @@ footer .fine a{color:#8394ab}
   // opens that player on their board (#player/<id>). Accents and punctuation are ignored.
   (function(){
     const inp=document.getElementById('psq'), list=document.getElementById('psres'); if(!inp||!list) return;
-    const LBL={nfl:'NFL', nba:'NBA', nhl:'NHL', mlb:'MLB', tennis:'Tennis', soccer:'Soccer'};
+    const LBL={nfl:'NFL', nba:'NBA', wnba:'WNBA', nhl:'NHL', mlb:'MLB', tennis:'Tennis', soccer:'Soccer'};
     const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,'');
     let rows=null, loading=null, hits=[], active=-1;
     const load=()=> loading || (loading=fetch('search.json',{cache:'no-cache'}).then(r=>r.ok? r.json() : null)
