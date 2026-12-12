@@ -25,6 +25,10 @@ README.md has the full feature tour; this file is the working rules.
   hand on Kalshi prices) found the market beats the model and only No on 3+ goals made money on both halves (+1.2%, 494 bets, Dec 8,
   2026): Value = No on 3+ goals with a 5c-or-tighter bid-ask and $25+; Top 25 = up to 25 at 90%+ with $25+, one side per player per
   match. Lock 30 minutes before kickoff, as every sport. Kept off every featured feed by `build_today.NOT_FEATURED`, like tennis.
+  Player tab (since Dec 12, 2026): search any player from the last year and check a line on goals, assists, shots, shots on
+  target, saves, goals conceded, fouls, cards, offsides or minutes (past results only; ESPN has no passes per player), from
+  `soccer_players.json` (`build_soccer.players_doc`, loaded when the tab opens). Matches carry those extra stats from stats
+  version 2 (`soccer_data.STATS_V`); older ones are re-read `REFRESH_BUDGET` a run until all have them.
 - `build_today.py` → `today.json` (home feed), runs `botd.py` → `botd.json` (Pick of the Day; called Bet of the Day before Oct 12, 2026).
 - `build_record.py` → `record.html` + `record.json` (from `record_template.html`; since Nov 17, 2026): the public Record page, every list in
   every sport with units, 30-day figures, weekly units lines, calibration and model-vs-market, the lists that are up first ("What's winning", since Dec 8, 2026), then every list that is down ("What's losing").
@@ -144,7 +148,7 @@ The bot overwrites these on every pass, so hand edits are lost and cause merge c
 - `nfl.html` ← `template.html`; `nba.html` ← `nba_template.html`; `nhl.html` ← `nhl_template.html`;
   `mlb.html` ← `mlb_template.html`; `tennis.html` ← `tennis_template.html`; `soccer.html` ← `soccer_template.html`; `record.html` ← `record_template.html`. Edit the template (and the builder), never the output page.
 - `data.json`, `slate.json`, `picks.json`, `weekly.json`, `*_picks.json`, `*_stats.json`,
-  `nba.json`, `nhl.json`, `mlb.json`, `tennis.json`, `tennis_results.json`, `soccer.json`, `soccer_results/`, `record.json`, `today.json`, `botd.json`, `health.json`, `top_cache.json`,
+  `nba.json`, `nhl.json`, `mlb.json`, `tennis.json`, `tennis_results.json`, `soccer.json`, `soccer_results/`, `soccer_players.json`, `record.json`, `today.json`, `botd.json`, `health.json`, `top_cache.json`,
   `sitemap.xml`, `robots.txt`, `players/`, `games/`, `best/`, `p/`, `team/stats.enc`, `team/edges.enc`, `team/parlays.enc`, `team/parlays_nba.enc`, `team/parlays_nfl.enc`, `team/parlay_potd.enc`, `team/spreads.enc`, `arbs.json`, `team/tpod.enc`, `team/roi4.enc`, `team/model_rules.enc`, `spread_scores.json`, `fast_hist.json`, `*_picks_recent.json`, `search.json`,
   `tiktok/<day>/` and `tiktok/posted.json` (the TikTok workflow; `tiktok/callback.html` is hand-written),
   `og/*.png`, `og/state.json` and `p/<sport>/*.png` (cards.py; `og/draw.html` is hand-written).
