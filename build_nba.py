@@ -31,6 +31,7 @@ import depth   # enough money at the price? (thin-market filter)
 import arbs    # Polymarket US / Kalshi arbitrage finder (team only)
 import holds   # props that wait for injury news
 import slim    # the slim data baked into the page
+import splits  # with/without-teammate and defense-by-position splits (display only)
 
 TODAY = datetime.date.today()
 ET = ZoneInfo("America/New_York")   # US Eastern, daylight saving included
@@ -1843,6 +1844,8 @@ def main():
         "week": {"season": cur_season, "games": slate},
         "defense": defense,
         "defAvg": defavg,
+        "mates": splits.teammate_out(store["rows"], cur_season),   # display only
+        "defPos": splits.defense_by_pos(store["rows"], cur_season, DEF_STATS, splits.nba_group),   # display only
         "calT": cal_t,
         "record": live_record(picks),
         "us": live_markets(picks),
