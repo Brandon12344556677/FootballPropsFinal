@@ -24,7 +24,8 @@ README.md has the full feature tour; this file is the working rules.
   4 days and rewrites only those months; `python soccer_data.py backfill` once if the folder is missing). `soccer_backtest.py` (run by
   hand on Kalshi prices) found the market beats the model and only No on 3+ goals made money on both halves (+1.2%, 494 bets, Dec 8,
   2026): Value = No on 3+ goals with a 5c-or-tighter bid-ask and $25+; Top 25 = up to 25 at 90%+ with $25+, one side per player per
-  match. Lock 30 minutes before kickoff, as every sport. Kept off every featured feed by `build_today.NOT_FEATURED`, like tennis.
+  match. Lock 30 minutes before kickoff, as every sport. Featured like the NFL/NBA/NHL/MLB since Dec 12, 2026 (out of
+  `build_today.NOT_FEATURED`; was kept off every feed until then); no player or game pages (`build_players.NO_PAGES`: its data isn't that shape).
   Player tab (since Dec 12, 2026): search any player from the last year and check a line on goals, assists, shots, shots on
   target, saves, goals conceded, fouls, cards, offsides or minutes (past results only; ESPN has no passes per player), from
   `soccer_players.json` (`build_soccer.players_doc`, loaded when the tab opens). Matches carry those extra stats from stats
@@ -33,7 +34,7 @@ README.md has the full feature tour; this file is the working rules.
   NBA Value/Top 25 rules) with Kalshi as the only price source: neither Polymarket nor Polymarket US lists WNBA props, so each
   Kalshi rung (KXWNBAPTS/REB/AST/3PT, in `kalshi.SERIES["wnba"]`) for a player on the slate becomes a pick (`kalshi_games` →
   `build_market_picks`), priced by `kalshi.apply`. Season May to October (season label = calendar year); Kalshi listed the
-  2026 season from May 8 (backtest on those prices, Dec 12, 2026: the market beat the model and no rule made money in both halves of the season; the NBA rules are kept until the WNBA has a live record). Kept off every featured feed by `build_today.NOT_FEATURED`, like tennis and soccer, but it has player pages (`build_players.NO_PAGES`
+  2026 season from May 8 (backtest on those prices, Dec 12, 2026: the market beat the model and no rule made money in both halves of the season; the NBA rules are kept until the WNBA has a live record). Kept off every featured feed by `build_today.NOT_FEATURED`, like tennis, but it has player pages (`build_players.NO_PAGES`
   is tennis and soccer only) and is in the home page player search. `kalshi.parse` takes "structured" markets too (most of the
   2026 WNBA season) and records the bid-ask spread (`ks`, cents, on WNBA picks; private rules can filter on it: `smax`).
 - `build_today.py` → `today.json` (home feed), runs `botd.py` → `botd.json` (Pick of the Day; called Bet of the Day before Oct 12, 2026).

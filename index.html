@@ -376,7 +376,7 @@ footer .fine a{color:#8394ab}
   <section class="pickbar" aria-labelledby="pickbar-h">
     <div class="wrap">
       <h1 id="pickbar-h">Today's best player props, <i>graded in public</i>.</h1>
-      <p class="lede">A model checks every player's game log against the market price for the NFL, NBA, NHL and MLB. Free, no account. <span class="pickbar-more"><a href="guides/">New to props? Start here →</a></span></p>
+      <p class="lede">A model checks every player's game log against the market price for the NFL, NBA, NHL, MLB and soccer. Free, no account. <span class="pickbar-more"><a href="guides/">New to props? Start here →</a></span></p>
       <div id="pstrust" class="pstrust" hidden></div>
       <div class="social top" aria-label="Follow us">
       <a href="https://www.instagram.com/propstreaklab" target="_blank" rel="noopener">📸 Instagram</a>
@@ -456,7 +456,7 @@ footer .fine a{color:#8394ab}
         <a class="sport" href="./nhl.html"><span class="ico" aria-hidden="true">🏒</span><span><b>NHL</b><small data-rec="nhl">Hockey props</small></span></a>
         <a class="sport" href="./mlb.html"><span class="ico" aria-hidden="true">⚾</span><span><b>MLB</b><small data-rec="mlb">Baseball props</small></span></a>
         <a class="sport" href="./tennis.html"><span class="ico" aria-hidden="true">🎾</span><span><b>Tennis</b><small data-rec="tennis">ATP &amp; WTA matches</small></span></a>
-        <a class="sport" href="./soccer.html"><span class="ico" aria-hidden="true">⚽</span><span><b>Soccer</b><small data-rec="soccer">Goal props · new</small></span></a>
+        <a class="sport" href="./soccer.html"><span class="ico" aria-hidden="true">⚽</span><span><b>Soccer</b><small data-rec="soccer">Goal props</small></span></a>
       </div>
       <!-- Player search across every sport, tennis included (search.json, from build_today.py), loaded on first focus -->
       <div class="psearch">
@@ -485,7 +485,7 @@ footer .fine a{color:#8394ab}
     <div class="wrap">
       <p class="kicker">Right now · NFL, NBA, NHL, MLB</p>
       <h2 id="today-h">Today's best <i>value</i>.</h2>
-      <p class="sub">Where the model's chance beats the market price (the cheaper of Polymarket and Kalshi) by the most — NFL, NBA, NHL and MLB in one feed. Tap a pick for the game log, the live price and the full breakdown.</p>
+      <p class="sub">Where the model's chance beats the market price (the cheaper of Polymarket and Kalshi) by the most — NFL, NBA, NHL, MLB and soccer in one feed. Tap a pick for the game log, the live price and the full breakdown.</p>
       <div class="app todayfeed"><div class="pickgrid" id="todaygrid"><div class="pickcard skel"><div class="pc-top"><span class="sk sk-av"></span><div class="pc-who"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div><span class="sk sk-ring"></span></div><span class="sk sk-l3"></span><span class="sk sk-l4"></span></div><div class="pickcard skel"><div class="pc-top"><span class="sk sk-av"></span><div class="pc-who"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div><span class="sk sk-ring"></span></div><span class="sk sk-l3"></span><span class="sk sk-l4"></span></div><div class="pickcard skel"><div class="pc-top"><span class="sk sk-av"></span><div class="pc-who"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div><span class="sk sk-ring"></span></div><span class="sk sk-l3"></span><span class="sk sk-l4"></span></div><div class="pickcard skel"><div class="pc-top"><span class="sk sk-av"></span><div class="pc-who"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div><span class="sk sk-ring"></span></div><span class="sk sk-l3"></span><span class="sk sk-l4"></span></div><div class="pickcard skel"><div class="pc-top"><span class="sk sk-av"></span><div class="pc-who"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div><span class="sk sk-ring"></span></div><span class="sk sk-l3"></span><span class="sk sk-l4"></span></div><div class="pickcard skel"><div class="pc-top"><span class="sk sk-av"></span><div class="pc-who"><span class="sk sk-l1"></span><span class="sk sk-l2"></span></div><span class="sk sk-ring"></span></div><span class="sk sk-l3"></span><span class="sk sk-l4"></span></div></div><button type="button" class="btn ghost seeall" id="todayall" hidden></button><div id="todaylock"></div></div>
       <p class="todaynote" id="todaynote"></p>
       <p class="todaynote"><a href="games/">Browse every game's props →</a> · <a href="best/">Today's best props by sport →</a></p>
@@ -682,7 +682,7 @@ footer .fine a{color:#8394ab}
       : show? `Pick of the Day · yesterday’s results · today’s post at 11 AM ET` : 'Pick of the Day';
     document.getElementById('botd-h').innerHTML = day||!show? 'Today\'s <i>Safe Pick</i> &amp; <i>Value Shot</i>.' : 'Yesterday\'s <i>Safe Pick</i> &amp; <i>Value Shot</i>.';
     ['lock','value'].forEach(s=>{ document.getElementById('botd-'+s).innerHTML=bsSlot(s, show, b); });
-    document.getElementById('botdnote').textContent='Picked from the upcoming NFL, NBA, NHL and MLB props at the best price at that moment (the cheaper of Polymarket and Kalshi) and never swapped afterward, even if the price moves. A player who doesn’t play is a void. Research, not betting advice — 18+.';
+    document.getElementById('botdnote').textContent='Picked from the upcoming NFL, NBA, NHL, MLB and soccer props at the best price at that moment (the cheaper of Polymarket and Kalshi) and never swapped afterward, even if the price moves. A player who doesn’t play is a void. Research, not betting advice — 18+.';
     sec.hidden=false;
   }
   // Nothing is certain: picks recorded before the 99% cap still show 99% at most.
@@ -846,7 +846,7 @@ footer .fine a{color:#8394ab}
     if(rows.length<3){ sec.hidden=true; return; }      // too little graded yet to draw honestly
     const total=(t.calib||[]).reduce((a,b)=>a+b.n,0), tr=t.tracked||{};
     const since=tr.since? new Date(tr.since+'T12:00:00Z').toLocaleDateString('en-US',{month:'short', day:'numeric', year:'numeric'}) : '';
-    document.getElementById('calibsub').textContent=`${num(total)} graded NFL, NBA, NHL and MLB picks${since? ' since '+since : ''}, grouped by the chance the model gave them. A well-calibrated model hits about as often as it says it will. Tennis is graded on its own board and isn't counted here.`;
+    document.getElementById('calibsub').textContent=`${num(total)} graded NFL, NBA, NHL, MLB and soccer picks${since? ' since '+since : ''}, grouped by the chance the model gave them. A well-calibrated model hits about as often as it says it will. Tennis is graded on its own board and isn't counted here.`;
     const gap=b=>(b.hit-b.said)*100, worst=rows.reduce((a,b)=>Math.abs(gap(b))>Math.abs(gap(a))? b : a);
     document.getElementById('calcap').textContent=`A dot on the dashed line means the model was exactly right. The widest gap: picks it rated ${worst.lo}–${worst.hi}% hit ${pct1(worst.hit)}, `+
       `${Math.abs(gap(worst)).toFixed(1)} points ${gap(worst)<0? 'below' : 'above'} the ${pct1(worst.said)} it gave them on average.`;

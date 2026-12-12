@@ -98,18 +98,6 @@ details.valrules>summary{cursor:pointer}
 .panel.collapsed > *:not(:first-child){display:none!important}
 .panel.collapsed{padding-bottom:14px}
 
-/* the "under test" box: the honest numbers first */
-.sctest{border:1px solid rgba(var(--ps-gold-rgb),.55);background:rgba(var(--ps-gold-rgb),.07);border-radius:var(--ps-r-lg);padding:16px 18px;margin:16px 0 4px}
-.sctest h2{font-family:var(--ps-display);font-size:var(--ps-fs-lg);font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.sctest .tbadge2{font-family:var(--ps-cond);font-size:var(--ps-fs-xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 9px;border-radius:var(--ps-r-pill);background:var(--gold);color:var(--ps-bg)}
-.sctest p{margin:8px 0 0;font-size:var(--ps-fs-sm);color:var(--soft);line-height:1.6;max-width:86ch}
-.sctest p b{color:var(--text)}
-.sctest .neg{color:var(--miss);font-weight:700}
-.sctest .pos{color:var(--hit);font-weight:700}
-.screc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.screc span{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--ps-r-sm);padding:5px 10px;font-size:var(--ps-fs-xs);color:var(--soft)}
-.screc b{color:var(--text)}
-
 /* rules */
 .scrules{margin:4px 0 0;padding-left:20px;font-size:var(--ps-fs-sm);color:var(--soft);line-height:1.6}
 .scrules li{margin:4px 0}
@@ -220,12 +208,6 @@ footer{color:var(--muted);font-size:var(--ps-fs-xs);margin-top:26px;border-top:1
       <div id="pstrust" class="pstrust" hidden></div>
   </section>
 
-  <section class="sctest" id="undertest" aria-label="Soccer is under test">
-    <h2>🧪 Soccer is under test <span class="tbadge2">New · Dec 8, 2026</span></h2>
-    <p>Soccer was added on <b>December 8, 2026</b>. Before adding it we tested the model on Kalshi's prices at kickoff for about <b>8,400 goal markets from August to December 2026</b>, and the result was humbling: <span class="neg">the market beat the model</span>. <span class="neg">Every rule that bought "Yes" (a player to score) lost money.</span></p>
-    <p>The only rule that made money in both halves of those dates was <b>buying "No" on a player scoring 3+ goals</b>: <span class="pos">+1.2%</span> after Kalshi's fee (90% range +0.7% to +1.7%, 494 bets). That is the whole <b>Value</b> list. It pays very little per pick, because those prices are usually <b>96¢ to 99¢</b>: one hat-trick wipes out the profit of dozens of wins. Everything else is priced and graded in Past picks, wins and losses, so you can see how it does on real picks.</p>
-    <div class="screc" id="screc"></div>
-  </section>
 
   <section id="valueweekbar" class="scoreboard" hidden aria-label="How Value spots have done"></section>
 
@@ -509,15 +491,6 @@ function renderValueWeek(){
     live:PICKS ? upcomingPicks().filter(p => (p.lists || '').includes('V')).length : 0, onRecord:() => showTab('past'),
     onLive:() => { showTab('week'); const p = $('valuepanel'); if(p) p.scrollIntoView({behavior:'smooth'}); }});
 }
-// The record line inside the "under test" box: every list, losses in red.
-function renderTestRecord(){ const el = $('screc'); if(!el) return;
-  const R = DB.record || {}, rows = [['V','Value'],['T','Top 25 Surest'],['A','Every graded pick']];
-  const u = x => `<b class="${x >= 0 ? 'pos' : 'neg'}">${x >= 0 ? '+' : '−'}${Math.abs(+x || 0).toFixed(1)}u</b>`;
-  const parts = rows.filter(([k]) => R[k] && R[k].n).map(([k, name]) => { const r = R[k];
-    return `<span>${esc(name)}: <b>${r.hit}/${r.n}</b> hit (${Math.round(100 * r.hit / r.n)}%)${r.priced ? ' · ' + u(r.units) + ' on ' + r.priced + ' priced' : ''}</span>`; });
-  el.innerHTML = parts.length ? parts.join('') : `<span>Our own record: nothing graded yet. The first picks are graded after their matches; every one shows here and in <a href="#past" data-tab-go="past">Past picks</a>.</span>`;
-}
-
 let edgeSort = {key:'prob', dir:-1}, valueSort = {key:'start', dir:1};
 function sortRows(rows, key, dir){ return [...rows].sort((a, b) => {
   if(key === 'start') return dir * (String(a.start || '').localeCompare(String(b.start || '')));
@@ -990,7 +963,6 @@ document.addEventListener('click', e => {
 (function(){ const b = $('edgescan'); if(!b) return;
   b.onclick = () => { const st = $('edgestatus'); if(st) st.textContent = 'Scanning the board…'; loadPicks(); }; })();
 
-renderTestRecord();
 updateFilterOptions(); renderGames(); renderValueWeek(); renderEdges(); renderValue(); renderMatches();
 loadPicks();
 function fromHash(){ const h = location.hash.slice(1).split('/')[0]; if(PAGE_IDS[h]) showTab(h); }

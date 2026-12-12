@@ -258,7 +258,7 @@ STAT_WORDS = {"g": ("goal", "goals"), "a": ("assist", "assists"), "pts": ("point
               "rush_yds": ("rushing yard", "rushing yards"), "rush_att": ("rushing attempt", "rushing attempts"),
               "rec_yds": ("receiving yard", "receiving yards"), "rec": ("catch", "catches"),
               "rush_rec_yds": ("scrimmage yard", "scrimmage yards"), "scrim_td": ("touchdown", "touchdowns")}
-SPORT_NAME = {"nfl": "NFL", "nba": "NBA", "nhl": "NHL", "mlb": "MLB"}
+SPORT_NAME = {"nfl": "NFL", "nba": "NBA", "nhl": "NHL", "mlb": "MLB", "soccer": "Soccer"}
 
 
 def say_leg(l):
