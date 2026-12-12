@@ -51,6 +51,71 @@ PICKS_FILE = "soccer_picks.json"
 DATA_FILE = "soccer.json"
 TEMPLATE = "soccer_template.html"
 PAGE = "soccer.html"
+PLAYERS_FILE = "soccer_players.json"   # every recent player's match log, for the page's Player tab (loaded when opened)
+PLAYER_DAYS = 365                      # matches this recent go in it
+PSTATS = ["min", "g", "a", "sh", "sot", "sv", "gc", "fc", "fs", "yc", "rc", "off"]   # the first 5 are on every match
+
+
+def pos_group(pos):
+    """ESPN's position code (CD-L, CM-R, LM, CF, G...) -> GK / DEF / MID / FWD, or ''."""
+    p = (pos or "").upper()
+    if not p:
+        return ""
+    if p.startswith("G"):
+        return "GK"
+    if p.startswith(("CD", "LB", "RB", "D", "SW", "LWB", "RWB")):
+        return "DEF"
+    if p.startswith(("CF", "F", "ST", "LW", "RW", "SS")):
+        return "FWD"
+    return "MID"
+
+
+def players_doc(matches, today):
+    """soccer_players.json: {"gen", "stats": PSTATS, "leagues", "m": [[date, league, home, away, home goals, away goals]],
+    "p": [[id, name, team, position group, [[match index, home 1/0, started 1/0, *stats], ...]]]}. A match from before
+    stats version 2 carries only the first 5 stats (minutes, goals, assists, shots, shots on target). Players sorted by
+    name; each one's matches oldest first; his team is the one he last played for."""
+    since = (today - datetime.timedelta(days=PLAYER_DAYS)).isoformat()
+    ms = sorted((m for m in matches.values() if m.get("date", "") >= since), key=lambda m: (m["date"], m["id"]))
+    rows, idx = [], {}
+    per = {}
+    for i, m in enumerate(ms):
+        rows.append([m["date"], m["lg"], m["home"]["abbr"], m["away"]["abbr"], m["home"].get("score"), m["away"].get("score")])
+        full = (m.get("v") or 1) >= 2
+        for p in m["players"]:
+            pid = str(p.get("id"))
+            if not pid or pid == "None":
+                continue
+            st = [p.get(k) or 0 for k in (PSTATS if full else PSTATS[:5])]
+            st[0] = p.get("min")      # minutes can be unknown (None)
+            e = per.setdefault(pid, {"n": p.get("n"), "team": "", "pos": {}, "g": []})
+            e["n"] = p.get("n") or e["n"]
+            e["team"] = m[p["ha"]]["abbr"]
+            grp = pos_group(p.get("pos"))
+            if grp:
+                e["pos"][grp] = e["pos"].get(grp, 0) + 1
+            e["g"].append([i, 1 if p["ha"] == "home" else 0, p.get("st") or 0] + st)
+    plist = [[pid, e["n"], e["team"], max(e["pos"], key=e["pos"].get) if e["pos"] else "", e["g"]]
+             for pid, e in per.items() if e["n"]]
+    plist.sort(key=lambda x: (unicodedata.normalize("NFD", x[1]).lower(), x[0]))
+    return {"gen": today.isoformat(), "stats": PSTATS, "leagues": soccer_data.LEAGUE_NAME, "m": rows, "p": plist}
+
+
+def write_players(matches, today):
+    """Writes PLAYERS_FILE when its contents changed (it's large, so an unchanged file isn't re-committed)."""
+    doc = players_doc(matches, today)
+    body = json.dumps({k: v for k, v in doc.items() if k != "gen"}, separators=(",", ":"), ensure_ascii=False)
+    try:
+        with open(PLAYERS_FILE, encoding="utf-8") as f:
+            old = json.load(f)
+        if json.dumps({k: v for k, v in old.items() if k != "gen"}, separators=(",", ":"), ensure_ascii=False) == body:
+            return False
+    except (OSError, ValueError):
+        pass
+    with open(PLAYERS_FILE, "w", encoding="utf-8") as f:
+        f.write(json.dumps(doc, separators=(",", ":"), ensure_ascii=False))
+    print(f"  {PLAYERS_FILE}: {len(doc['p'])} players, {len(doc['m'])} matches")
+    return True
 MODEL_V = 1
 LOCK_MIN = 30             # as every sport (markets open ~60 minutes before kickoff: two or three passes see them)
 VOID_AFTER_HOURS = 36     # a match with no result this long after its start (postponed, abandoned) is void
@@ -468,6 +533,10 @@ def main():
     if not matches:
         print("  soccer history: empty (run `python soccer_data.py backfill` once) — skipped")
         return
+    try:
+        write_players(matches, today)
+    except Exception as e:  # noqa: BLE001 — the Player tab's file never stops the board
+        print(f"  {PLAYERS_FILE}: skipped ({e})")
     H, S = build_history(matches)
     print(f"  soccer model: {len(matches)} matches, {len(H.player)} players")
     horizon = now + datetime.timedelta(days=HORIZON_DAYS)

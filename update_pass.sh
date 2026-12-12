@@ -75,7 +75,7 @@ git add -A games best p og 2>/dev/null || true
 git add -A soccer_results 2>/dev/null || true
 for f in nba.html nba.json nba_stats.json nba_picks.json \
          nhl.html nhl.json nhl_stats.json nhl_picks.json \
-         mlb.html mlb.json mlb_stats.json mlb_picks.json          tennis.html tennis.json tennis_picks.json tennis_picks_recent.json tennis_results.json soccer.html soccer.json soccer_picks.json soccer_picks_recent.json wnba.html wnba.json wnba_stats.json wnba_picks.json wnba_picks_recent.json today.json botd.json posted.json top_cache.json health.json fast_hist.json \
+         mlb.html mlb.json mlb_stats.json mlb_picks.json          tennis.html tennis.json tennis_picks.json tennis_picks_recent.json tennis_results.json soccer.html soccer.json soccer_picks.json soccer_picks_recent.json soccer_players.json wnba.html wnba.json wnba_stats.json wnba_picks.json wnba_picks_recent.json today.json botd.json posted.json top_cache.json health.json fast_hist.json \
          team/stats.enc team/edges.enc team/parlays.enc team/parlays_nba.enc team/parlays_nfl.enc team/parlay_potd.enc team/spreads.enc team/arbs.enc arbs.json team/roi4.enc team/model_rules.enc spread_scores.json team/tpod.enc nba_picks_recent.json nhl_picks_recent.json mlb_picks_recent.json search.json record.html record.json; do
   git add "$f" 2>/dev/null || true
 done

@@ -25,10 +25,14 @@ README.md has the full feature tour; this file is the working rules.
   hand on Kalshi prices) found the market beats the model and only No on 3+ goals made money on both halves (+1.2%, 494 bets, Dec 8,
   2026): Value = No on 3+ goals with a 5c-or-tighter bid-ask and $25+; Top 25 = up to 25 at 90%+ with $25+, one side per player per
   match. Lock 30 minutes before kickoff, as every sport. Kept off every featured feed by `build_today.NOT_FEATURED`, like tennis.
+  Player tab (since Dec 12, 2026): search any player from the last year and check a line on goals, assists, shots, shots on
+  target, saves, goals conceded, fouls, cards, offsides or minutes (past results only; ESPN has no passes per player), from
+  `soccer_players.json` (`build_soccer.players_doc`, loaded when the tab opens). Matches carry those extra stats from stats
+  version 2 (`soccer_data.STATS_V`); older ones are re-read `REFRESH_BUDGET` a run until all have them.
 - `build_wnba.py` (since Dec 11, 2026): the WNBA, a copy of `build_nba.py` (same model, MODEL block mirrored in `wnba_template.html`,
   NBA Value/Top 25 rules) with Kalshi as the only price source: neither Polymarket nor Polymarket US lists WNBA props, so each
   Kalshi rung (KXWNBAPTS/REB/AST/3PT, in `kalshi.SERIES["wnba"]`) for a player on the slate becomes a pick (`kalshi_games` →
-  `build_market_picks`), priced by `kalshi.apply`. Season May to October (season label = calendar year); Kalshi listed only the
+  `build_market_picks`), priced by `kalshi.apply`. Season May to October (season label = calendar year); Kalshi listed the
   2026 season from May 8 (backtest on those prices, Dec 12, 2026: the market beat the model and no rule made money in both halves of the season; the NBA rules are kept until the WNBA has a live record). Kept off every featured feed by `build_today.NOT_FEATURED`, like tennis and soccer, but it has player pages (`build_players.NO_PAGES`
   is tennis and soccer only) and is in the home page player search. `kalshi.parse` takes "structured" markets too (most of the
   2026 WNBA season) and records the bid-ask spread (`ks`, cents, on WNBA picks; private rules can filter on it: `smax`).
@@ -151,7 +155,7 @@ The bot overwrites these on every pass, so hand edits are lost and cause merge c
 - `nfl.html` ← `template.html`; `nba.html` ← `nba_template.html`; `nhl.html` ← `nhl_template.html`;
   `mlb.html` ← `mlb_template.html`; `wnba.html` ← `wnba_template.html`; `tennis.html` ← `tennis_template.html`; `soccer.html` ← `soccer_template.html`; `record.html` ← `record_template.html`. Edit the template (and the builder), never the output page.
 - `data.json`, `slate.json`, `picks.json`, `weekly.json`, `*_picks.json`, `*_stats.json`,
-  `nba.json`, `wnba.json`, `nhl.json`, `mlb.json`, `tennis.json`, `tennis_results.json`, `soccer.json`, `soccer_results/`, `record.json`, `today.json`, `botd.json`, `health.json`, `top_cache.json`,
+  `nba.json`, `wnba.json`, `nhl.json`, `mlb.json`, `tennis.json`, `tennis_results.json`, `soccer.json`, `soccer_results/`, `soccer_players.json`, `record.json`, `today.json`, `botd.json`, `health.json`, `top_cache.json`,
   `sitemap.xml`, `robots.txt`, `players/`, `games/`, `best/`, `p/`, `team/stats.enc`, `team/edges.enc`, `team/parlays.enc`, `team/parlays_nba.enc`, `team/parlays_nfl.enc`, `team/parlay_potd.enc`, `team/spreads.enc`, `arbs.json`, `team/tpod.enc`, `team/roi4.enc`, `team/model_rules.enc`, `spread_scores.json`, `fast_hist.json`, `*_picks_recent.json`, `search.json`,
   `tiktok/<day>/` and `tiktok/posted.json` (the TikTok workflow; `tiktok/callback.html` is hand-written),
   `og/*.png`, `og/state.json` and `p/<sport>/*.png` (cards.py; `og/draw.html` is hand-written).
