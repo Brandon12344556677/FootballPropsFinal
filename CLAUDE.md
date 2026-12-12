@@ -122,6 +122,7 @@ README.md has the full feature tour; this file is the working rules.
   TikTok pulls photos from our verified URL prefix; `tiktok/posted.json` feeds the dashboard's Social tab.
   `tiktok_auth.py` + `tiktok/callback.html`: the one-time sign-in that gives the `TIKTOK_REFRESH_TOKEN` secret.
 - Shared helpers: `news.py`, `holds.py`, `kalshi.py`, `depth.py`.
+- `splits.py` (since Dec 11, 2026; display only, never the model or a list): `mates` (each team's key players this season and the team games each one missed: the NBA/NHL Matchup panel's "With / without a teammate") and `defPos` (stats allowed to guards/forwards/centers, NHL forwards/defensemen, ranked: its "By position" line) in nba.json/nhl.json. The model's defense factor still reads the whole-team `defense`.
 - `update_pass.sh` is one full pass; `.github/workflows/update.yml` runs it twice per run, and each run starts
   the next one when it ends (the 20-minute schedule is only a backup: GitHub's scheduler stalls). `start_run.py` starts the
   next run and the watchdog check and confirms each one really started (a request GitHub accepts can still end in "startup_failure"), asking again if not.

@@ -279,6 +279,8 @@ select{background:var(--surface-2);color:var(--text);border:2px solid var(--ink)
 .splitcard .lab{font-family:var(--dispers);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
 .splitcard .big{font-family:var(--display);font-size:34px;line-height:1;margin:3px 0}
 .splitcard .sub{font-size:12px;color:var(--muted)}
+.mateh{font-family:var(--dispers);font-size:15px;font-weight:700;margin:16px 0 0}
+.splitcard.small .big{font-size:26px}
 .matchrow{border:2px solid var(--ink);border-radius:12px;padding:11px 13px;font-size:14px;line-height:1.55;background:var(--surface);margin-bottom:10px}
 .matchrow .tag{font-family:var(--dispers);font-weight:700;text-transform:uppercase;font-size:12px;padding:2px 9px;border-radius:6px;letter-spacing:.4px;border:2px solid var(--ink)}
 .tag.soft{background:var(--hit);color:#fff} .tag.tough{background:var(--miss);color:#fff} .tag.mid{background:var(--surface-2);color:var(--muted)}
@@ -762,6 +764,9 @@ details.valrules>summary{cursor:pointer}
       <h2>Matchup</h2>
       <div style="margin:8px 0"><select id="oppsel" style="height:38px;border:2.5px solid var(--ink);border-radius:10px;background:var(--surface);color:var(--text);padding:0 10px"></select> <span class="mktmuted" id="oppauto"></span></div>
       <div id="splitbody"></div>
+      <h3 class="mateh">With / without a teammate</h3>
+      <div style="margin:6px 0 8px"><select id="matesel" aria-label="Teammate" style="height:38px;border:2.5px solid var(--ink);border-radius:10px;background:var(--surface);color:var(--text);padding:0 10px;max-width:100%"></select></div>
+      <div id="matebody"></div>
     </div>
   </div>
 
@@ -1055,7 +1060,7 @@ function fullReady(){ try{ buildLeaderboard(); if(PICKS!==null) renderPickViews(
 function lazyPlayer(p){
   const ws=$('weekstrip'); if(ws) ws.hidden=true;
   $('pmeta').innerHTML=`<b>${esc(p.n)}</b> &middot; ${esc(p.p)} &middot; ${esc(p.t)}`;
-  $('tiles').innerHTML=''; drawDist([],0,'pts'); drawChart([],0,'pts'); $('tbl').innerHTML=''; $('splitbody').innerHTML='';
+  $('tiles').innerHTML=''; drawDist([],0,'pts'); drawChart([],0,'pts'); $('tbl').innerHTML=''; $('splitbody').innerHTML=''; if($('matebody')) $('matebody').innerHTML='';
   if(FULL_ERR){ $('headline').innerHTML=`<span class="who">${esc(p.n)}</span><span class="q">Couldn't load this player's game log. Check your connection, then <button type="button" class="btn ghost" id="fullretry">Try again</button></span>`;
     const b=$('fullretry'); if(b) b.onclick=()=>{ FULL_ERR=false; render(); }; return; }
   $('headline').innerHTML=`<span class="who">${esc(p.n)}</span><span class="q">Loading every game log…</span>`;
@@ -1243,7 +1248,7 @@ function render(){
   VERDICT=null; PS.verdict($('verdict'), null);   // painted (with the ladder and the Tools calculator) once the chance is known
   updatePlayerBtns();
   if(!p){ paintVerdict(); $('headline').innerHTML='<span class="q">Search a player above to see their prop chances.</span>';
-    $('tiles').innerHTML=''; $('pmeta').textContent=''; drawDist([],0,'pts'); drawChart([],0,'pts'); $('tbl').innerHTML=''; $('splitbody').innerHTML=''; return; }
+    $('tiles').innerHTML=''; $('pmeta').textContent=''; drawDist([],0,'pts'); drawChart([],0,'pts'); $('tbl').innerHTML=''; $('splitbody').innerHTML=''; if($('matebody')) $('matebody').innerHTML=''; return; }
   if(p.lazy){ paintVerdict(); lazyPlayer(p); return; }   // logs still loading (ensureFull)
   const sk=state.stat, st=STATMAP[sk], gs=gamesOf(p), vals=gs.map(st.get);
   $('pmeta').innerHTML=`<b>${esc(p.n)}</b> &middot; ${esc(p.p)} &middot; ${esc(p.t)} &middot; ${gs.length} game${gs.length===1?'':'s'} in dataset`;
@@ -1285,6 +1290,7 @@ function render(){
   drawChart(vals, line, sk, gs);
   renderTable(gs, sk);
   renderMatchup(p, sk);
+  renderMates(p, sk);
 }
 function tile(cap, big, sub, prob, model){
   const cls=(prob==null?'':tileClass(prob))+(model?' model':'');
@@ -1322,6 +1328,31 @@ function renderTable(gs, sk){ const st=STATMAP[sk]; const last=gs.slice(-15).rev
     h+=`<tr class="${cls}"><td>${esc(gameLabel(g))}</td><td>${g[16]?'vs':'@'} ${esc(g[2])}</td><td>${g[11]}</td><td>${g[4]}</td><td>${g[5]}</td><td>${g[6]}</td><td>${g[7]}</td><td><b>${v}</b></td></tr>`; });
   $('tbl').innerHTML=h+'</tbody>';
 }
+const POS_GROUP={G:'G',PG:'G',SG:'G',F:'F',SF:'F',PF:'F',C:'C'}, POS_LABEL={G:'guards',F:'forwards',C:'centers'};
+// With / without a teammate (this season): the player's games split by whether the chosen teammate
+// played. DB.mates (splits.py): each team's key players and the team games each one missed. Display only.
+function renderMates(p, sk){
+  const sel=$('matesel'), body=$('matebody'); if(!sel||!body) return;
+  const list=((DB.mates||{})[p.t]||[]).filter(m=>String(m.id)!==String(p.id));
+  if(!list.length){ sel.hidden=true; body.innerHTML='<p class="mktnote">No teammate splits for this team yet.</p>'; return; }
+  sel.hidden=false;
+  const key=p.t+'|'+p.id;
+  if(sel.dataset.for!==key){
+    const def=list.filter(m=>m.miss.length).sort((a,b)=>b.miss.length-a.miss.length||b.m-a.m)[0]||list[0];
+    sel.innerHTML=list.map(m=>`<option value="${esc(m.id)}">${esc(m.n)} (missed ${m.miss.length})</option>`).join('');
+    sel.value=String(def.id); sel.dataset.for=key; sel.onchange=()=>renderMates(state.player, state.stat);
+  }
+  const m=list.find(x=>String(x.id)===sel.value)||list[0];
+  const miss=new Set(m.miss), st=STATMAP[sk], line=state.line, side=state.ou;
+  const gs=gamesOf(p).filter(g=>g[0]===DB.season);
+  const rate=a=>{ const v=a.map(st.get).filter(x=>x!=null&&isFinite(x)); const h=v.filter(x=>side==='over'?x>line:x<line).length;
+    return {n:v.length, h, pct:v.length?Math.round(100*h/v.length)+'%':'—', avg:v.length?fmt(v.reduce((x,y)=>x+y,0)/v.length):'—'}; };
+  const wo=rate(gs.filter(g=>miss.has(g[1]))), wi=rate(gs.filter(g=>!miss.has(g[1])));
+  const card=(lab,r)=>`<div class="splitcard small"><div class="lab">${lab}</div><div class="big">${r.pct}</div><div class="sub">${r.h}/${r.n} ${side} ${line} · avg ${r.avg}</div></div>`;
+  body.innerHTML=`<div class="splitgrid">${card('Without '+esc(m.n.split(' ').slice(-1)[0]), wo)}${card('With him', wi)}</div>`+
+    `<p class="mktnote">This season only. "Without" = games ${esc(p.n)} played that ${esc(m.n)} missed.`+
+    (wo.n===0? ' He hasn\'t missed one of them yet.' : wo.n<5? ' Small sample: read it as a hint, not a rule.' : '')+`</p>`;
+}
 function renderMatchup(p, sk){ const sel=$('oppsel'); const teams=Object.keys(DB.defense||{}).sort();
   const auto=oppOf(p);
   if(sel.dataset.built!=='1'){ sel.innerHTML='<option value="">— pick opponent —</option>'+teams.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join(''); sel.dataset.built='1';
@@ -1335,6 +1366,10 @@ function renderMatchup(p, sk){ const sel=$('oppsel'); const teams=Object.keys(DB
   const rank=d.r, n=d.n, softness= rank<=Math.ceil(n/3)?'a soft spot':rank>=Math.ceil(2*n/3)?'a tough matchup':'middle of the pack';
   $('splitbody').innerHTML=`<p>Vs <b>${esc(opp)}</b>, opponents average <b>${d.a}</b> ${esc(ds)} — league avg ${L} (×${fmt(ratio)}). `+
     `That's <b>${esc(softness)}</b> (ranked ${rank}/${n}, 1 = allows the most).</p>`;
+  const grp=POS_GROUP[(p.p||'').toUpperCase()], dsk=(DB.defPos&&DB.defPos[opp]&&DB.defPos[opp][grp]&&DB.defPos[opp][grp][sk])? sk : ds;
+  const dp=grp&&DB.defPos&&DB.defPos[opp]&&DB.defPos[opp][grp]&&DB.defPos[opp][grp][dsk];
+  if(dp){ const soft=dp.r<=Math.ceil(dp.n/3), tough=dp.r>=Math.ceil(2*dp.n/3);
+    $('splitbody').innerHTML+=`<p>By position: ${esc(opp)} allows <b>${dp.a}</b> ${esc(statLabel(dsk).toLowerCase())} a game to <b>${POS_LABEL[grp]}</b> — <b>${soft?'a soft spot':tough?'a tough matchup':'middle of the pack'}</b> (ranked ${dp.r}/${dp.n}, 1 = allows the most).</p>`; }
 }
 
 // ---- Upcoming games (from recorded, not-yet-graded picks) ----
