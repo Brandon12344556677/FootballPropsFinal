@@ -117,6 +117,34 @@ details.valrules>summary{cursor:pointer}
 
 /* league chips */
 .sclgs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.plab{display:block;font-family:var(--ps-cond);font-size:var(--ps-fs-xs);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;margin-bottom:4px}
+.plsearch{position:relative;max-width:520px}
+.plsearch input{width:100%;padding:11px 12px;font-size:var(--ps-fs-md);font-family:var(--ps-body)}
+.plres{position:absolute;left:0;right:0;top:100%;z-index:30;margin-top:4px;background:var(--ps-surface);border:1px solid var(--ps-line);border-radius:var(--ps-r-sm,10px);box-shadow:0 18px 44px rgba(0,0,0,.5);max-height:340px;overflow:auto}
+.plres button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:10px 12px;border:0;background:none;color:var(--ps-text);font:inherit;cursor:pointer;min-height:var(--ps-tap)}
+.plres button:hover,.plres button[aria-selected="true"]{background:rgba(var(--ps-green-rgb),.12)}
+.plres small{color:var(--muted)}
+.plhead h2{margin:0 0 4px}
+.plsub{color:var(--soft);font-size:var(--ps-fs-sm);margin:0 0 12px}
+.pltot{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.pltot span{padding:6px 10px;border:1px solid var(--ps-line);border-radius:999px;font-size:var(--ps-fs-sm);color:var(--soft)}
+.pltot b{color:var(--ps-text)}
+.plctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 14px;align-items:end;margin:0 0 14px}
+.plctl select,.plctl input[type=number]{width:100%;padding:8px 9px;font-family:var(--ps-body);font-weight:600;font-size:var(--ps-fs-sm)}
+.plside{display:flex;gap:4px}
+.plside button{flex:1;padding:8px 0;border-radius:8px;border:1px solid var(--ps-line);background:transparent;color:var(--soft);font:700 var(--ps-fs-sm) var(--ps-body);cursor:pointer}
+.plside button[aria-pressed="true"]{border-color:var(--ps-green);background:rgba(var(--ps-green-rgb),.14);color:var(--ps-text)}
+.plchk label{display:flex;align-items:center;gap:8px;font-size:var(--ps-fs-sm);color:var(--soft);cursor:pointer;padding-bottom:8px}
+.plrates{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.plrate{padding:12px;border:1px solid var(--ps-line);border-radius:var(--ps-r-sm,10px);background:rgba(255,255,255,.02)}
+.plrate .k{font-family:var(--ps-cond);font-size:var(--ps-fs-xs);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.plrate .v{font-size:var(--ps-fs-xl);font-weight:800;font-variant-numeric:tabular-nums}
+.plrate .s{font-size:var(--ps-fs-xs);color:var(--muted)}
+.plspark{margin:12px 0 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:var(--ps-fs-sm);color:var(--soft)}
+.pllog td,.pllog th{white-space:nowrap}
+.pllog td.hit{color:var(--ps-green);font-weight:700}
+.pllog td.miss{color:var(--ps-red)}
+.pllog td.na{color:var(--muted)}
 .sclgs .chip{font-size:var(--ps-fs-sm);cursor:pointer}
 
 /* match cards */
@@ -158,7 +186,7 @@ footer{color:var(--muted);font-size:var(--ps-fs-xs);margin-top:26px;border-top:1
 
 /* touch screens: 44px taps for this page's own controls */
 @media (pointer:coarse){
-  .sclgs .chip,.scmore,.linkbtn,.pkfilters input,#pkmore,#pkall,#pk_reset{min-height:var(--ps-tap)}
+  .sclgs .chip,.scmore,.linkbtn,.pkfilters input,#pkmore,#pkall,#pk_reset,.plside button,.plctl select,.plctl input,#plmore{min-height:var(--ps-tap)}
   .scpn .linkbtn{min-height:0;position:relative}
   .scpn .linkbtn::before{content:"";position:absolute;left:0;right:0;top:50%;height:var(--ps-tap);transform:translateY(-50%)}
   .edgetbl th{padding-top:14px;padding-bottom:14px}
@@ -202,6 +230,7 @@ footer{color:var(--muted);font-size:var(--ps-fs-xs);margin-top:26px;border-top:1
 
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" data-tab="week" aria-selected="true">📅 Today</button>
+    <button class="tab" role="tab" data-tab="player" aria-selected="false">👤 Player</button>
     <button class="tab" role="tab" data-tab="past" aria-selected="false">📒 Past picks</button>
   </div>
 
@@ -244,6 +273,37 @@ footer{color:var(--muted);font-size:var(--ps-fs-xs);margin-top:26px;border-top:1
       <li><b>Goals in extra time count; penalty shootouts and own goals don't.</b> The same as the exchanges settle it.</li>
       <li><b>Top 25 Surest:</b> up to 25 sides the model gives 90%+ with $25+ offered on Polymarket or Kalshi, one side per player per match.</li>
     </ul>
+  </div>
+</div>
+
+<div id="tab-player" hidden>
+  <div class="panel">
+    <div class="mkthead"><h2>👤 Player search</h2><span class="mktmuted" id="plstatus"></span></div>
+    <p class="mktnote">Any player who has played in the Premier League, La Liga, Serie A, Bundesliga, Ligue 1, MLS, the Champions League or the Europa League in the last year. Pick a stat and a line to see how often he cleared it. These are past results only: the soccer model prices goals, so there is no model chance for the other stats.</p>
+    <div class="plsearch">
+      <label for="plq" class="plab">Player</label>
+      <input id="plq" type="search" autocomplete="off" spellcheck="false" placeholder="Search any player, e.g. Haaland" aria-controls="plres">
+      <div id="plres" class="plres" role="listbox" hidden></div>
+    </div>
+  </div>
+  <div id="plview" hidden>
+    <div class="panel">
+      <div id="plhead"></div>
+      <div class="plctl">
+        <div><label class="plab" for="plstat">Stat</label><select id="plstat"></select></div>
+        <div><label class="plab" for="plline">Line</label><input id="plline" type="number" step="0.5" min="0" inputmode="decimal"></div>
+        <div><span class="plab">Side</span><div class="plside" role="group" aria-label="Over or under"><button type="button" data-side="over" aria-pressed="true">Over</button><button type="button" data-side="under" aria-pressed="false">Under</button></div></div>
+        <div><label class="plab" for="pllg">League</label><select id="pllg"></select></div>
+        <div class="plchk"><label><input id="plstart" type="checkbox"> Only matches he started</label></div>
+      </div>
+      <div id="plrates"></div>
+    </div>
+    <div class="panel">
+      <div class="mkthead"><h2>Match log</h2><span class="mktmuted" id="plcount"></span></div>
+      <div class="chartwrap"><table class="edgetbl pllog" id="pllog"></table></div>
+      <div style="margin-top:10px"><button id="plmore" class="btn ghost" type="button" hidden>Show every match</button></div>
+      <p class="mktnote" id="plnote"></p>
+    </div>
   </div>
 </div>
 
@@ -784,13 +844,116 @@ function renderPickTable(rows){
 }
 
 // ---- tabs ----
-const PAGE_IDS = {week:'page-week', past:'tab-picks'};
+const PAGE_IDS = {week:'page-week', player:'tab-player', past:'tab-picks'};
 function showTab(t){
   if(!PAGE_IDS[t]) t = 'week';
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
   Object.entries(PAGE_IDS).forEach(([k, id]) => { $(id).hidden = k !== t; });
   if(t === 'past') loadFullPicks();
+  if(t === 'player') loadPlayers();
 }
+
+// ---- Player tab: search any player in soccer_players.json (build_soccer.py, every recent player's match log) and
+// see how often he cleared a line on any stat ESPN records. Past results only: the model prices goals, nothing else. ----
+const PSTAT = [   // key -> label, default line, how to read it from a row ({col}: index in the file's stats list)
+  ['g', 'Goals', 0.5], ['a', 'Assists', 0.5], ['ga', 'Goals + assists', 0.5], ['sh', 'Shots', 1.5], ['sot', 'Shots on target', 0.5],
+  ['sv', 'Saves (goalkeepers)', 2.5], ['gc', 'Goals conceded (goalkeepers)', 0.5], ['fc', 'Fouls committed', 0.5], ['fs', 'Fouls won', 0.5],
+  ['cards', 'Cards (yellow or red)', 0.5], ['off', 'Offsides', 0.5], ['min', 'Minutes played', 59.5]];
+let PL = null, PL_LOADING = false, PL_CUR = null, PL_SIDE = 'over', PL_ALL = false;
+const plFold = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function loadPlayers(){
+  if(PL || PL_LOADING) return;
+  PL_LOADING = true; $('plstatus').textContent = 'Loading every player…';
+  fetch('./soccer_players.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : Promise.reject())
+    .then(d => { PL = d; PL.col = Object.fromEntries((d.stats || []).map((k, i) => [k, i + 3]));
+      PL.fold = d.p.map(x => plFold(x[1]));
+      $('plstatus').textContent = `${d.p.length.toLocaleString('en-US')} players · ${d.m.length.toLocaleString('en-US')} matches`;
+      plStats(); const want = (location.hash.match(/^#player\/(\w+)/) || [])[1]; if(want) plPick(want); })
+    .catch(() => { $('plstatus').textContent = 'Couldn\u2019t load the players. Try again in a minute.'; })
+    .finally(() => { PL_LOADING = false; });
+}
+function plStats(){
+  const sel = $('plstat'); if(sel.options.length) return;
+  sel.innerHTML = PSTAT.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
+}
+// a row's value for a stat, or null when that match predates the stat (saves, fouls... before ESPN's re-read)
+function plVal(row, k){
+  const c = PL.col, at = i => (i != null && i < row.length) ? row[i] : null;
+  if(k === 'ga'){ const g = at(c.g), a = at(c.a); return g == null || a == null ? null : g + a; }
+  if(k === 'cards'){ const y = at(c.yc), r = at(c.rc); return y == null || r == null ? null : y + r; }
+  return at(c[k]);
+}
+function plSearch(){
+  const q = plFold($('plq').value.trim()), box = $('plres');
+  if(!PL || q.length < 2){ box.hidden = true; box.innerHTML = ''; return; }
+  const hits = [];
+  for(let i = 0; i < PL.p.length && hits.length < 40; i++){ const f = PL.fold[i]; if(f.includes(q)) hits.push([f.startsWith(q) || f.includes(' ' + q) ? 0 : 1, -PL.p[i][4].length, i]); }
+  hits.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  box.innerHTML = hits.slice(0, 8).map(([, , i]) => { const x = PL.p[i];
+    return `<button type="button" role="option" data-pl="${esc(x[0])}"><span>${esc(x[1])}</span><small>${esc(x[2])}${x[3] ? ' · ' + esc(x[3]) : ''} · ${x[4].length} match${x[4].length === 1 ? '' : 'es'}</small></button>`; }).join('')
+    || '<div class="mktnote" style="padding:10px 12px;margin:0">No player by that name in the last year.</div>';
+  box.hidden = false;
+}
+function plPick(pid){
+  if(!PL) return;
+  const x = PL.p.find(r => r[0] === String(pid)); if(!x) return;
+  PL_CUR = x; PL_ALL = false; $('plres').hidden = true; $('plq').value = x[1];
+  const lgs = [...new Set(x[4].map(g => PL.m[g[0]][1]))];
+  $('pllg').innerHTML = `<option value="">All leagues</option>` + lgs.map(l => `<option value="${esc(l)}">${esc((PL.leagues || {})[l] || l)}</option>`).join('');
+  const st = $('plstat'); if(x[3] === 'GK' && ['g', 'a', 'ga', 'sh', 'sot'].includes(st.value)){ st.value = 'sv'; $('plline').value = 2.5; }
+  if($('plline').value === '') $('plline').value = PSTAT.find(s => s[0] === st.value)[2];
+  try{ history.replaceState(null, '', '#player/' + x[0]); }catch(e){}
+  $('plview').hidden = false; plRender();
+}
+function plRender(){
+  const x = PL_CUR; if(!x) return;
+  const k = $('plstat').value, line = parseFloat($('plline').value), lg = $('pllg').value, onlySt = $('plstart').checked;
+  const lab = (PSTAT.find(s => s[0] === k) || [k, k])[1];
+  const games = x[4].filter(g => (!lg || PL.m[g[0]][1] === lg) && (!onlySt || g[2]));
+  const sum = key => { const v = x[4].map(g => plVal(g, key)).filter(n => n != null);   // a stat still being filled in says how many matches it covers
+    return !v.length ? '—' : v.reduce((t, n) => t + n, 0) + (v.length < x[4].length ? `</b> <small class="mktmuted">(${v.length} of ${x[4].length} matches)</small><b>` : ''); };
+  const mins = x[4].reduce((t, g) => t + (g[3] || 0), 0), starts = x[4].filter(g => g[2]).length;
+  $('plhead').innerHTML = `<div class="plhead"><h2>${esc(x[1])}</h2><p class="plsub">${esc(x[2])}${x[3] ? ' · ' + esc(x[3]) : ''} · ${x[4].length} matches in the last year (${starts} started, ${mins.toLocaleString('en-US')} minutes)</p></div>`+
+    `<div class="pltot">${(x[3] === 'GK' ? [['sv', 'saves'], ['gc', 'conceded'], ['g', 'goals'], ['a', 'assists']] : [['g', 'goals'], ['a', 'assists'], ['sh', 'shots'], ['sot', 'on target'], ['yc', 'yellow cards']])
+      .map(([kk, l]) => `<span><b>${sum(kk)}</b> ${l}</span>`).join('')}</div>`;
+  const clears = v => PL_SIDE === 'under' ? v < line : v > line;
+  const vals = games.map(g => plVal(g, k)).filter(v => v != null);
+  const rate = n => { const v = vals.slice(-n), h = v.filter(clears).length;
+    return v.length ? `<div class="plrate"><div class="k">${n >= 1e9 ? 'Every match' : 'Last ' + n}</div><div class="v">${h}/${v.length}</div><div class="s">${Math.round(100 * h / v.length)}% ${PL_SIDE} ${line}</div></div>` : ''; };
+  const ok = isFinite(line);
+  $('plrates').innerHTML = !ok ? '<p class="mktnote">Enter a line.</p>' : !vals.length ? `<p class="mktnote">No ${esc(lab.toLowerCase())} recorded for him${lg || onlySt ? ' with these filters' : ''} yet.</p>` :
+    `<div class="plrates">${rate(5)}${rate(10)}${rate(20)}${rate(1e9)}</div>`+
+    `<div class="plspark">${PS.spark(vals, line, PL_SIDE)}<span>${esc(lab)}, last ${Math.min(10, vals.length)} matches · average ${(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2)} a match</span></div>`;
+  // the log, newest first
+  const rows = games.slice().reverse(), shown = PL_ALL ? rows : rows.slice(0, 20), full = PL.col.sv;
+  const cell = (g, kk) => { const v = plVal(g, kk); return v == null ? '<td class="na">—</td>' : `<td>${v}</td>`; };
+  $('pllog').innerHTML = `<thead><tr><th>Date</th><th>Match</th><th>${esc(lab.replace(/ \(.*\)/, ''))}</th><th>Min</th><th>G</th><th>A</th><th>Sh</th><th>SoT</th><th>Sv</th><th>GC</th><th>Fls</th><th>YC</th><th>RC</th><th>Off</th></tr></thead><tbody>`+
+    shown.map(g => { const m = PL.m[g[0]], home = g[1] === 1, v = plVal(g, k);
+      const opp = home ? m[3] : m[2], res = m[4] != null && m[5] != null ? ` ${home ? m[4] : m[5]}–${home ? m[5] : m[4]}` : '';
+      const vc = v == null ? 'na' : !ok ? '' : clears(v) ? 'hit' : 'miss';
+      return `<tr><td>${esc(dlabel(m[0]))}</td><td>${home ? 'vs' : '@'} ${esc(opp)}${esc(res)} <span class="mktmuted">${esc(m[1])}${g[2] ? '' : ' · sub'}</span></td>`+
+        `<td class="${vc}">${v == null ? '—' : v}</td><td>${g[3] == null ? '—' : g[3]}</td>`+
+        ['g', 'a', 'sh', 'sot', 'sv', 'gc', 'fc', 'yc', 'rc', 'off'].map(kk => cell(g, kk)).join('') + '</tr>'; }).join('') + '</tbody>';
+  $('plcount').textContent = `${rows.length} match${rows.length === 1 ? '' : 'es'}${lg || onlySt ? ' with these filters' : ''}`;
+  $('plmore').hidden = PL_ALL || rows.length <= 20;
+  const missing = games.filter(g => g.length <= full).length;
+  $('plnote').textContent = (missing ? `Saves, goals conceded, fouls, cards and offsides are still being filled in for ${missing} older match${missing === 1 ? '' : 'es'} (a few hundred a day); those show "—" and don't count in the hit rates. ` : '')+
+    'From ESPN match reports. ESPN doesn\u2019t record passes per player, so passes aren\u2019t available.';
+}
+(function(){
+  const q = $('plq'); if(!q) return;
+  q.addEventListener('input', plSearch);
+  q.addEventListener('focus', () => { loadPlayers(); plSearch(); });
+  q.addEventListener('keydown', e => { if(e.key === 'Enter'){ const b = $('plres').querySelector('[data-pl]'); if(b){ e.preventDefault(); plPick(b.dataset.pl); } } if(e.key === 'Escape') $('plres').hidden = true; });
+  $('plres').addEventListener('click', e => { const b = e.target.closest('[data-pl]'); if(b) plPick(b.dataset.pl); });
+  document.addEventListener('click', e => { if(!e.target.closest('.plsearch')) $('plres').hidden = true; });
+  $('plstat').addEventListener('change', () => { $('plline').value = (PSTAT.find(s => s[0] === $('plstat').value) || [0, 0, 0.5])[2]; plRender(); });
+  ['plline', 'pllg', 'plstart'].forEach(id => $(id).addEventListener('input', plRender));
+  $('pllg').addEventListener('change', plRender); $('plstart').addEventListener('change', plRender);
+  document.querySelectorAll('.plside button').forEach(b => b.onclick = () => { PL_SIDE = b.dataset.side;
+    document.querySelectorAll('.plside button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); plRender(); });
+  $('plmore').onclick = () => { PL_ALL = true; plRender(); };
+})();
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { showTab(b.dataset.tab); try{ history.replaceState(null, '', '#' + b.dataset.tab); }catch(e){} }));
 document.addEventListener('click', e => {
   const tg = e.target.closest('[data-tab-go]'); if(tg){ e.preventDefault(); showTab(tg.dataset.tabGo); return; }
@@ -829,7 +992,7 @@ document.addEventListener('click', e => {
 renderTestRecord();
 updateFilterOptions(); renderGames(); renderValueWeek(); renderEdges(); renderValue(); renderMatches();
 loadPicks();
-function fromHash(){ const h = location.hash.slice(1); if(PAGE_IDS[h]) showTab(h); }
+function fromHash(){ const h = location.hash.slice(1).split('/')[0]; if(PAGE_IDS[h]) showTab(h); }
 window.addEventListener('hashchange', fromHash);
 fromHash();
 </script>

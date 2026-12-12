@@ -2,7 +2,9 @@
 
 History lives in soccer_results/<YYYY-MM>.json, one file a month ({event id: match}), so an update rewrites only the
 current month. A match keeps its league, date, teams, score, and every player who played with minutes, goals,
-assists, shots and shots on target. ESPN's summary has no minutes stat, so minutes come from the substitution clocks
+assists, shots and shots on target, and (since Dec 12, 2026, stats version "v": 2) saves, goals conceded, fouls committed
+and suffered, yellow and red cards and offsides, for the page's Player tab (ESPN has no passes per player). Older matches
+are re-read REFRESH_BUDGET a run, newest first, until every one has them (refresh_stats). ESPN's summary has no minutes stat, so minutes come from the substitution clocks
 (and a red card); a match that went to extra time counts 120.
 
   load_results(today)       -> {event id: match}: every month on disk, plus newly finished matches (last DAYS_BACK days)
@@ -34,6 +36,10 @@ DAYS_BACK = 4                               # each run re-reads this many days f
 DAYS_AHEAD = 2                              # fixtures this far ahead
 LINEUP_MIN = 90                             # a match's summary is read for lineups from this long before kickoff
 WORKERS = 8
+STATS_V = 2                                 # a match's stats version: 2 adds saves, goals conceded, fouls, cards, offsides
+REFRESH_BUDGET = 250                        # older matches re-read per run until all are at STATS_V
+EXTRA = (("sv", "saves"), ("gc", "goalsConceded"), ("fc", "foulsCommitted"), ("fs", "foulsSuffered"),
+         ("yc", "yellowCards"), ("rc", "redCards"), ("off", "offsides"))   # our key, ESPN's stat name
 
 
 def get_json(url, timeout=30, tries=2):
@@ -94,11 +100,12 @@ def parse_summary(lg, eid, d):
             players.append({"id": str((p.get("athlete") or {}).get("id")), "n": (p.get("athlete") or {}).get("displayName"),
                             "ha": ha, "pos": pos if pos != "SUB" else "", "st": 1 if p.get("starter") else 0, "min": mins,
                             "g": int(s.get("totalGoals") or 0), "a": int(s.get("goalAssists") or 0),
-                            "sh": int(s.get("totalShots") or 0), "sot": int(s.get("shotsOnTarget") or 0)})
+                            "sh": int(s.get("totalShots") or 0), "sot": int(s.get("shotsOnTarget") or 0),
+                            **{k: int(s.get(name) or 0) for k, name in EXTRA}})
     if not players:
         return None
     return {"id": str(eid), "lg": LEAGUES.get(lg, lg), "date": (comp.get("date") or "")[:10], "full": full,
-            "home": teams["home"], "away": teams["away"], "players": players}
+            "home": teams["home"], "away": teams["away"], "players": players, "v": STATS_V}
 
 
 def scoreboard(lg, when):
@@ -166,7 +173,30 @@ def load_results(today, days_back=DAYS_BACK):
     if new:
         write_months(matches, {r["date"][:7] for r in new})
     print(f"  soccer history: {len(matches)} matches (+{len(new)} finished this run)")
+    refresh_stats(matches)
     return matches
+
+
+ESPN_CODE = {short: code for code, short in LEAGUES.items()}
+
+
+def refresh_stats(matches, budget=REFRESH_BUDGET):
+    """Re-read up to `budget` stored matches older than STATS_V (newest first) so they carry every stat the Player tab
+    shows; a match that can't be read keeps its old row and is tried again next run. Returns how many were updated."""
+    old = sorted((m for m in matches.values() if (m.get("v") or 1) < STATS_V and m.get("lg") in ESPN_CODE),
+                 key=lambda m: m["date"], reverse=True)
+    if not old:
+        return 0
+    new = _fetch([(ESPN_CODE[m["lg"]], m["id"]) for m in old[:budget]])
+    months = set()
+    for r in new:
+        if r["id"] in matches:
+            months |= {matches[r["id"]]["date"][:7], r["date"][:7]}   # both, should the date have moved
+            matches[r["id"]] = r
+    if months:
+        write_months(matches, months)
+    print(f"  soccer stats refresh: {len(new)} match(es) updated, {len(old) - len(new)} still to re-read")
+    return len(new)
 
 
 def backfill(today, budget=1500):
