@@ -29,7 +29,7 @@ README.md has the full feature tour; this file is the working rules.
   NBA Value/Top 25 rules) with Kalshi as the only price source: neither Polymarket nor Polymarket US lists WNBA props, so each
   Kalshi rung (KXWNBAPTS/REB/AST/3PT, in `kalshi.SERIES["wnba"]`) for a player on the slate becomes a pick (`kalshi_games` →
   `build_market_picks`), priced by `kalshi.apply`. Season May to October (season label = calendar year); Kalshi listed only the
-  2026 playoffs (11 games) before launch, too few to fit rules on. Kept off every featured feed by `build_today.NOT_FEATURED`, like tennis and soccer.
+  2026 season from May 8 (backtest on those prices, Dec 12, 2026: the market beat the model and no rule made money in both halves of the season; the NBA rules are kept until the WNBA has a live record). Kept off every featured feed by `build_today.NOT_FEATURED`, like tennis and soccer.
 - `build_today.py` → `today.json` (home feed), runs `botd.py` → `botd.json` (Pick of the Day; called Bet of the Day before Oct 12, 2026).
 - `build_record.py` → `record.html` + `record.json` (from `record_template.html`; since Nov 17, 2026): the public Record page, every list in
   every sport with units, 30-day figures, weekly units lines, calibration and model-vs-market, the lists that are up first ("What's winning", since Dec 8, 2026), then every list that is down ("What's losing").

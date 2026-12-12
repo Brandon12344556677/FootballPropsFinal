@@ -963,7 +963,8 @@ VALUE_N = 200           # a safety cap only. At 50 it bound in busy weeks (NFL w
 VALUE_MIN_PRICE = 0.30  # the market has to give it at least 30%
 VALUE_MIN_EDGE = 0.15   # and the model has to be 15+ points higher
 # WNBA (Dec 11, 2026): the NBA rule below as it stands, unchanged, until the WNBA has graded picks of its own
-# (Kalshi listed WNBA player props for only 11 playoff games before that: too few to fit a rule on). The NBA note:
+# (a backtest on Kalshi's 2026 prices, May 8 to Oct 31, found no rule that made money in both halves of the season,
+# this one included: 98 picks, -9.3% after fee). The NBA note:
 # NBA Value is overs only, 30-60c, 20+ effective games (since Nov 23, 2026). On every graded Value pick
 # Oct 20 - Nov 23 at the price when it locked: 1,763 picks, -60.4 units (-3.4%); unders -52 units and lost
 # in every test; overs 30-60c with 20+ games: 882 picks, +21.1 units (+2.4%, about break-even: +/-3.9% is
