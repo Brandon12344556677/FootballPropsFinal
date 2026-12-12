@@ -325,8 +325,8 @@ def main():
     kept = {sp: {k: d for k, d in keys.items() if isinstance(d, str) and d >= today} for sp, keys in kept.items() if isinstance(keys, dict)}
     urls = [f"{SITE}/{OUT}/", f"{SITE}/{BEST}/"] + [f"{SITE}/{g}" for g in GUIDES]
     for sport, data_file, picks_file, template in T.SPORTS:
-        if sport in T.NOT_FEATURED:
-            continue      # tennis, soccer: their own page only (no prop pages, no team games)
+        if sport in T.NOT_FEATURED or sport in P.NO_PAGES:
+            continue      # tennis, soccer, WNBA: their own page only (soccer's data isn't the team-game shape these pages read)
         if not all(os.path.exists(f) for f in (data_file, picks_file, template)):
             continue
         try:

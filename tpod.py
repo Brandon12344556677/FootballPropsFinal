@@ -62,7 +62,7 @@ MIN_PM_USD = 25.0   # dollars offered near the Polymarket price for the side (de
 RULES_V = 3   # bump when the selection changes: today's picks are remade if none has started (2: methods judged by sport; 3: proven picks past the kind cap)
 SERIES_START = "2026-10-21"   # the TikTok series' day 1: earlier days (a dry run on Oct 20) are dropped from the record
 MAX_PER_KIND = 2        # a day isn't three of the same bet (same sport, stat and side)
-SPORT_NAME = {"nfl": "NFL", "nba": "NBA", "nhl": "NHL", "mlb": "MLB"}
+SPORT_NAME = {"nfl": "NFL", "nba": "NBA", "nhl": "NHL", "mlb": "MLB", "soccer": "Soccer"}
 
 
 def utc(s):

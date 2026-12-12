@@ -343,9 +343,9 @@ def current_season(rows):
     return [p for p in rows if not (p["sport"] == "nhl" and p["day"] < NHL_REGULAR)]
 
 
-# Private rules with no sport skip these: tennis prices match markets, not props, soccer is under test, and both are kept off the
-# private methods (and so off 3 Picks of the Day) as build_today.NOT_FEATURED keeps it off the feeds.
-PRIVATE_SKIP = {"tennis", "soccer", "wnba"}
+# Private rules with no sport skip these: tennis prices match markets, not props, the WNBA is under test, and both are kept off the
+# private methods (and so off 3 Picks of the Day) as build_today.NOT_FEATURED keeps them off the feeds. Soccer counts since Dec 12, 2026.
+PRIVATE_SKIP = {"tennis", "wnba"}
 
 
 def rule_test(r):

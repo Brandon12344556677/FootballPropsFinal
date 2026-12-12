@@ -234,11 +234,11 @@ class GradeTest(unittest.TestCase):
 
 
 class WiringTest(unittest.TestCase):
-    def test_soccer_is_kept_off_the_feeds_and_on_the_tracker(self):
+    def test_soccer_is_featured_and_on_the_tracker(self):
         import build_today
         import edge_report
         import watchdog
-        self.assertIn("soccer", build_today.NOT_FEATURED)
+        self.assertNotIn("soccer", build_today.NOT_FEATURED)      # featured like the other sports since Dec 12, 2026
         self.assertIn("soccer", [s[0] for s in build_today.SPORTS])
         keys = {s[0] for s in edge_report.STRATEGIES}
         self.assertTrue({"soccer-value", "soccer-top", "all-soccer"} <= keys)

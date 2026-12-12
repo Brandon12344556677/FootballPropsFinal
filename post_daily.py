@@ -36,7 +36,7 @@ POST_HOUR_ET = 11           # late morning: after the overnight grading, before 
 MAX_PICKS = 5
 ET = ZoneInfo("America/New_York")
 UA = "PropStreakLab/1.0 (+https://propstreaklab.com)"
-SPORT = {"nfl": "🏈 NFL", "nba": "🏀 NBA", "nhl": "🏒 NHL", "mlb": "⚾ MLB"}
+SPORT = {"nfl": "🏈 NFL", "nba": "🏀 NBA", "nhl": "🏒 NHL", "mlb": "⚾ MLB", "soccer": "⚽ Soccer"}
 PICK_FILES = {"nfl": "picks.json", "nba": "nba_picks.json", "nhl": "nhl_picks.json", "mlb": "mlb_picks.json"}
 
 
