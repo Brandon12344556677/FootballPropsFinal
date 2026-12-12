@@ -1,11 +1,4 @@
 {
- "problems": {
-  "team_stats: GoatCounter team stats": {
-   "first": "2026-12-12T04:36:47Z",
-   "runs": 1,
-   "alerted": null,
-   "msg": "team_stats.py: GoatCounter team stats failed (HTTPError: HTTP Error 404: Not Found)"
-  }
- },
+ "problems": {},
  "alert": []
 }
