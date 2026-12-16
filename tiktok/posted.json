@@ -1,112 +1,37 @@
 {
- "date": "2026-12-08",
+ "date": "2026-12-16",
  "drafts": {
   "c": {
    "caption": {
     "title": "Pick of the Day + today's best props",
-    "description": "Pick of the Day: Sam Hauser under 5.5 Rebounds (93% model chance). Swipe for today's best NBA, NHL props → Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #NHL #NHLProps #PlayerProps"
+    "description": "Pick of the Day: Devin Booker under 5.5 Rebounds (91% model chance). Swipe for today's best NBA, NHL props → Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #NHL #NHLProps #PlayerProps"
    },
    "ok": true,
-   "id": "p_inbox_url~v2.7717110145955973133"
+   "id": "p_inbox_url~v2.7720037565386000398"
   },
   "v1": {
    "sport": "nhl",
-   "angle": "streak",
-   "caption": "2 NHL hit streaks on the line today 🔥 Longest: Jordan Eberle, 10 straight games under 1.5 points. Will it keep going? Free research, link in bio. Model chance, not a guarantee. 18+. #NHL #NHLProps #PlayerProps #SportsAnalytics",
+   "angle": "gap",
+   "caption": "2 NHL player props where our model and the market disagree today 👀 Biggest gap: Cale Makar under 0.5 Assists, model 60% vs. market 44%. Free research, link in bio. Model chance, not a guarantee. 18+. #NHL #NHLProps #PlayerProps #SportsAnalytics",
    "ok": true,
-   "id": "v_inbox_file~v2.7717110148753524750"
+   "id": "v_inbox_file~v2.7720037565386246158"
   },
   "v2": {
    "sport": "nba",
-   "angle": "record",
-   "caption": "Do our NBA picks actually hit? Top 25: 2,133 of 2,374 this season (90%), every pick recorded before the game and graded after ✅ Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
+   "angle": "streak",
+   "caption": "3 NBA hit streaks on the line today 🔥 Longest: Jaren Jackson Jr., 10 straight games over 1.5 rebounds. Will it keep going? Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
    "ok": true,
-   "id": "v_inbox_file~v2.7717110241455851533"
+   "id": "v_inbox_file~v2.7720037636479551502"
   },
   "v3": {
    "sport": "nhl",
-   "angle": "gap",
-   "caption": "1 NHL player prop where our model and the market disagree today 👀 Biggest gap: Luca Cagnoni under 0.5 Points, model 85% vs. market 59%. Free research, link in bio. Model chance, not a guarantee. 18+. #NHL #NHLProps #PlayerProps #SportsAnalytics",
-   "ok": false,
-   "error": "spam_risk_too_many_pending_share: spam_risk_too_many_pending_share"
+   "angle": "record",
+   "caption": "Do our NHL picks actually hit? Top 25: 3,013 of 3,221 this season (94%), every pick recorded before the game and graded after ✅ Free research, link in bio. Model chance, not a guarantee. 18+. #NHL #NHLProps #PlayerProps #SportsAnalytics",
+   "ok": true,
+   "id": "v_inbox_file~v2.7720037677294192670"
   }
  },
  "history": [
-  {
-   "date": "2026-11-24",
-   "sport": "nba",
-   "angle": "streak"
-  },
-  {
-   "date": "2026-11-24",
-   "sport": "nhl",
-   "angle": "record"
-  },
-  {
-   "date": "2026-11-25",
-   "sport": "nfl",
-   "angle": "record"
-  },
-  {
-   "date": "2026-11-25",
-   "sport": "nhl",
-   "angle": "gap"
-  },
-  {
-   "date": "2026-11-25",
-   "sport": "nba",
-   "angle": "streak"
-  },
-  {
-   "date": "2026-11-26",
-   "sport": "nfl",
-   "angle": "gap"
-  },
-  {
-   "date": "2026-11-26",
-   "sport": "nfl",
-   "angle": "record"
-  },
-  {
-   "date": "2026-11-27",
-   "sport": "nba",
-   "angle": "record"
-  },
-  {
-   "date": "2026-11-27",
-   "sport": "nhl",
-   "angle": "record"
-  },
-  {
-   "date": "2026-11-27",
-   "sport": "nba",
-   "angle": "gap"
-  },
-  {
-   "date": "2026-11-28",
-   "sport": "nba",
-   "angle": "streak"
-  },
-  {
-   "date": "2026-11-28",
-   "sport": "nhl",
-   "angle": "gap"
-  },
-  {
-   "date": "2026-11-29",
-   "sport": "nfl",
-   "angle": "streak"
-  },
-  {
-   "date": "2026-11-29",
-   "sport": "nba",
-   "angle": "record"
-  },
-  {
-   "date": "2026-11-29",
-   "sport": "nba",
-   "angle": "gap"
-  },
   {
    "date": "2026-12-03",
    "sport": "nfl",
@@ -186,8 +111,23 @@
    "date": "2026-12-08",
    "sport": "nba",
    "angle": "record"
+  },
+  {
+   "date": "2026-12-16",
+   "sport": "nhl",
+   "angle": "gap"
+  },
+  {
+   "date": "2026-12-16",
+   "sport": "nba",
+   "angle": "streak"
+  },
+  {
+   "date": "2026-12-16",
+   "sport": "nhl",
+   "angle": "record"
   }
  ],
  "reconnect": false,
- "at": "2026-12-09T01:29:29Z"
+ "at": "2026-12-16T22:49:31Z"
 }
