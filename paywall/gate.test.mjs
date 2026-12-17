@@ -1,4 +1,4 @@
-// node --test paywall/   (Node 18+: Web Crypto and fetch built in)
+// node --test paywall/*.test.mjs   (Node 18+: Web Crypto and fetch built in)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';

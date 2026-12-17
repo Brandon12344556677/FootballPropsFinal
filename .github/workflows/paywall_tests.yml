@@ -1,6 +1,6 @@
 name: Membership tests
 
-# node --test paywall/: the membership gate, the /api/ handlers and the Worker (functions/, paywall/, worker/).
+# node --test 'paywall/*.test.mjs': the membership gate, the /api/ handlers and the Worker (functions/, paywall/, worker/).
 # Runs on pull requests that touch them (no Node on the update runner's path, so nothing else runs these).
 on:
   pull_request:
@@ -26,4 +26,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test paywall/
+      - run: node --test 'paywall/*.test.mjs'

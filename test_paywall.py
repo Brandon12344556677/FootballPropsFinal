@@ -1,6 +1,6 @@
 """The membership's free side (Dec 2026): today_free.json (build_today.free_doc) and the free allow-list.
 
-The gate itself (functions/_middleware.js, paywall/gate.mjs) is tested by `node --test paywall/`."""
+The gate itself (functions/_middleware.js, paywall/gate.mjs) is tested by `node --test paywall/*.test.mjs`."""
 import re
 import unittest
 
