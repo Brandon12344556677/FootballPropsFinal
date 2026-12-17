@@ -12,7 +12,7 @@ run_worker_first = true          # every request passes the gate, static files i
 html_handling = "auto-trailing-slash"   # /join serves join.html, as on GitHub Pages
 
 [vars]
-PAYWALL = "off"                                  # "on" locks the paid pages (paywall/gate.mjs). Each deploy sets the Worker's
+PAYWALL = "on"                                   # "on" locks the paid pages (paywall/gate.mjs). Each deploy sets the Worker's
                                                  # variables from this file, so switching it on is a reviewed PR (paywall/SETUP.md step 8)
 STRIPE_PRICE_ID = "price_1UnW1TFPKgwLp1ekz6R0OesH" # Prop Streak Lab Membership, $9.99/month
 LOGIN_FROM = "Prop Streak Lab <login@propstreaklab.com>"
