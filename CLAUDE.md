@@ -48,7 +48,7 @@ README.md has the full feature tour; this file is the working rules.
   `locked` counts). Sign-in is an emailed one-time link (Resend), then an HMAC-signed cookie `psl_s` re-checked against KV every
   10 minutes; `functions/api/` has checkout, welcome, stripe-webhook, login, verify, portal, me. `PAYWALL` in `wrangler.toml`
   switches it on (`post_daily.paywall_on` reads it: the free posts become Pick of the Day plus a join link). The watchdog and
-  site checks pass the gate with `WATCHDOG_TOKEN`. Tests: `node --test paywall/`. No npm packages in `functions/`.
+  site checks pass the gate with `WATCHDOG_TOKEN`. Tests: `node --test paywall/*.test.mjs` (also run on every PR that touches the membership code: `paywall_tests.yml`). The return from checkout (`/api/welcome`) signs in once, within a day. No npm packages in `functions/`.
 - `build_today.py` → `today.json` (home feed) and `today_free.json` (its teaser for non-members), each sport's full picks history split into `<base>_part1..N.json` (`write_parts`, 12 MB a part: Cloudflare serves no file over 25 MiB, so the boards' Past tabs load the parts through `PS.loadPicksDoc` and `paywall/cf_build.sh`, run by deploy.sh, leaves the full `*_picks.json` out of the deploy; since Dec 16, 2026), runs `botd.py` → `botd.json` (Pick of the Day; called Bet of the Day before Oct 12, 2026).
 - `build_record.py` → `record.html` + `record.json` (from `record_template.html`; since Nov 17, 2026): the public Record page, every list in
   every sport with units, 30-day figures, weekly units lines, calibration and model-vs-market, the lists that are up first ("What's winning", since Dec 8, 2026), then every list that is down ("What's losing").
@@ -207,7 +207,7 @@ The bot overwrites these on every pass, so hand edits are lost and cause merge c
 ```
 python -m unittest discover -p "test_*.py"   # also writes model_cases.json
 node model_sync.mjs                          # JS model in template.html == Python model
-node --test paywall/                         # the membership gate (functions/, paywall/gate.mjs)
+node --test paywall/*.test.mjs                         # the membership gate (functions/, paywall/gate.mjs)
 python -m http.server 8000                   # preview; pages fetch JSON, so don't open as files
 ```
 

@@ -1,5 +1,5 @@
 // The membership gate's shared code, used by the gate and /api/ handlers in functions/ (run by worker/index.mjs) and tested by
-// paywall/gate.test.mjs (node --test paywall/). No packages: Web Crypto and fetch only, as on Cloudflare.
+// paywall/gate.test.mjs (node --test paywall/*.test.mjs). No packages: Web Crypto and fetch only, as on Cloudflare.
 //
 // Who gets in:
 //   - a FREE path (the allow-list below): everyone. Anything not on it is members only, so a new
