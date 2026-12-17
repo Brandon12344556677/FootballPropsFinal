@@ -631,8 +631,8 @@ details.valrules>summary{cursor:pointer}
 .panel.collapsed > *:not(:first-child){display:none!important}
 .panel.collapsed{padding-bottom:14px}
 </style>
-<link rel="stylesheet" href="app.css?v=20261203a">
-<script src="app.js?v=20261211a"></script>
+<link rel="stylesheet" href="app.css?v=20261216a">
+<script src="app.js?v=20261216a"></script>
 <script src="/christmas.js?v=20261129a"></script>
 
 <header class="apptop">
@@ -1575,7 +1575,7 @@ function loadPicks(){
     .catch(()=>loadFullPicks());
 }
 function loadFullPicks(){ if(PICKS_FULL||fullPicksLoading) return; fullPicksLoading=true;
-  fetch('./mlb_picks.json',{cache:'no-cache'}).then(r=>r.ok? r.json() : null).then(d=>setPicks(d, true))
+  PS.loadPicksDoc('./mlb_picks').then(d=>setPicks(d, true))
     .catch(()=>{ PICKS=PICKS||[]; PICKS_FULL=true; renderPickViews(); }).finally(()=>{ fullPicksLoading=false; });
 }
 let upSig=-1;
