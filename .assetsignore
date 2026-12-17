@@ -1,0 +1,16 @@
+# Files the Cloudflare Worker (wrangler.toml [assets], directory ".") never serves: the code that runs the site.
+.git
+.github
+.claude
+.wrangler
+node_modules
+.assetsignore
+wrangler.toml
+worker
+functions
+paywall
+relay
+*.py
+*.sh
+*.mjs
+*.md

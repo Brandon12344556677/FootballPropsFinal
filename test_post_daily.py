@@ -18,6 +18,31 @@ class Email(unittest.TestCase):
         self.assertEqual(post_daily.email_message([], True, [], datetime.date(2026, 10, 12)), ("", ""))
 
 
+class Teaser(unittest.TestCase):
+    """Since the membership (Dec 2026) the free email and posts name Pick of the Day only; the rest is a count and a join link."""
+    P = {"sport": "nba", "pid": "1", "player": "Jane Doe", "side": "over", "line": 9.5, "statText": "Rebounds",
+         "stat": "reb", "prob": 0.7, "price": 0.5, "start": "2026-12-16T23:00:00Z", "vn": "P"}
+    Q = dict(P, pid="2", player="Kim Roe", statText="Assists", stat="ast")
+
+    def test_email_names_only_pick_of_the_day(self):
+        import datetime
+        subject, body = post_daily.email_message([self.Q, self.P], True, [], datetime.date(2026, 12, 16), lock=self.P)
+        self.assertIn("Jane Doe", body)
+        self.assertNotIn("Kim Roe", body)
+        self.assertIn("2 more picks on today's list for members", body)
+        self.assertIn("https://propstreaklab.com/join?utm_source=email", body)
+        self.assertIn("Jane Doe", subject)
+
+    def test_posts_name_only_pick_of_the_day(self):
+        import datetime
+        d, t = post_daily.messages([self.Q], True, [], datetime.date(2026, 12, 16), lock=self.P, n_more=1)
+        for msg in (d, t):
+            self.assertIn("Jane Doe", msg)
+            self.assertNotIn("Kim Roe", msg)
+            self.assertIn("1 more pick on today's list", msg)
+            self.assertIn("/join?utm_source=", msg)
+
+
 class Tag(unittest.TestCase):
     def test_tags_go_before_the_prop_hash(self):
         url = post_daily.pick_link({"sport": "nfl", "pid": 123, "stat": "rec", "line": 4.5, "side": "over", "player": "A. Brown"})

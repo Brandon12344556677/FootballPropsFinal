@@ -626,8 +626,8 @@ details.valrules>summary{cursor:pointer}
 .nflfcount{margin:0 0 10px}
 </style>
 
-<link rel="stylesheet" href="app.css?v=20261203a">
-<script src="app.js?v=20261211a"></script>
+<link rel="stylesheet" href="app.css?v=20261216a">
+<script src="app.js?v=20261216a"></script>
 <script src="/christmas.js?v=20261129a"></script>
 
 <header class="apptop">
@@ -3056,8 +3056,8 @@ async function initPicks(){
   if(PICKS||pkLoading) return; pkLoading=true;
   const st=$('pkstatus'); st.textContent='Loading picks…';
   try{
-    const r=await fetch('picks.json',{cache:'no-cache'}); if(!r.ok) throw new Error('no picks.json');
-    const d=await r.json(); PICKMETA=d;
+    const d=await PS.loadPicksDoc('picks'); if(!d||!d.picks) throw new Error('no picks.json');   // picks_part1..N.json (build_today.write_parts)
+    PICKMETA=d;
     PICKS=d.picks.map(row=>{ const o={}; d.cols.forEach((c,i)=>o[c]=row[i]); return PS.capPick(o); })
       .filter(p=>!PS.thinOut(p, {cents:100}));      // ruled out only for a thin market: never recommended
     const s=d.summary||{};

@@ -858,6 +858,26 @@ window.PS = (function(){
   function cap(p){ return p==null? p : Math.min(P_MAX, Math.max(1-P_MAX, +p)); }
   function capPick(o){ if(o) ['prob','lo','hi'].forEach(k=>{ if(o[k]!=null) o[k]=cap(o[k]); }); return o; }
 
+  // ---- the full picks history: build_today.write_parts splits each <sport>_picks.json into <base>_part1..N.json
+  // (Cloudflare Pages serves no file over 25 MB). Part 1 says how many parts there are; the rest load together and
+  // their rows join in order. Without part 1 (a local preview before a pass), the one full file loads instead.
+  // Resolves to {cols, picks, ...} or null. ----
+  function loadPicksDoc(base){
+    const get=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok? r.json() : null).catch(()=>null);
+    return get(base+'_part1.json').then(first=>{
+      if(!first||!first.picks) return get(base+'.json');
+      const n=+first.parts||1, rest=[];
+      for(let i=2;i<=n;i++) rest.push(get(base+'_part'+i+'.json'));
+      return Promise.all(rest).then(docs=>{
+        if(docs.some(d=>!d||!d.picks)) return get(base+'.json');   // a part missing mid-update: the full file
+        const doc=Object.assign({}, first, ...docs);
+        doc.picks=[].concat(first.picks, ...docs.map(d=>d.picks));
+        delete doc.part; delete doc.parts;
+        return doc;
+      });
+    });
+  }
+
   // ---- ruled out for a thin market: a pick that would have made Value (or Top 25 Surest, where that
   // needs a price) but had under $25 offered near its price on both exchanges (depth.py "th").
   // It was never recommended, so Past picks leaves it out. opt: {cents: 100 for NFL prices,
@@ -1369,7 +1389,7 @@ window.PS = (function(){
   }
 
   return {teamVars, parlaySearch, parlayFinder, ticker, until, skeleton, esc, hashFor, pickHash, parsePickHash, syncHash, sharePick, toast, helpBtn, spark, verdict, icon, sheet, closeSheet, pickSheet, relatedPicks,
-          isTracked, toggleBet, renderBets, loadBets, fairOf, setFair, probRing, pxMove, pxSpark, valueBanner, gameStrip, lockBadge, lockRibbon, lockNote, startLabel, gameTime, liveUS, venues, venueName, thinPrice, cap, capPick, thinOut, getView, setView,
+          isTracked, toggleBet, renderBets, loadBets, fairOf, setFair, probRing, pxMove, pxSpark, valueBanner, gameStrip, lockBadge, lockRibbon, lockNote, startLabel, gameTime, liveUS, venues, venueName, thinPrice, cap, capPick, loadPicksDoc, thinOut, getView, setView,
           watch, starBtn, renderWatchlist, filterBar, lineLadder, exchangeUrls, betCalc, parlaySlip};
 })();
 
@@ -1793,4 +1813,42 @@ window.PSLive.liveBoard=function(o){
     if (sw.controller) sw.controller.postMessage({type: 'status', url});
     else sw.ready.then(r => r.active && r.active.postMessage({type: 'status', url, save: true}));   // first visit: loaded before the worker
   });
+})();
+
+// ---- Membership (since Dec 2026): the header's Join / Account / Sign out, from /api/me (functions/api/me.js).
+// The gate itself is on the server (functions/_middleware.js, paywall/gate.mjs); this only shows where a visitor stands.
+// <html> gets psl-member or psl-free (app.css draws a lock on paid links for psl-free). Only on pages the gate served
+// (it adds <meta name="psl-gate">): elsewhere (GitHub Pages, a local preview, PAYWALL off) nothing is asked and nothing
+// changes. Cached for the tab in sessionStorage, 5 minutes.
+window.PSMember = (function(){
+  const KEY = 'psl-me', root = document.documentElement;
+  if (!document.querySelector('meta[name="psl-gate"]')) return {ready: Promise.resolve(null)};
+  const page = location.pathname + location.search;
+  const paint = me => {
+    if (!me || !me.paywall) return;
+    root.classList.add(me.member ? 'psl-member' : 'psl-free');
+    const host = document.querySelector('.apptop-in, header.top .wrap');
+    if (!host || host.querySelector('.psl-acct')) return;
+    const box = document.createElement('div');
+    box.className = 'psl-acct';
+    box.innerHTML = me.member
+      ? '<a href="/api/portal" data-ps-click="account">Account</a><form method="post" action="/api/me"><input type="hidden" name="action" value="logout"><button type="submit">Sign out</button></form>'
+      : `<a class="psl-join" href="/join?next=${encodeURIComponent(page)}" data-ps-click="join">Join · 7 days free</a>` +
+        (me.signedIn ? '' : `<a href="/join?next=${encodeURIComponent(page)}#signin">Sign in</a>`);
+    const f = box.querySelector('form');
+    // signing out also drops this browser's saved copies of members-only pages (sw.js "clear")
+    if (f) f.addEventListener('submit', () => { try { sessionStorage.removeItem(KEY); const c = navigator.serviceWorker && navigator.serviceWorker.controller; c && c.postMessage({type: 'clear'}); } catch (e) {} });
+    host.appendChild(box);
+  };
+  let me = null;
+  try { const s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (s && Date.now() - s.at < 300000) me = s.me; } catch (e) {}
+  // arriving from checkout or a sign-in link: read it fresh
+  if (/[?&](welcome|signedout)=1/.test(location.search)) me = null;
+  const ready = me ? Promise.resolve(me) :
+    fetch('/api/me', {cache: 'no-store', credentials: 'same-origin'}).then(r => r.ok ? r.json() : null).catch(() => null).then(m => {
+      try { if (m) sessionStorage.setItem(KEY, JSON.stringify({at: Date.now(), me: m})); } catch (e) {}
+      return m;
+    });
+  ready.then(m => { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => paint(m)); else paint(m); });
+  return {ready};
 })();

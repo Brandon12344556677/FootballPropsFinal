@@ -79,11 +79,17 @@ HINTS = {
 }
 RELAY_RE = re.compile(r"const KALSHI_RELAY = '([^']*)'")   # arbitrage.html's relay address ('' = live check off)
 ARBS_STALE_MIN = 75                # arbs.py stamps "checked" every pass
+# The membership gate (Dec 2026) lets the site's own checks through with this secret (Cloudflare WATCHDOG_TOKEN, the
+# same value as the GitHub secret): a header on plain fetches, ?psl_check= for headless Chrome, which then gets a
+# 15-minute check session for the page's own data requests. Unset: no change (GitHub Pages, or the gate off).
+CHECK_TOKEN = os.environ.get("WATCHDOG_TOKEN", "").strip()
 
 
 def fetch(url, tries=TRIES, token=None, method="GET", body=None):
     """(status, text) — retried on network errors and 5xx; 4xx comes back at once."""
     headers = {"User-Agent": "prop-streak-lab-watchdog", "Cache-Control": "no-cache"}
+    if CHECK_TOKEN and url.startswith(SITE):
+        headers["X-PSL-Check"] = CHECK_TOKEN   # past the membership gate (functions/_middleware.js)
     if token:
         headers.update({"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"})
     data = None if body is None else json.dumps(body).encode()
@@ -239,7 +245,7 @@ def check_render(today):
     out = {}
     for path, sport in BOARDS.items():
         for attempt in range(2):                  # one retry: a slow price API can stall a render
-            dom, errors = render(exe, bust(path))
+            dom, errors = render(exe, bust(path) + (f"&psl_check={CHECK_TOKEN}" if CHECK_TOKEN else ""))
             if dom is None:
                 problem = f"{SITE}{path} couldn't be opened in the browser ({errors})."
             elif errors:

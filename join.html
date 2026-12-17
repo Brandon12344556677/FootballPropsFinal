@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join Prop Streak Lab — 7 days free, then $9.99 a month</title>
+<meta name="description" content="Membership for Prop Streak Lab: every sport's prop boards, the Value and Top 25 lists, player and game pages. 7 days free, then $9.99 a month, cancel any time. 18+.">
+<!-- JOIN: the membership page (hand-written). The paid pages send visitors here (functions/_middleware.js, ?next= the page
+     they asked for). Start free trial posts to /api/checkout (Stripe Checkout); the sign-in form posts to /api/login,
+     which emails a one-time link. Price and trial here must match Stripe and functions/api/checkout.js TRIAL_DAYS. -->
+<link rel="canonical" href="https://propstreaklab.com/join">
+<meta name="theme-color" content="#0a1628">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="app.css?v=20261216a">
+<script src="/christmas.js?v=20261129a"></script>
+<style>
+body{margin:0;background:var(--ps-bg);color:var(--ps-soft);font-family:var(--ps-body);line-height:1.6;font-size:var(--ps-fs-md)}
+a{color:var(--ps-green)}
+.jw{max-width:640px;margin:0 auto;padding:20px 20px 72px}
+.jtop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 18px;border-bottom:1px solid var(--ps-line);margin-bottom:26px}
+.jbrand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--ps-text);text-decoration:none;font-size:var(--ps-fs-lg)}
+.jback{color:var(--ps-muted);text-decoration:none;font-size:var(--ps-fs-sm)}
+h1{font-family:var(--ps-display);font-weight:800;letter-spacing:-.02em;font-size:var(--ps-fs-3xl);line-height:1.05;color:var(--ps-text);margin:0 0 .25em}
+.jlede{font-size:var(--ps-fs-lg);color:var(--ps-soft);margin:0 0 22px}
+.jcard{background:var(--ps-card);border:1px solid var(--ps-line);border-radius:var(--ps-r-lg);padding:20px;margin:0 0 18px}
+.jprice{font-family:var(--ps-num);font-size:var(--ps-fs-2xl);font-weight:800;color:var(--ps-text)}
+.jprice small{font-size:var(--ps-fs-md);color:var(--ps-muted);font-weight:500}
+.jlist{margin:12px 0 18px;padding-left:20px}
+.jlist li{margin:.35em 0}
+.jbtn{display:block;width:100%;min-height:var(--ps-tap);border:0;border-radius:var(--ps-r-pill);background:var(--ps-green);color:var(--ps-green-ink);
+  font:800 var(--ps-fs-lg)/1 var(--ps-body);cursor:pointer;padding:14px 18px}
+.jbtn.ghost{background:transparent;color:var(--ps-soft);border:1px solid var(--ps-line);font-size:var(--ps-fs-md)}
+.jfine{font-size:var(--ps-fs-sm);color:var(--ps-muted);margin:10px 0 0}
+.jin{width:100%;min-height:var(--ps-tap);border-radius:var(--ps-r-md);border:1px solid var(--ps-line);background:var(--ps-bg-2);color:var(--ps-text);
+  font:inherit;padding:10px 12px;margin:8px 0 10px}
+.jmsg{border-radius:var(--ps-r-md);padding:12px 14px;margin:0 0 18px;background:rgba(var(--ps-green-rgb),.12);border:1px solid rgba(var(--ps-green-rgb),.35);color:var(--ps-text)}
+.jmsg.bad{background:rgba(var(--ps-red-rgb),.12);border-color:rgba(var(--ps-red-rgb),.4)}
+h2{font-size:var(--ps-fs-lg);color:var(--ps-text);margin:0 0 6px}
+.jfoot{margin-top:40px;padding-top:16px;border-top:1px solid var(--ps-line);color:var(--ps-muted);font-size:var(--ps-fs-sm);display:flex;gap:16px;flex-wrap:wrap}
+.jfoot a{color:var(--ps-muted)}
+</style>
+</head>
+<body>
+<div class="jw">
+  <div class="jtop">
+    <a class="jbrand" href="/">
+      <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f2038"></rect><path d="M32,6 Q32,32 54,32 Q32,32 32,58 Q32,32 10,32 Q32,32 32,6 Z" fill="#22d07f"></path></svg>
+      Prop Streak Lab
+    </a>
+    <a class="jback" href="/">← Home</a>
+  </div>
+
+  <div id="jmsg" hidden></div>
+
+  <h1>Every prop, every sport, every day.</h1>
+  <p class="jlede">Members get the full boards. Everyone gets the public record: every pick we have listed, wins and losses, graded in the open.</p>
+
+  <div class="jcard">
+    <div class="jprice">7 days free <small>then $9.99 a month</small></div>
+    <ul class="jlist">
+      <li>The NFL, NBA, NHL, MLB, soccer and tennis boards: the model's chance next to the Polymarket and Kalshi prices</li>
+      <li>All of today's Value and Top 25 picks, with live tracking once games start</li>
+      <li>Player and game pages, the player search and the live arbitrage finder</li>
+    </ul>
+    <form method="post" action="/api/checkout">
+      <input type="hidden" name="next" class="jnext">
+      <button class="jbtn" type="submit">Start my 7-day free trial</button>
+    </form>
+    <p class="jfine">Card needed to start. You won't be charged during the 7 days; after that it's $9.99 a month,
+      renewing automatically until you cancel. Cancel any time in one tap from Account (top of every page), before the
+      trial ends to pay nothing. Payment by Stripe. By starting you agree to the <a href="/terms#membership">Terms</a>.</p>
+  </div>
+
+  <div class="jcard">
+    <h2>Not sure yet?</h2>
+    <p style="margin:0">See how the picks have actually done, losing lists included, on the <a href="/record">public Record</a>,
+      and how the model works in the <a href="/methodology">Methodology</a>.</p>
+  </div>
+
+  <div class="jcard" id="signin">
+    <h2>Already a member?</h2>
+    <form method="post" action="/api/login">
+      <input type="hidden" name="next" class="jnext">
+      <label for="jemail" class="jfine" style="margin:0">The email you joined with. We'll send a one-tap sign-in link.</label>
+      <input class="jin" id="jemail" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+      <button class="jbtn ghost" type="submit">Email me a sign-in link</button>
+    </form>
+  </div>
+
+  <p class="jfine">Research, not betting advice. 18+. Prediction markets aren't legal everywhere: check where you live.
+    If gambling stops being fun, call 1-800-GAMBLER.</p>
+
+  <div class="jfoot">
+    <a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/cookies">Cookies</a><a href="/record">Record</a>
+    <span>Prop Streak Lab LLC</span>
+  </div>
+</div>
+<script>
+(function(){
+  const q=new URLSearchParams(location.search), next=q.get('next')||'/';
+  document.querySelectorAll('.jnext').forEach(i=>{ i.value=next; });
+  const say={sent:'Check your email: if that address has a membership, a sign-in link is on its way (it works for 15 minutes).',
+    'error:email':"That doesn't look like an email address.", 'error:link':'That sign-in link has expired or was already used. Ask for a new one below.',
+    'error:checkout':"The checkout didn't finish. Nothing was charged; try again.", 'error:portal':"Couldn't open your account page. Try again in a minute."};
+  const key=q.get('sent')? 'sent' : (q.get('error')? 'error:'+q.get('error') : '');
+  const m=document.getElementById('jmsg');
+  if(say[key]){ m.textContent=say[key]; m.className='jmsg'+(key.startsWith('error')?' bad':''); m.hidden=false; }
+  if(key==='sent' || key==='error:link' || key==='error:email') document.getElementById('signin').scrollIntoView();
+})();
+</script>
+<script src="app.js?v=20261216a"></script>
+</body>
+</html>

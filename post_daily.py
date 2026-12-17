@@ -5,7 +5,8 @@ Runs in the hourly workflow after build_today.py. The first run at or after
 POST_HOUR_ET (Eastern) each day posts:
 
   - yesterday's Value spots results per sport (graded, wins and losses), and
-  - today's best value from today.json, each linking straight to its prop.
+  - Pick of the Day (botd.json), each linking straight to its prop, and how many more picks
+    today.json lists, with a link to the membership page (since Dec 2026 the rest is for members).
 
 Channels come from repository secrets; a channel whose secret is unset is skipped,
 and with none set the script does nothing:
@@ -23,6 +24,7 @@ import datetime
 import html
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -31,6 +33,7 @@ import depth
 from zoneinfo import ZoneInfo
 
 SITE = "https://propstreaklab.com"
+JOIN = SITE + "/join"   # the membership page (7 days free): where the free posts send readers for the full list
 STATE = "posted.json"
 POST_HOUR_ET = 11           # late morning: after the overnight grading, before the early games
 MAX_PICKS = 5
@@ -135,8 +138,108 @@ def yesterdays_results(yday):
     return out
 
 
-def messages(picks, is_value, results, today):
-    """(discord_markdown, telegram_html). Empty strings when there is nothing to say."""
+def more_line(n_more):
+    """The members' teaser line: how many more picks today, and the free trial."""
+    return (f"{n_more} more pick{'s' if n_more != 1 else ''} on today's list for members" if n_more
+            else "Every board, every pick, for members") + " · 7 days free"
+
+
+def messages(picks, is_value, results, today, lock=None, value=None, n_more=0):
+    """(discord_markdown, telegram_html). Empty strings when there is nothing to say.
+    Since the membership (Dec 2026) the free posts carry Pick of the Day only (lock, value) and a join link;
+    `picks` counts toward n_more but is not listed."""
+    potd = [(label, p) for label, p in (("✅ Safe Pick", lock), ("💰 Value Shot", value)) if p]
+    if not potd and not results and not n_more:
+        return "", ""
+    d, t = [], []
+    d.append("**🎯 Pick of the Day — Prop Streak Lab**")
+    t.append("<b>🎯 Pick of the Day — Prop Streak Lab</b>")
+    for label, p in potd:
+        bet = f"{p['player']} {p['side']} {p['line']} {p['statText']}"
+        tail = f"model {round(p['prob'] * 100)}% · {round(p['price'] * 100)}¢ · {when(p.get('start'), today)}".rstrip(" ·")
+        url = pick_link(p)
+        d.append(f"{label}: {SPORT.get(p['sport'], '')} [**{bet}**](<{tag(url, 'discord')}>) — {tail}")
+        t.append(f"{html.escape(label)}: {SPORT.get(p['sport'], '')} <a href=\"{html.escape(tag(url, 'telegram'))}\"><b>{html.escape(bet)}</b></a> — {html.escape(tail)}")
+    if not potd:
+        d.append("Pick of the Day posts at 11 AM ET.")
+        t.append("Pick of the Day posts at 11 AM ET.")
+    d.append(f"🔒 {more_line(n_more)} → <{tag(JOIN, 'discord')}>")
+    t.append(f"🔒 {html.escape(more_line(n_more), quote=False)} → {html.escape(tag(JOIN, 'telegram'))}")
+    if results:
+        parts = [f"{SPORT[s]} {h}/{n} hit · {'+' if u >= 0 else '−'}{abs(u):.1f}u" for s, h, n, u in results]
+        d.append("")
+        d.append("📊 **Yesterday's Value spots:** " + " · ".join(parts))
+        t.append("")
+        t.append("📊 <b>Yesterday's Value spots:</b> " + html.escape(" · ".join(parts)))
+    d.append("")
+    d.append(f"Every pick is recorded before the game and graded in public → <{tag(SITE, 'discord')}>")
+    d.append("-# Research, not betting advice. 18+.")
+    t.append("")
+    t.append(f"Every pick is recorded before the game and graded in public → {html.escape(tag(SITE, 'telegram'))}")
+    t.append("<i>Research, not betting advice. 18+.</i>")
+    return "\n".join(d)[:1990], "\n".join(t)[:4000]
+
+
+def botd_today(today):
+    """Today's Bet of the Day (botd.json): (lock, value), either None."""
+    for d in (load("botd.json", {}) or {}).get("days") or []:
+        if d.get("date") == today.isoformat():
+            return d.get("lock"), d.get("value")
+    return None, None
+
+
+def email_message(picks, is_value, results, today, lock=None, value=None):
+    """(subject, markdown body) for the daily picks email, or ("", "") when there's nothing to say.
+    Since the membership (Dec 2026): Pick of the Day in full, today's other picks only as a count and a join link."""
+    if not picks and not results and not (lock or value):
+        return "", ""
+    n_more, picks = len(picks), []
+    day = today.strftime("%a, %b ") + str(today.day)
+    lines = []
+    if lock or value:
+        lines.append("## Pick of the Day")
+        for label, p in (("✅ Safe Pick", lock), ("💰 Value Shot", value)):
+            if p:
+                bet = f"{p['player']} {p['side']} {p['line']} {p['statText']}"
+                lines.append(f"- {label}: **[{bet}]({tag(pick_link(p), 'email')})** — model {round(p['prob'] * 100)}% · "
+                             f"{round(p['price'] * 100)}¢ · {SPORT[p['sport']]}")
+        lines.append("")
+    lines.append(f"🔒 **{more_line(n_more)}:** [see today's full list]({tag(JOIN, 'email')})")
+    lines.append("")
+    if picks:
+        lines.append("## Today's best value" if is_value else "## Today's surest picks that still pay")
+        for p in picks:
+            bet = f"{p['player']} {p['side']} {p['line']} {p['statText']}"
+            venue = "Kalshi" if p.get("vn") == "K" else "Polymarket"
+            lines.append(f"- {SPORT[p['sport']]} **[{bet}]({tag(pick_link(p), 'email')})** — model {round(p['prob'] * 100)}% · "
+                         f"{round(p['price'] * 100)}¢ on {venue} · {when(p['start'], today)}")
+        lines.append("")
+    if results:
+        lines.append("## Yesterday's Value spots")
+        for s, h, n, u in results:
+            lines.append(f"- {SPORT[s]}: {h}/{n} hit · {'+' if u >= 0 else '−'}{abs(u):.1f} units")
+        lines.append("")
+    lines += [f"Every pick is recorded before the game and graded in public: [propstreaklab.com]({tag(SITE, 'email')})", "",
+              "*Research, not betting advice. 18+. If gambling stops being fun, call 1-800-GAMBLER.*"]
+    first = lock or value
+    lead = f": {first['player']} {first['side']} {first['line']} {first['statText']}" if first else ""
+    return f"Today's best props ({day}){lead}", "\n".join(lines)
+
+
+def paywall_on():
+    """True once the membership gate is switched on (wrangler.toml PAYWALL = "on", the Pages variable the gate reads):
+    from then the free posts are a teaser. Before that they keep the full list, so merging the membership
+    code changes nothing until launch."""
+    try:
+        with open("wrangler.toml", encoding="utf-8") as f:
+            return re.search(r'^PAYWALL\s*=\s*"on"', f.read(), re.M) is not None
+    except OSError:
+        return False
+
+
+# ---- before the membership: the full list (kept until PAYWALL is on) ----
+def messages_full(picks, is_value, results, today):
+    """Before the membership: (discord_markdown, telegram_html). Empty strings when there is nothing to say."""
     if not picks and not results:
         return "", ""
     d, t = [], []
@@ -170,16 +273,8 @@ def messages(picks, is_value, results, today):
     return "\n".join(d)[:1990], "\n".join(t)[:4000]
 
 
-def botd_today(today):
-    """Today's Bet of the Day (botd.json): (lock, value), either None."""
-    for d in (load("botd.json", {}) or {}).get("days") or []:
-        if d.get("date") == today.isoformat():
-            return d.get("lock"), d.get("value")
-    return None, None
-
-
-def email_message(picks, is_value, results, today, lock=None, value=None):
-    """(subject, markdown body) for the daily picks email, or ("", "") when there's nothing to say."""
+def email_full(picks, is_value, results, today, lock=None, value=None):
+    """Before the membership: (subject, markdown body) for the daily picks email, or ("", "") when there's nothing to say."""
     if not picks and not results and not (lock or value):
         return "", ""
     day = today.strftime("%a, %b ") + str(today.day)
@@ -257,8 +352,13 @@ def main():
 
     picks, is_value = todays_picks(now)
     results = yesterdays_results(today - datetime.timedelta(days=1))
-    d_msg, t_msg = messages(picks, is_value, results, today)
-    subject, body = email_message(picks, is_value, results, today, *botd_today(today))
+    lock, value = botd_today(today)
+    if paywall_on():
+        d_msg, t_msg = messages(picks, is_value, results, today, lock, value, n_more=len(picks))
+        subject, body = email_message(picks, is_value, results, today, lock, value)
+    else:   # until the membership is switched on, the full list as before
+        d_msg, t_msg = messages_full(picks, is_value, results, today)
+        subject, body = email_full(picks, is_value, results, today, lock, value)
     if not d_msg and not body:
         print("  daily post: nothing to post yet")
         return

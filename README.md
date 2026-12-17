@@ -153,6 +153,14 @@ details (`REF` in `app.js`) and `guides/polymarket-and-kalshi.html`. (The sport 
 buttons for the two exchanges were removed on Oct 15, 2026.) The boards' "Join our Polymarket
 group" button links to the Prop Streak Lab squad, also without a referral tag.
 
+## Membership
+Since Dec 2026 the boards are for members: 7 days free, then $9.99 a month through Stripe, cancelled any
+time from **Account** in the header. Free for everyone: the home page (Pick of the Day and the first two of
+today's picks), the Record, Methodology, guides and legal pages. The site is served by a Cloudflare Worker (`worker/index.mjs`, sent by `paywall/deploy.sh` after each update pass), where
+`functions/_middleware.js` checks each request against the free list in `paywall/gate.mjs`; members sign in
+with an emailed one-time link. While `PAYWALL` in `wrangler.toml` is off, everything stays free.
+Launch steps (server for the update runs, Cloudflare, Stripe, Resend, secrets): `paywall/SETUP.md`.
+
 ## Offline app
 `sw.js` (a service worker, registered by `app.js`) makes the home-screen app open instantly and keeps
 working offline. Pages and `.json` data always come from the network when it answers, and are saved
