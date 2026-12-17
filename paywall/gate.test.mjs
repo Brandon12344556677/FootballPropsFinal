@@ -131,3 +131,30 @@ test('worker: routes /api/ and serves files through the gate', async () => {
   assert.equal((await get('/nba.json', env)).status, 401);
   assert.equal(await (await get('/record.json', env)).text(), 'asset /record.json');
 });
+
+// ---- coming back from Stripe Checkout (functions/api/welcome.js): signs in once, within a day ----
+test('welcome: the checkout return link works once and expires', async () => {
+  const {onRequestGet: welcome, WELCOME_MAX_AGE_S} = await import('../functions/api/welcome.js');
+  const now = Math.floor(Date.now() / 1000);
+  let created = now - 60, calls = 0;
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => { calls++; return new Response(JSON.stringify({status: 'complete', created,
+    customer: 'cus_1', customer_details: {email: 'M@x.co'}, subscription: {status: 'trialing'}})); };
+  try {
+    const env = ENV();
+    const go = id => welcome({request: new Request(`https://propstreaklab.com/api/welcome?session_id=${id}&next=%2Fnba`), env});
+    let r = await go('cs_live_a');
+    assert.equal(r.headers.get('Location'), '/nba');
+    assert.match(r.headers.get('Set-Cookie'), /^psl_s=/);
+    assert.equal(JSON.parse(env._kv.get('m:m@x.co')).s, 'trialing');
+    r = await go('cs_live_a');                                   // the same link again: no sign-in, no Stripe call
+    assert.equal(r.headers.get('Location'), '/join?error=link#signin');
+    assert.equal(r.headers.get('Set-Cookie'), null);
+    assert.equal(calls, 1);
+    created = now - WELCOME_MAX_AGE_S - 60;                      // a checkout older than a day
+    r = await go('cs_live_b');
+    assert.equal(r.headers.get('Location'), '/join?error=link#signin');
+    assert.equal(r.headers.get('Set-Cookie'), null);
+    assert.equal((await go('not-a-session')).headers.get('Location'), '/join');
+  } finally { globalThis.fetch = realFetch; }
+});
