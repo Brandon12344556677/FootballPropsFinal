@@ -10,7 +10,7 @@
      saved copy come back (the page then shows "Offline: showing data from ..." from app.js).
      A page with no saved copy gets offline.html.
    - Other images, icons, fonts.css and the manifest: the saved copy at once, refreshed in the background.
-   - Never: POST, other sites (Polymarket, Kalshi, ESPN, GoatCounter, Buttondown...), /team/ and
+   - Never: POST, /api/ (membership: sign-in, checkout, account), other sites (Polymarket, Kalshi, ESPN, GoatCounter, Buttondown...), /team/ and
      anything a /team/ page asks for, a fetch with {cache:'no-store'}, sw.js.
 
    When app.js or app.css gets a new ?v=, change the SHELL line here too (test_sw.py checks it) and
@@ -18,7 +18,7 @@
    Kill switch: set KILL = true and deploy; every browser drops its caches and unregisters the
    worker on its next visit (to retire it for good, also drop the register call in app.js).
    Or open any page with ?nosw (app.js unregisters it for that browser). */
-const VERSION = '20261211a';
+const VERSION = '20261216a';
 const KILL = false;
 const SHELL_CACHE = 'psl-shell-' + VERSION;   // the precached app shell + cache-first assets
 const PAGES_CACHE = 'psl-pages-' + VERSION;   // last good copy of each page and data file
@@ -26,7 +26,7 @@ const TIMEOUT = 4000;                          // ms to wait for the network bef
 const MAX_PAGES = 120;                         // saved pages + data files kept (oldest dropped first)
 const SHELL = [
   '/', '/offline.html',
-  '/app.js?v=20261211a', '/app.css?v=20261203a',
+  '/app.js?v=20261216a', '/app.css?v=20261216a',
   '/fonts.css', '/fonts/inter-latin-wght-normal.woff2', '/fonts/archivo-latin-wght-normal.woff2',
   '/favicon.ico', '/favicon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png',
   '/site.webmanifest',
@@ -64,6 +64,10 @@ self.addEventListener('message', e => {
       .then(() => self.registration.unregister()));
     return;
   }
+  if (m.type === 'clear') {   // signing out (app.js PSMember): drop the saved copies of members-only pages and data
+    e.waitUntil(caches.delete(PAGES_CACHE));
+    return;
+  }
   if (m.type !== 'status' || !e.source || KILL || off) return;
   const when = fromCache.get(m.url);
   fromCache.delete(m.url);
@@ -78,7 +82,7 @@ self.addEventListener('message', e => {
 function handled(u) {
   if (u.origin !== self.location.origin) return null;
   const p = u.pathname;
-  if (p.startsWith('/team/') || p === '/sw.js') return null;
+  if (p.startsWith('/team/') || p.startsWith('/api/') || p === '/sw.js') return null;   // /api/: sign-in, checkout, account
   if (u.searchParams.has('v') || p.startsWith('/fonts/')) return 'cache';
   if (p.endsWith('/') || p.endsWith('.html') || p.endsWith('.json') || !/\.[a-z0-9]+$/i.test(p)) return 'net';
   if (/\.(css|js|png|svg|ico|jpg|jpeg|webp|gif|webmanifest)$/i.test(p)) return 'swr';

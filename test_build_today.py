@@ -103,6 +103,58 @@ class WriteRecent(unittest.TestCase):
         self.assertEqual(out["recentFrom"], "2026-10-09")
 
 
+class WriteParts(unittest.TestCase):
+    """build_today.write_parts: the full picks file in parts small enough for Cloudflare Pages."""
+    def _parts(self, base):
+        import glob, json
+        out = {}
+        for p in glob.glob(base + "_part*.json"):
+            with open(p, encoding="utf-8") as f:
+                out[int(p[len(base) + 5:-5])] = json.load(f)
+        return out
+
+    def test_split_joins_back_in_order_and_cleans_up(self):
+        import os, tempfile
+        rows = [{"src": "live", "res": "hit", "date": f"2026-10-{i % 28 + 1:02d}", "price": i} for i in range(300)]
+        d = dict(doc(rows), gen="2026-12-16T12:00Z", model="v9")
+        tmp = tempfile.mkdtemp()
+        f = os.path.join(tmp, "nba_picks.json")
+        base = f[:-5]
+        n = build_today.write_parts(f, d, max_bytes=3000)
+        self.assertGreater(n, 2)
+        parts = self._parts(base)
+        self.assertEqual(sorted(parts), list(range(1, n + 1)))
+        joined = [r for i in sorted(parts) for r in parts[i]["picks"]]
+        self.assertEqual(joined, d["picks"])                        # every row, in order
+        for i, p in parts.items():
+            self.assertEqual((p["part"], p["parts"], p["cols"], p["model"]), (i, n, COLS, "v9"))
+            self.assertEqual("gen" in p, i == n)                    # only the last part changes every pass
+            self.assertLess(os.path.getsize(f"{base}_part{i}.json"), 3000)
+        # a shorter history next pass deletes the parts it no longer needs
+        m = build_today.write_parts(f, dict(d, picks=d["picks"][:10]), max_bytes=3000)
+        self.assertEqual(m, 1)
+        self.assertEqual(sorted(self._parts(base)), [1])
+
+    def test_unchanged_part_is_not_rewritten(self):
+        import os, tempfile, time
+        rows = [{"src": "live", "res": "hit", "date": "2026-10-01", "price": i} for i in range(200)]
+        tmp = tempfile.mkdtemp()
+        f = os.path.join(tmp, "nhl_picks.json")
+        build_today.write_parts(f, dict(doc(rows), gen="a"), max_bytes=3000)
+        first = os.path.join(tmp, "nhl_picks_part1.json")
+        os.utime(first, (0, 0))
+        build_today.write_parts(f, dict(doc(rows), gen="b"), max_bytes=3000)
+        self.assertEqual(os.path.getmtime(first), 0)                # same rows: left alone
+
+    def test_empty_history_still_writes_part_one(self):
+        import json, os, tempfile
+        tmp = tempfile.mkdtemp()
+        f = os.path.join(tmp, "wnba_picks.json")
+        self.assertEqual(build_today.write_parts(f, dict(doc([]), gen="g")), 1)
+        with open(os.path.join(tmp, "wnba_picks_part1.json"), encoding="utf-8") as fh:
+            self.assertEqual(json.load(fh)["picks"], [])
+
+
 if __name__ == "__main__":
     unittest.main()
 

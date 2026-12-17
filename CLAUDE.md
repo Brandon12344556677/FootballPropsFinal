@@ -37,7 +37,19 @@ README.md has the full feature tour; this file is the working rules.
   2026 season from May 8 (backtest on those prices, Dec 12, 2026: the market beat the model and no rule made money in both halves of the season; the NBA rules are kept until the WNBA has a live record). Kept off every featured feed by `build_today.NOT_FEATURED`, like tennis, but it has player pages (`build_players.NO_PAGES`
   is tennis and soccer only) and is in the home page player search. `kalshi.parse` takes "structured" markets too (most of the
   2026 WNBA season) and records the bid-ask spread (`ks`, cents, on WNBA picks; private rules can filter on it: `smax`).
-- `build_today.py` → `today.json` (home feed), runs `botd.py` → `botd.json` (Pick of the Day; called Bet of the Day before Oct 12, 2026).
+- Membership (since Dec 16, 2026; launch steps in `paywall/SETUP.md`): $9.99/month, 7 days free, Stripe (price in `wrangler.toml`).
+  The site moves to a Cloudflare Worker with static assets (`worker/index.mjs` + `wrangler.toml`, not Pages: Pages' Git builds cap at 500 a month,
+  the bot pushes ~4,300), sent by `paywall/deploy.sh` at the end of each pass (skipped until `CLOUDFLARE_API_TOKEN`/`CLOUDFLARE_ACCOUNT_ID` exist;
+  never fails the pass; `.assetsignore` keeps the code unserved). The Worker runs `functions/_middleware.js` (written as Pages Functions, run
+  unchanged by the Worker), which gates every request with `paywall/gate.mjs`: an **allow-list** of
+  free paths (home, Record, Methodology, guides, legal, join, og/, p/, team/, tiktok/, assets, `botd.json`, `record.json`,
+  `today_free.json`), everything else members only (a new file is paid by default; a free page must never need a paid file:
+  `test_paywall.py`). Non-members asking for `/today.json` get `today_free.json` (`build_today.free_doc`: first 2 picks plus
+  `locked` counts). Sign-in is an emailed one-time link (Resend), then an HMAC-signed cookie `psl_s` re-checked against KV every
+  10 minutes; `functions/api/` has checkout, welcome, stripe-webhook, login, verify, portal, me. `PAYWALL` in `wrangler.toml`
+  switches it on (`post_daily.paywall_on` reads it: the free posts become Pick of the Day plus a join link). The watchdog and
+  site checks pass the gate with `WATCHDOG_TOKEN`. Tests: `node --test paywall/`. No npm packages in `functions/`.
+- `build_today.py` → `today.json` (home feed) and `today_free.json` (its teaser for non-members), each sport's full picks history split into `<base>_part1..N.json` (`write_parts`, 12 MB a part: Cloudflare serves no file over 25 MiB, so the boards' Past tabs load the parts through `PS.loadPicksDoc` and `paywall/cf_build.sh`, run by deploy.sh, leaves the full `*_picks.json` out of the deploy; since Dec 16, 2026), runs `botd.py` → `botd.json` (Pick of the Day; called Bet of the Day before Oct 12, 2026).
 - `build_record.py` → `record.html` + `record.json` (from `record_template.html`; since Nov 17, 2026): the public Record page, every list in
   every sport with units, 30-day figures, weekly units lines, calibration and model-vs-market, the lists that are up first ("What's winning", since Dec 8, 2026), then every list that is down ("What's losing").
   Reuses build_today's calibration/fair_weight and depth.real_price; tennis shown apart as a sport under test. Non-fatal step.
@@ -156,8 +168,8 @@ The bot overwrites these on every pass, so hand edits are lost and cause merge c
 - `nfl.html` ← `template.html`; `nba.html` ← `nba_template.html`; `nhl.html` ← `nhl_template.html`;
   `mlb.html` ← `mlb_template.html`; `wnba.html` ← `wnba_template.html`; `tennis.html` ← `tennis_template.html`; `soccer.html` ← `soccer_template.html`; `record.html` ← `record_template.html`. Edit the template (and the builder), never the output page.
 - `data.json`, `slate.json`, `picks.json`, `weekly.json`, `*_picks.json`, `*_stats.json`,
-  `nba.json`, `wnba.json`, `nhl.json`, `mlb.json`, `tennis.json`, `tennis_results.json`, `soccer.json`, `soccer_results/`, `soccer_players.json`, `record.json`, `today.json`, `botd.json`, `health.json`, `top_cache.json`,
-  `sitemap.xml`, `robots.txt`, `players/`, `games/`, `best/`, `p/`, `team/stats.enc`, `team/edges.enc`, `team/parlays.enc`, `team/parlays_nba.enc`, `team/parlays_nfl.enc`, `team/parlay_potd.enc`, `team/spreads.enc`, `arbs.json`, `team/tpod.enc`, `team/roi4.enc`, `team/model_rules.enc`, `spread_scores.json`, `fast_hist.json`, `*_picks_recent.json`, `search.json`,
+  `nba.json`, `wnba.json`, `nhl.json`, `mlb.json`, `tennis.json`, `tennis_results.json`, `soccer.json`, `soccer_results/`, `soccer_players.json`, `record.json`, `today.json`, `today_free.json`, `botd.json`, `health.json`, `top_cache.json`,
+  `sitemap.xml`, `robots.txt`, `players/`, `games/`, `best/`, `p/`, `team/stats.enc`, `team/edges.enc`, `team/parlays.enc`, `team/parlays_nba.enc`, `team/parlays_nfl.enc`, `team/parlay_potd.enc`, `team/spreads.enc`, `arbs.json`, `team/tpod.enc`, `team/roi4.enc`, `team/model_rules.enc`, `spread_scores.json`, `fast_hist.json`, `*_picks_recent.json`, `picks_part*.json`, `*_picks_part*.json`, `search.json`,
   `tiktok/<day>/` and `tiktok/posted.json` (the TikTok workflow; `tiktok/callback.html` is hand-written),
   `og/*.png`, `og/state.json` and `p/<sport>/*.png` (cards.py; `og/draw.html` is hand-written).
 
@@ -195,6 +207,7 @@ The bot overwrites these on every pass, so hand edits are lost and cause merge c
 ```
 python -m unittest discover -p "test_*.py"   # also writes model_cases.json
 node model_sync.mjs                          # JS model in template.html == Python model
+node --test paywall/                         # the membership gate (functions/, paywall/gate.mjs)
 python -m http.server 8000                   # preview; pages fetch JSON, so don't open as files
 ```
 

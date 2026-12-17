@@ -35,8 +35,8 @@
 <link rel="manifest" href="/site.webmanifest">
 <script data-goatcounter="https://propstreaklive.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="app.css?v=20261203a">
-<script src="app.js?v=20261211a"></script>
+<link rel="stylesheet" href="app.css?v=20261216a">
+<script src="app.js?v=20261216a"></script>
 <script src="/christmas.js?v=20261129a"></script>
 <style>
 :root{
@@ -611,20 +611,24 @@ footer .fine a{color:#8394ab}
   function renderToday(t){
     const sec=document.getElementById('today'), grid=document.getElementById('todaygrid'); if(!sec||!grid) return;
     const picks=((t&&t.picks)||[]).filter(ahead).slice(0,6);
-    const sig=picks.map(p=>[p.sport,p.pid,p.stat,p.line,p.side,p.lk||''].join('|')).join(',');
+    // not a member: today_free.json (build_today.free_doc) has the first picks only; "locked" counts the rest
+    const more=(t&&t.locked&&t.locked.picks)||0;
+    const lockRow=more? `<div class="psl-locked"><b>${more} more pick${more===1?'':'s'} today</b>, plus hot streaks, price moves and live tracking, for members.`+
+      `<br><a class="btn btn-go" href="/join?next=%2F" data-ps-click="join-today">Start your 7-day free trial</a></div>` : '';
+    const sig=picks.map(p=>[p.sport,p.pid,p.stat,p.line,p.side,p.lk||''].join('|')).join(',')+'#'+more;
     if(grid.dataset.sig===sig) return;       // unchanged: don't restart the ring animations
     grid.dataset.sig=sig;
     const all=document.getElementById('todayall'); grid.classList.remove('all');
     if(!picks.length){      // between slates: say so, and keep the links to the games and the boards
       grid.innerHTML='<p class="bs-empty">Nothing on the list right now. Picks leave when their game starts, and new ones post as the next games get prices.</p>';
-      all.hidden=true; document.getElementById('todaylock').innerHTML=''; document.getElementById('todaynote').textContent=''; return; }
+      all.hidden=true; document.getElementById('todaylock').innerHTML=lockRow; document.getElementById('todaynote').textContent=''; return; }
     const anyValue=picks.some(p=>p.kind==='value');
     document.getElementById('today-h').innerHTML= anyValue? 'Today\'s best <i>value</i>.' : 'Today\'s <i>surest</i> bets that pay.';
     grid.innerHTML=picks.map(card).join('');
     // phones show the first 3; "See all" opens the rest
     all.hidden=picks.length<=3; all.textContent=`See all ${picks.length} ↓`;
     all.onclick=()=>{ grid.classList.add('all'); all.hidden=true; };
-    document.getElementById('todaylock').innerHTML=picks.length? PS.lockNote(picks.some(p=>p.lk)) : '';
+    document.getElementById('todaylock').innerHTML=(picks.length? PS.lockNote(picks.some(p=>p.lk)) : '')+lockRow;
     const at=new Date(t.gen); const when=isFinite(at)? at.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) : 'the last update';
     document.getElementById('todaynote').textContent=`Prices as of ${when} — tap a pick for the live price. Picks leave this list when their game starts. Research, not betting advice.`;
   }
@@ -702,8 +706,9 @@ footer .fine a{color:#8394ab}
     const inp=document.getElementById('psq'), list=document.getElementById('psres'); if(!inp||!list) return;
     const LBL={nfl:'NFL', nba:'NBA', wnba:'WNBA', nhl:'NHL', mlb:'MLB', tennis:'Tennis', soccer:'Soccer'};
     const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,'');
-    let rows=null, loading=null, hits=[], active=-1;
-    const load=()=> loading || (loading=fetch('search.json',{cache:'no-cache'}).then(r=>r.ok? r.json() : null)
+    let rows=null, loading=null, hits=[], active=-1, members=false;
+    // search.json is members only (the membership gate answers 401): say so instead of "No player found"
+    const load=()=> loading || (loading=fetch('search.json',{cache:'no-cache'}).then(r=>{ members=r.status===401; return r.ok? r.json() : null; })
       .then(d=>{ rows=(d&&d.players||[]).map(p=>({sport:p[0], id:p[1], name:p[2], team:p[3], pos:p[4], key:norm(p[2])})); })
       .catch(()=>{ rows=[]; }));
     function find(q){
@@ -721,6 +726,7 @@ footer .fine a{color:#8394ab}
       hits=find(q); active=hits.length? 0 : -1;
       list.innerHTML= hits.length? hits.map((r,i)=>`<li role="presentation"><a role="option" id="psr${i}" href="${PS.esc(href(r))}" aria-selected="${i===active}">`+
           `<span>${PS.esc(r.name)}</span><small>${PS.esc([r.team, r.pos, LBL[r.sport]].filter(Boolean).join(' · '))}</small></a></li>`).join('')
+        : members? `<li class="empty">Player search is for members. <a href="/join?next=%2F">Start your 7-day free trial →</a></li>`
         : `<li class="empty">No player found for “${PS.esc(q)}”. Try a last name.</li>`;
       list.hidden=false; inp.setAttribute('aria-expanded','true');
       if(active>=0) inp.setAttribute('aria-activedescendant','psr0'); else inp.removeAttribute('aria-activedescendant');
@@ -744,7 +750,9 @@ footer .fine a{color:#8394ab}
 
   // ARBITRAGE card: how many arbs are live now and how many the last 30 days found (arbs.json); the static text stays if it can't load
   function renderArbCard(){
-    fetch('arbs.json',{cache:'no-cache'}).then(r=>r.ok? r.json() : null).catch(()=>null).then(d=>{
+    // members only behind the gate: visitors keep the card's static text (no request, so no 401 in the console)
+    (window.PSMember? PSMember.ready : Promise.resolve(null)).then(me=> me&&me.paywall&&!me.member? null :
+      fetch('arbs.json',{cache:'no-cache'}).then(r=>r.ok? r.json() : null).catch(()=>null)).then(d=>{
       if(!d) return;
       const now=(d.now||[]).length, month=(d.log||[]).length, n=document.getElementById('arbnow'), line=document.getElementById('arbline');
       n.textContent= now? `${now} live` : 'None live right now';

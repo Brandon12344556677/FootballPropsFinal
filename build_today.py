@@ -13,6 +13,8 @@ and writes a small file the home page can fetch in one request:
                 "streaks", "moves": home page cards (hot streaks; prices moving toward a pick),
                 "moveRate": {"n", "up", "dn"}: how often a listed pick's price moved toward / against it (move_rate)}
                (each pick carries "l10": its last ten game values, for the mini chart)
+  today_free.json  the same for visitors who aren't members (free_doc): the first FREE_PICKS picks, no streaks,
+                   moves, flags or live picks, plus "locked" counts. The membership gate serves it at /today.json.
 
 "picks" holds the best upcoming bets across all four sports at the last recorded
 Polymarket price: Value spots first (ranked by edge over the price), then, if there
@@ -54,6 +56,9 @@ SPORTS = [
 # WNBA (added Dec 11, 2026): Kalshi player props only, under test until it has a record of its own.
 NOT_FEATURED = {"tennis", "wnba"}
 OUT = "today.json"
+FREE_OUT = "today_free.json"   # the teaser for visitors who aren't members (free_doc)
+FREE_PICKS = 2                 # of today's picks, how many the free home page shows
+FREE_DROP = {"fastAll"}        # never in the free file (team dashboard data)
 SEARCH_OUT = "search.json"   # the home page player search: [sport, id, name, team, pos] per player
 MAX_PICKS = 12          # the page shows up to 6; spares cover games that start before the next build
 SAFE_MAX_PRICE = 0.85   # "still pays": at least ~1.18x
@@ -524,6 +529,51 @@ def write_recent(picks_file, picks_doc, today, days=RECENT_DAYS):
     return path, len(rows)
 
 
+PART_BYTES = 12_000_000   # Cloudflare Pages serves no file over 25 MiB; a part stays near half that
+
+
+def write_parts(picks_file, picks_doc, max_bytes=PART_BYTES):
+    """The full picks history for the Past tab as <base>_part1..N.json, each under `max_bytes`
+    of rows (Cloudflare Pages refuses any file over 25 MiB; nba_picks.json passed 40 MB in Dec 2026).
+    Every part carries the doc's other keys plus `part` and `parts`, except `gen`, which only the last
+    one carries, so a part whose rows didn't change is rewritten byte for byte and git sees no change.
+    PS.loadPicksDoc (app.js) joins them. Parts left over from a longer split are deleted.
+    The full file stays the builders' own record; paywall/cf_build.sh leaves it out of the deploy."""
+    rows = picks_doc["picks"]
+    meta = {k: v for k, v in picks_doc.items() if k not in ("picks", "gen")}
+    meta_bytes = len(json.dumps(meta, separators=(",", ":"), ensure_ascii=False).encode("utf-8")) + 200
+    chunks, cur, size = [], [], meta_bytes
+    for r in rows:
+        b = len(json.dumps(r, separators=(",", ":"), ensure_ascii=False).encode("utf-8")) + 1
+        if cur and size + b > max_bytes:
+            chunks.append(cur)
+            cur, size = [], meta_bytes
+        cur.append(r)
+        size += b
+    chunks.append(cur)
+    base = picks_file[:-len(".json")]
+    n = len(chunks)
+    for i, chunk in enumerate(chunks, 1):
+        doc = dict(meta, part=i, parts=n, picks=chunk)
+        if i == n and "gen" in picks_doc:
+            doc["gen"] = picks_doc["gen"]
+        text = json.dumps(doc, separators=(",", ":"), ensure_ascii=False)
+        path = f"{base}_part{i}.json"
+        try:
+            with open(path, encoding="utf-8") as f:
+                if f.read() == text:
+                    continue
+        except OSError:
+            pass
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+    i = n + 1
+    while os.path.exists(f"{base}_part{i}.json"):
+        os.remove(f"{base}_part{i}.json")
+        i += 1
+    return n
+
+
 def fair_weight(docs):
     """How much to trust the model against the market: the weight w in
         fair chance = w * model + (1 - w) * Polymarket price
@@ -582,6 +632,21 @@ def best(cands):
     return out[:MAX_PICKS]
 
 
+def free_doc(doc):
+    """today_free.json: what a visitor who isn't a member gets in place of today.json (the membership gate,
+    functions/_middleware.js, serves it at /today.json). The record, calibration and trust numbers stay whole, as
+    the Record page shows them anyway; of today's picks only the first FREE_PICKS, and no streaks, price moves,
+    news flags or live tracker. "locked" counts what members see, for the home page's "N more picks" row."""
+    picks = doc.get("picks") or []
+    out = {k: v for k, v in doc.items() if k not in FREE_DROP}
+    out["picks"] = picks[:FREE_PICKS]
+    out["locked"] = {"picks": max(0, len(picks) - FREE_PICKS), "streaks": len(doc.get("streaks") or []),
+                     "moves": len(doc.get("moves") or []), "live": len(doc.get("live") or [])}
+    for k in ("streaks", "moves", "live", "fast", "flags"):
+        out[k] = []
+    return out
+
+
 def main():
     now = datetime.datetime.now(datetime.timezone.utc)
     rec, cands, n_graded, since, docs, last, search, live = {}, [], 0, None, [], {}, [], []
@@ -608,6 +673,10 @@ def main():
             lr = last_results(sport, picks_doc, today_et)
             if lr:
                 last[sport] = lr
+            try:
+                print(f"  {picks_file}: {write_parts(picks_file, picks_doc)} part(s)")
+            except Exception as e:
+                print(f"  {sport} picks parts: skipped ({e})")
             if sport != "nfl":   # the NFL board computes its picks live and loads picks.json only for Past
                 try:
                     path, n = write_recent(picks_file, picks_doc, today_et)
@@ -646,6 +715,8 @@ def main():
            "flags": news_flags(feat), "promo": promo_day(docs, today_et), "live": live}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(doc, f, separators=(",", ":"), ensure_ascii=False)
+    with open(FREE_OUT, "w", encoding="utf-8") as f:
+        json.dump(free_doc(doc), f, separators=(",", ":"), ensure_ascii=False)
     if search:
         with open(SEARCH_OUT, "w", encoding="utf-8") as f:
             json.dump({"gen": doc["gen"], "cols": ["sport", "id", "name", "team", "pos"],

@@ -864,12 +864,28 @@ html[data-view="simple"] .app .pickcard .board{display:none}
 }
 @media(prefers-reduced-motion:reduce){.psstar,.psl-row,.pss-add,.psf .psf-c{transition:none!important;transform:none!important}}
 
+/* ---------- membership (app.js PSMember): Join / Account / Sign out in the header, a lock on members-only links ---------- */
+.psl-acct{display:flex;align-items:center;gap:10px;margin-left:auto;flex:none;font-size:var(--ps-fs-sm)}
+.psl-acct a,.psl-acct button{color:var(--ps-soft);text-decoration:none;background:none;border:0;font:600 var(--ps-fs-sm)/1.2 var(--ps-body);cursor:pointer;padding:6px 2px}
+.psl-acct a:hover,.psl-acct button:hover{color:var(--ps-text)}
+.psl-acct form{margin:0}
+.psl-acct .psl-join{background:var(--ps-green);color:var(--ps-green-ink);border-radius:var(--ps-r-pill);padding:7px 12px;font-weight:800}
+.psl-acct .psl-join:hover{color:var(--ps-green-ink);filter:brightness(1.08)}
+html.psl-free .sportnav a:not([href*="record"])::after,html.psl-free a.psl-paid::after{content:" \1F512";font-size:.85em;opacity:.75}
+/* the home page's locked teaser rows (index.html) */
+.psl-locked{position:relative;border:1px dashed rgba(var(--ps-green-rgb),.45);border-radius:var(--ps-r-lg);padding:16px;text-align:center;
+  background:rgba(var(--ps-green-rgb),.06);color:var(--ps-soft);margin-top:12px}
+.psl-locked b{color:var(--ps-text)}
+.psl-locked .btn{margin-top:10px}
+@media (max-width:560px){.psl-acct{gap:6px}.psl-acct a:not(.psl-join){display:none}}
+
 /* ---------- touch screens: every control at least --ps-tap (44px) to hit ----------
    Standalone controls grow to 44px; small ones inside cards and sentences keep their look and get an
    invisible 44px hit area instead (::before, which none of them draws with). Links inside text are left alone. */
 @media (pointer:coarse){
   .app .tab,.app .sortpill,.app .btn,.sportnav a,.psview button,.apptop .brand,.socialbar .sociallink,
-  .app select,.app .pkfilters select,.psf .psf-c,.app .refbanner,.valrules summary,.pslcookie button{min-height:var(--ps-tap)}
+  .app select,.app .pkfilters select,.psf .psf-c,.app .refbanner,.valrules summary,.pslcookie button,.psl-acct a,.psl-acct button{min-height:var(--ps-tap)}
+  .psl-acct a,.psl-acct button{display:inline-flex;align-items:center}
   .app .tab,.app .sortpill,.sportnav a,.psview button{display:inline-flex;align-items:center;justify-content:center}
   .edgeload,.qhelp,.tg-x,.psnew-x,.psstar,.pslegend summary,.tr-how{position:relative}
   .edgeload::before,.qhelp::before,.tg-x::before,.psnew-x::before,.psstar::before,.pslegend summary::before,.tr-how::before{
