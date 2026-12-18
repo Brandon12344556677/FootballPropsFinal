@@ -72,7 +72,7 @@
       caps(ctx, chip, W - PAD - w / 2, 73, 20, C.green, 'center');
     }
     ctx.fillStyle = C.line; ctx.fillRect(PAD, H - 92, W - 2 * PAD, 2);
-    text(ctx, foot || 'Free research · every pick graded in public · 18+, not betting advice', PAD, H - 44, 500, 22, C.muted);
+    text(ctx, foot || 'Player-prop research · every pick graded in public · 18+, not betting advice', PAD, H - 44, 500, 22, C.muted);
     text(ctx, 'propstreaklab.com', W - PAD, H - 44, 800, 26, C.green, BODY, 'right');
   }
   // A row of stat tiles: [[label, value, color, note]].
@@ -208,7 +208,7 @@
     // The site itself (players, games, guides): what it is and how big the record is.
     site(ctx, d) {
       frame(ctx, 'NFL · NBA · NHL · MLB');
-      text(ctx, 'Free player-prop research', PAD, 214, 800, 72, C.text, DISPLAY);
+      text(ctx, 'Player-prop research', PAD, 214, 800, 72, C.text, DISPLAY);
       const [s, ss] = fit(ctx, 'The model’s chance next to the Polymarket and Kalshi price, for every prop.', 500, 30, 22, W - 2 * PAD);
       text(ctx, s, PAD, 270, 500, ss, C.soft);
       tiles(ctx, d.tiles.map(t => [t[0], t[1], t[2] === 'up' ? C.green : t[2] === 'dn' ? C.red : C.text, t[3]]), 330, 156);
