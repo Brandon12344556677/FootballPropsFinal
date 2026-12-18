@@ -81,7 +81,7 @@ TOKEN_BRANCH, TOKEN_PATH = "team-data", "tiktok_token.enc"
 # Copy rules for every caption, checked by test_tiktok_post.py (player names aside: Drew Lock is fine)
 BANNED = re.compile(r"\b(bet|bets|betting|lock|locks|polymarket|kalshi)\b", re.I)
 TAGS = {"nfl": "#NFL #NFLProps", "nba": "#NBA #NBAProps", "nhl": "#NHL #NHLProps", "mlb": "#MLB #MLBProps"}
-FOOT = "Free research, link in bio. Model chance, not a guarantee. 18+."
+FOOT = "Full research, link in bio. Model chance, not a guarantee. 18+."
 
 
 def load(path, default=None):

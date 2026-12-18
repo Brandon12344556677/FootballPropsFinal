@@ -1,7 +1,7 @@
 {
   "name": "Prop Streak Lab",
   "short_name": "Prop Streak Lab",
-  "description": "Free NFL, NBA, NHL & MLB player-prop analytics.",
+  "description": "NFL, NBA, NHL & MLB player-prop analytics.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
