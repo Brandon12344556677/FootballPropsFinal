@@ -77,7 +77,7 @@
   }
 
   // ---------- the four live ads: each draws its body from y and returns where it ended ----------
-  const CTA_LINE = "It's free, no account needed. Tap the link.";
+  const CTA_LINE = "Every pick graded in public. Tap the link.";
   const ADS = {
     proof: {
       title: 'Calibration (proof)',
@@ -116,8 +116,8 @@
       },
       copy(){
         const b = T.calib.find(r => r.lo === 70) || T.calib[0], n = T.calib.reduce((a, r) => a + r.n, 0);
-        return {primary: `When our model says ${pc(b.said)}%, it hits ${pc(b.hit)}%. ${fmt(n)} player props, every one recorded before the game and graded after, misses included. Free research for NFL, NBA, NHL and MLB.`,
-          headline: 'Player prop research, graded in public', description: 'Free · No account needed'};
+        return {primary: `When our model says ${pc(b.said)}%, it hits ${pc(b.hit)}%. ${fmt(n)} player props, every one recorded before the game and graded after, misses included. Research for NFL, NBA, NHL and MLB.`,
+          headline: 'Player prop research, graded in public', description: 'Every pick graded in public'};
       }
     },
     record: {
@@ -151,8 +151,8 @@
       },
       copy(s){
         const t = T.record[s].T;
-        return {primary: `${pc(t.hit/t.n)}% of our top ${NAME[s]} player props have hit this season (${fmt(t.hit)} of ${fmt(t.n)}). Every pick is recorded before the game and graded after. See the whole record free.`,
-          headline: `${NAME[s]} props, graded in public`, description: 'Free · No account needed'};
+        return {primary: `${pc(t.hit/t.n)}% of our top ${NAME[s]} player props have hit this season (${fmt(t.hit)} of ${fmt(t.n)}). Every pick is recorded before the game and graded after. See the whole record.`,
+          headline: `${NAME[s]} props, graded in public`, description: 'Every pick graded in public'};
       }
     },
     gap: {
@@ -193,8 +193,8 @@
           middle: `The model gives ${p.side} ${p.line} ${p.statText.toLowerCase()} ${an(pc(p.prob))} ${pc(p.prob)}% chance. The market says ${pc(p.price)}%. See the math and the last 10 games.`, cta: CTA_LINE};
       },
       copy(p){
-        return {primary: `Our model gives ${p.player} ${an(pc(p.prob))} ${pc(p.prob)}% chance of going ${p.side} ${p.line} ${p.statText.toLowerCase()}. The market says ${pc(p.price)}%. See the math, the matchup and the last 10 games, free.`,
-          headline: 'See where the model disagrees', description: 'Free player prop research'};
+        return {primary: `Our model gives ${p.player} ${an(pc(p.prob))} ${pc(p.prob)}% chance of going ${p.side} ${p.line} ${p.statText.toLowerCase()}. The market says ${pc(p.price)}%. See the math, the matchup and the last 10 games.`,
+          headline: 'See where the model disagrees', description: 'Player prop research'};
       }
     },
     streak: {
@@ -224,8 +224,8 @@
           middle: `Will it be ${s.streak+1}? Our model gives it ${an(pc(s.prob))} ${pc(s.prob)}% chance to keep going, and every call is graded in public.`, cta: CTA_LINE};
       },
       copy(s){
-        return {primary: `${s.player}: ${s.streak} straight games ${s.side} ${s.line} ${s.statText.toLowerCase()}. Our model gives it ${an(pc(s.prob))} ${pc(s.prob)}% chance to keep going. Free player prop research for NFL, NBA, NHL and MLB.`,
-          headline: 'Will the streak keep going?', description: 'Free player prop research'};
+        return {primary: `${s.player}: ${s.streak} straight games ${s.side} ${s.line} ${s.statText.toLowerCase()}. Our model gives it ${an(pc(s.prob))} ${pc(s.prob)}% chance to keep going. Player prop research for NFL, NBA, NHL and MLB.`,
+          headline: 'Will the streak keep going?', description: 'Player prop research'};
       }
     }
   };
@@ -268,7 +268,7 @@
     rich(g, [['research, ', C.fg]], 80, y+92, 92);
     rich(g, [['graded in ', C.fg], ['public.', C.green]], 80, y+184, 92);
     lede(g, 'NFL, NBA, NHL & MLB. Every pick recorded before the game and graded after.', 80, y+262, W-160);
-    setFont(g, 700, 26, LBL, 3.5); pill(g, 'Free · No account needed', 80 + g.measureText('FREE · NO ACCOUNT NEEDED').width + 68, y+400);   // left-aligned
+    setFont(g, 700, 26, LBL, 3.5); pill(g, 'Graded in public', 80 + g.measureText('GRADED IN PUBLIC').width + 68, y+400);   // left-aligned
     footer(g, W, H - 220, cta || ad.cta, ad.fine(arg));
   }
   function copyFor(k, ad, arg, video){

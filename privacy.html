@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy Policy — Prop Streak Lab</title>
-<meta name="description" content="How Prop Streak Lab handles your data: no accounts, no ad tracking, cookieless analytics, and the few places information is processed.">
+<meta name="description" content="How Prop Streak Lab handles your data: no visitor accounts, no ad tracking, cookieless analytics, and the few places information is processed.">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
@@ -46,9 +46,9 @@ footer a:hover{color:#dfe6ef}
   </div>
 
   <h1>Privacy Policy</h1>
-  <p class="eff">Effective 22 September 2026 · Last updated 11 December 2026</p>
+  <p class="eff">Effective 22 September 2026 · Last updated 16 December 2026</p>
 
-  <p class="lead"><b>The short version:</b> Prop Streak Lab has no accounts or logins and doesn't sell your data. We count visits with GoatCounter, a cookieless analytics tool that doesn't identify you. If you sign up for the daily email, Buttondown stores your address to send it. Our ad landing page can use Google Ads measurement, but only if you accept it there. If you arrive through an affiliate's link, we record that code so we can pay them. Everything else the site remembers, like your watchlist and settings, stays in your own browser.</p>
+  <p class="lead"><b>The short version:</b> Prop Streak Lab has no accounts for visitors and doesn't sell your data; members sign in with an emailed link, and Stripe handles their payments. We count visits with GoatCounter, a cookieless analytics tool that doesn't identify you. If you sign up for the daily email, Buttondown stores your address to send it. Our ad landing page can use Google Ads measurement, but only if you accept it there. If you arrive through an affiliate's link, we record that code so we can pay them. Everything else the site remembers, like your watchlist and settings, stays in your own browser.</p>
 
   <h2>Who we are</h2>
   <p>Prop Streak Lab (<a href="https://propstreaklab.com">propstreaklab.com</a>) is an independent sports-data project operated by Prop Streak Lab LLC, a Maryland limited liability company. You can reach us at <a href="mailto:info@propstreaklab.com">info@propstreaklab.com</a>. This policy explains what happens to information when you use the site.</p>
@@ -56,6 +56,8 @@ footer a:hover{color:#dfe6ef}
   <h2>Information you give us</h2>
   <p><b>The daily picks email.</b> If you sign up on the home page, we receive your email address. It's stored by our email service, <a href="https://buttondown.com/legal/privacy" rel="noopener" target="_blank">Buttondown</a>, and used only to send you the daily picks email (and a link to confirm your sign-up). We don't sell or share it. Every email has an unsubscribe link; unsubscribing, or emailing us, removes you from the list. (We paused the email from 1 to 11 December 2026; if you signed up before the pause, you're still on the list and can unsubscribe from any email.)</p>
   <p>Apart from that email sign-up, the site has no data-collecting forms. The other exception is the <b>“Suggest a feature”</b> box. When you use it, the site opens <em>your own email app</em> with a draft addressed to us — nothing is sent automatically. If you choose to send that email, we receive your email address and your message, and we keep it only as long as needed to read and respond. The player search, line inputs, parlay builder and other controls run entirely in your browser and are never transmitted to us.</p>
+
+  <p><b>Membership.</b> If you become a member, our payment processor <a href="https://stripe.com/privacy" rel="noopener" target="_blank">Stripe</a> collects your email address, name and card details at checkout. We never see or store your full card number; we receive your email address, the state of your membership (trial, active, cancelled) and Stripe's customer number, and we keep them on Cloudflare (below) to let you in, for as long as you are a member and for up to 7 years afterwards for tax and accounting records. When you ask for a sign-in link, we send it to that email address through our email-sending service, <a href="https://resend.com/legal/privacy-policy" rel="noopener" target="_blank">Resend</a>. Signing in sets one cookie, described in our <a href="cookies.html">Cookies Policy</a>. To close your membership and have your details deleted (except what the law makes us keep), cancel from Account and email us.</p>
 
   <h2>The bet-slip screenshot tool</h2>
   <p>If you drop or paste a screenshot into the bet-slip reader, the image is processed <b>locally in your browser</b> (using an on-device text-recognition library). The image is never uploaded to us or to anyone else, and we never see it.</p>
@@ -69,7 +71,7 @@ footer a:hover{color:#dfe6ef}
   <h2>Third-party services that may see your IP address</h2>
   <p>Because parts of the site load content directly in your browser, a few third parties may receive your IP address (as any website visit involves). We don't control their processing; each has its own policy. (The site's fonts are self-hosted, so no external font provider is contacted.)</p>
   <ul>
-    <li><b>GitHub Pages</b> hosts the site and may process standard server-log data (IP, browser) as our host. See <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener" target="_blank">GitHub's privacy statement</a>.</li>
+    <li><b>Cloudflare</b> (since the membership; before that, <b>GitHub Pages</b>) hosts the site and may process standard server-log data (IP, browser) as our host. It also runs the check that lets members into members-only pages and stores members' email addresses and membership state for it. See <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener" target="_blank">Cloudflare's privacy policy</a> and <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener" target="_blank">GitHub's privacy statement</a>.</li>
     <li><b>jsDelivr (CDN)</b> is used only if you open the bet-slip screenshot reader, to load the on-device text-recognition library.</li>
     <li><b>Polymarket</b> — live prices shown on the site are fetched from Polymarket in your browser, so your IP is visible to Polymarket. See <a href="https://polymarket.com/privacy-policy" rel="noopener" target="_blank">Polymarket's policy</a>.</li>
     <li><b>Cloudflare (for Kalshi prices)</b> — while the Arbitrage page is open, it re-reads Kalshi's public order books every 20 seconds through a small relay we run on Cloudflare Workers (Kalshi doesn't let other sites' pages read them directly), so your IP is visible to Cloudflare, which fetches the order book from Kalshi itself. The relay only passes on public prices and keeps no record of who asked. See <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener" target="_blank">Cloudflare's privacy policy</a>.</li>

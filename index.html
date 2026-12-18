@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>document.documentElement.classList.add('js')</script>
-<title>Prop Streak Lab — Free NFL, NBA, NHL &amp; MLB Player Prop Analytics</title>
-<meta name="description" content="See how often any NFL, NBA, NHL or MLB player clears a prop, get a calibrated probability for any line, compare it to the market, and check how every past pick was graded. 100% free — no signup.">
+<title>Prop Streak Lab — NFL, NBA, NHL &amp; MLB Player Prop Analytics</title>
+<meta name="description" content="See how often any NFL, NBA, NHL or MLB player clears a prop, get a calibrated probability for any line, compare it to the market, and check how every past pick was graded.">
 <link rel="canonical" href="https://propstreaklab.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://propstreaklab.com/">
-<meta property="og:title" content="Prop Streak Lab — Free player-prop analytics">
-<meta property="og:description" content="Real game logs, a calibrated chance for any line, priced against the market, and every pick graded in public. NFL · NBA · NHL · MLB. Free.">
+<meta property="og:title" content="Prop Streak Lab — Player-prop analytics">
+<meta property="og:description" content="Real game logs, a calibrated chance for any line, priced against the market, and every pick graded in public. NFL · NBA · NHL · MLB.">
 <meta property="og:site_name" content="Prop Streak Lab">
 <meta property="og:image" content="https://propstreaklab.com/og/home.png">
 <meta property="og:image:width" content="1200">
@@ -35,8 +35,8 @@
 <link rel="manifest" href="/site.webmanifest">
 <script data-goatcounter="https://propstreaklive.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="app.css?v=20261216a">
-<script src="app.js?v=20261216a"></script>
+<link rel="stylesheet" href="app.css?v=20261218a">
+<script src="app.js?v=20261218a"></script>
 <script src="/christmas.js?v=20261129a"></script>
 <style>
 :root{
@@ -376,7 +376,7 @@ footer .fine a{color:#8394ab}
   <section class="pickbar" aria-labelledby="pickbar-h">
     <div class="wrap">
       <h1 id="pickbar-h">Today's best player props, <i>graded in public</i>.</h1>
-      <p class="lede">A model checks every player's game log against the market price for the NFL, NBA, NHL, MLB and soccer. Free, no account. <span class="pickbar-more"><a href="guides/">New to props? Start here →</a></span></p>
+      <p class="lede">A model checks every player's game log against the market price for the NFL, NBA, NHL, MLB and soccer. <span class="pickbar-more"><a href="guides/">New to props? Start here →</a></span></p>
       <div id="pstrust" class="pstrust" hidden></div>
       <div class="social top" aria-label="Follow us">
       <a href="https://www.instagram.com/propstreaklab" target="_blank" rel="noopener">📸 Instagram</a>
@@ -391,7 +391,7 @@ footer .fine a{color:#8394ab}
     <div class="wrap">
       <div class="emailbox">
         <div class="emailcopy">
-          <p class="kicker">Free daily email</p>
+          <p class="kicker">Daily picks email</p>
           <h2 id="email-h">Today's best picks, <i>in your inbox</i></h2>
         </div>
         <form class="emailform" id="emailform" method="post" target="_blank" rel="noopener">
@@ -540,14 +540,14 @@ footer .fine a{color:#8394ab}
     </div>
   </section>
 
-  <!-- WHY TRUST IT: what the site does, how it's graded, why it's free, who built it -->
+  <!-- WHY TRUST IT: what the site does, how it's graded, what it is, who built it -->
   <section id="why" aria-labelledby="why-h">
     <div class="wrap">
       <h2 id="why-h">Why trust it</h2>
       <ul class="whylist">
         <li><b>Graded in public.</b> Every pick is recorded before the game and graded from the official box score, wins and losses. <a href="methodology.html">How the model works →</a></li>
         <li><b>Real data.</b> Each player's game log, adjusted for the matchup and checked against live Polymarket and Kalshi prices.</li>
-        <li><b>Free.</b> No subscription, no account.</li>
+        <li><b>Updated all day.</b> Prices and picks refresh about every 10 minutes, and every pick locks 30 minutes before the start.</li>
       </ul>
     </div>
   </section>
@@ -559,7 +559,7 @@ footer .fine a{color:#8394ab}
       <a class="brand" href="./"><svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f2038"/><path d="M32,6 Q32,32 54,32 Q32,32 32,58 Q32,32 10,32 Q32,32 32,6 Z" fill="#22d07f"/></svg><b>Prop <i>Streak</i> Lab</b></a>
       <nav aria-label="Footer">
         <a href="./nfl.html">NFL</a><a href="./nba.html">NBA</a><a href="./wnba.html">WNBA</a><a href="./nhl.html">NHL</a><a href="./mlb.html">MLB</a><a href="./tennis.html">Tennis</a><a href="./soccer.html">Soccer</a>
-        <a href="players/">Players</a><a href="record.html">The record</a><a href="arbitrage.html">Arbitrage</a><a href="methodology.html">How the model works</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="cookies.html">Cookies Policy</a><a href="games/">Games</a><a href="best/">Best props</a><a href="#email">Free daily email</a><a href="guides/">Guides</a>
+        <a href="players/">Players</a><a href="record.html">The record</a><a href="arbitrage.html">Arbitrage</a><a href="methodology.html">How the model works</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms &amp; Conditions</a><a href="cookies.html">Cookies Policy</a><a href="games/">Games</a><a href="best/">Best props</a><a href="#email">Daily picks email</a><a href="guides/">Guides</a>
         <a href="mailto:info@propstreaklab.com">Contact</a>
       </nav>
     </div>
@@ -769,7 +769,7 @@ footer .fine a{color:#8394ab}
   (function(){
     const sec=document.getElementById('email'), f=document.getElementById('emailform'); if(!sec || !NEWSLETTER) return;
     f.action=`https://buttondown.com/api/emails/embed-subscribe/${encodeURIComponent(NEWSLETTER)}`;
-    const cameByLink=location.hash==='#email';   // arrived from a "Free daily email" link on another page
+    const cameByLink=location.hash==='#email';   // arrived from a "Daily picks email" link on another page
     f.addEventListener('submit', ()=>{ const from=cameByLink? 'link' : location.hash==='#email'? 'home-link' : 'home';
       const gc=window.goatcounter; if(gc && gc.count) gc.count({path:'click/email-list/'+from, title:'Joined the email list ('+from+')', event:true});
       setTimeout(()=>{ f.querySelector('.emailfine').textContent='Check your inbox for a confirmation link.'; }, 300); });

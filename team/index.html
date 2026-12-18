@@ -1230,7 +1230,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     const asOf = new Date(snap.generated_at).toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'});
     const lines = [`Prop Streak Lab (propstreaklab.com): audience, ${RANGE_NAME[range]}, as of ${asOf}`]
       .concat(sponsorFacts().filter(f => f[3]).map(f => '• ' + f[3]))
-      .concat(['Free player-prop research with every pick graded in public.']);
+      .concat(['Player-prop research with every pick graded in public.']);
     const text = lines.join('\n'), box = $('spText');
     box.value = text;
     const ok = await copyText(text);
@@ -1784,7 +1784,7 @@ details.plpast>summary:focus-visible{outline:2px solid var(--accent);outline-off
     });
     g.fillStyle='#dfe6ef'; g.font='600 40px Inter, sans-serif'; g.fillText('Every pick recorded before the game.', 96, H-250);
     g.fillStyle='#22d07f'; g.font='800 58px Archivo, Inter, sans-serif'; g.fillText('propstreaklab.com', 96, H-160);
-    g.fillStyle='#9fb0c6'; g.font='600 32px Inter, sans-serif'; g.fillText('Free · NFL · NBA · NHL · MLB · Research, not betting advice', 96, H-96);
+    g.fillStyle='#9fb0c6'; g.font='600 32px Inter, sans-serif'; g.fillText('NFL · NBA · NHL · MLB · Research, not betting advice', 96, H-96);
     imgBlob=await new Promise(res=>c.toBlob(res,'image/png'));
     $('imgPrev').src=URL.createObjectURL(imgBlob); $('imgPrev').hidden=false; $('imgSave').hidden=false;
     $('imgMsg').textContent='Ready. On a phone, Save or share opens the share sheet (Snapchat, Instagram, Photos).';

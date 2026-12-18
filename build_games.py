@@ -144,7 +144,7 @@ def game_page(sport, g, built):
     values = sorted((c for c in g["props"] if c["cls"] in ("value", "t25")), key=lambda c: (VERDICT_RANK[c["cls"]], -(c["edge"] or 0), -c["prob"]))
     title = f"{away} @ {home} player props, {g['start'].astimezone(ET).strftime('%b')} {g['start'].astimezone(ET).day} | {name} | Prop Streak Lab"
     desc = (f"{away} @ {home} ({name}, {when(g['start'], g.get('timed', True))}): {n} player props with the model's chance, the market price"
-            f"{f', {len(values)} on the Value and Top 25 lists' if values else ''}. Free, updated every 10 minutes.")
+            f"{f', {len(values)} on the Value and Top 25 lists' if values else ''}. Updated every 10 minutes.")
     h = P.HEAD.format(title=P.esc(title), desc=P.esc(desc), url=url, og_title=P.esc(f"{away} @ {home} player props"),
                       site=SITE, css=P.CSS + GAME_CSS, crumbs=f'<a href="/{OUT}/">Games</a> · {name}').replace('content="profile"', 'content="website"').replace("/og/site.png", f"/og/{sport}.png").replace('</head>', GC_TAG + '</head>', 1)
     h += f"  <h1>{P.esc(away)} @ {P.esc(home)} player props</h1>\n"
@@ -170,7 +170,7 @@ def game_page(sport, g, built):
 
 def index_page(listing, built):
     h = P.HEAD.format(title="Upcoming games: player props by game | Prop Streak Lab",
-                      desc="Every upcoming NFL, NBA, NHL and MLB game with its player props, the model's chance and the market price. Free.",
+                      desc="Every upcoming NFL, NBA, NHL and MLB game with its player props, the model's chance and the market price.",
                       url=f"{SITE}/{OUT}/", og_title="Player props by game", site=SITE, css=P.CSS,
                       crumbs="Games").replace('content="profile"', 'content="website"').replace('</head>', GC_TAG + '</head>', 1)
     h += "  <h1>Player props by game</h1>\n"
@@ -210,7 +210,7 @@ def best_page(sport, rows, built, today):
     tops = [r for r in rows if r[0]["cls"] == "t25"]
     title = f"Best {name} player props today ({day}) | Prop Streak Lab"
     desc = (f"Today's best {name} player props: {len(values)} value spot{'' if len(values) == 1 else 's'} and the surest props on the "
-            f"slate, with the model's chance and the market price. Free, updated every 10 minutes.")
+            f"slate, with the model's chance and the market price. Updated every 10 minutes.")
     h = P.HEAD.format(title=P.esc(title), desc=P.esc(desc), url=url, og_title=P.esc(f"Best {name} player props today"),
                       site=SITE, css=P.CSS + GAME_CSS, crumbs=f'<a href="/{BEST}/">Best props</a> · {name}').replace('content="profile"', 'content="website"').replace("/og/site.png", f"/og/{sport}.png").replace('</head>', GC_TAG + '</head>', 1)
     h += f"  <h1>Best {name} player props today</h1>\n"
@@ -278,7 +278,7 @@ def share_page(sport, c, g):
     title = f"{c['player']} {c['side']} {float(c['line']):g} {c['statText']}"
     price = "" if c["price"] is None else f" · {round(c['price'] * 100)}¢ at the market"
     desc = (f"Model: {round(c['prob'] * 100)}% chance{price} · {g['away']} @ {g['home']}, {when(g['start'], g.get('timed', True))}. "
-            f"The game log and the full breakdown, free on Prop Streak Lab.")
+            f"The game log and the full breakdown on Prop Streak Lab.")
     e, t, d = P.esc, P.esc(title), P.esc(desc)
     return ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"

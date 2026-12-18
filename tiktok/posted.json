@@ -1,52 +1,37 @@
 {
- "date": "2026-12-16",
+ "date": "2026-12-18",
  "drafts": {
   "c": {
    "caption": {
     "title": "Pick of the Day + today's best props",
-    "description": "Pick of the Day: Devin Booker under 5.5 Rebounds (91% model chance). Swipe for today's best NBA, NHL props → Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #NHL #NHLProps #PlayerProps"
+    "description": "Pick of the Day: Jalen Brunson under 5.5 Rebounds (92% model chance). Swipe for today's best NBA, NHL props → Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #NHL #NHLProps #PlayerProps"
    },
-   "ok": true,
-   "id": "p_inbox_url~v2.7720037565386000398"
+   "ok": false,
+   "error": "the carousel images never showed up on the site"
   },
   "v1": {
-   "sport": "nhl",
-   "angle": "gap",
-   "caption": "2 NHL player props where our model and the market disagree today 👀 Biggest gap: Cale Makar under 0.5 Assists, model 60% vs. market 44%. Free research, link in bio. Model chance, not a guarantee. 18+. #NHL #NHLProps #PlayerProps #SportsAnalytics",
+   "sport": "nba",
+   "angle": "record",
+   "caption": "Do our NBA picks actually hit? Top 25: 2,559 of 2,834 this season (90%), every pick recorded before the game and graded after ✅ Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
    "ok": true,
-   "id": "v_inbox_file~v2.7720037565386246158"
+   "id": "v_inbox_file~v2.7720739518848206862"
   },
   "v2": {
-   "sport": "nba",
-   "angle": "streak",
-   "caption": "3 NBA hit streaks on the line today 🔥 Longest: Jaren Jackson Jr., 10 straight games over 1.5 rebounds. Will it keep going? Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
+   "sport": "nhl",
+   "angle": "gap",
+   "caption": "2 NHL player props where our model and the market disagree today 👀 Biggest gap: Stian Solberg over 0.5 Points, model 54% vs. market 35%. Free research, link in bio. Model chance, not a guarantee. 18+. #NHL #NHLProps #PlayerProps #SportsAnalytics",
    "ok": true,
-   "id": "v_inbox_file~v2.7720037636479551502"
+   "id": "v_inbox_file~v2.7720739650075461646"
   },
   "v3": {
-   "sport": "nhl",
-   "angle": "record",
-   "caption": "Do our NHL picks actually hit? Top 25: 3,013 of 3,221 this season (94%), every pick recorded before the game and graded after ✅ Free research, link in bio. Model chance, not a guarantee. 18+. #NHL #NHLProps #PlayerProps #SportsAnalytics",
+   "sport": "nba",
+   "angle": "streak",
+   "caption": "3 NBA hit streaks on the line today 🔥 Longest: Karl-Anthony Towns, 10 straight games over 9.5 rebounds. Will it keep going? Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
    "ok": true,
-   "id": "v_inbox_file~v2.7720037677294192670"
+   "id": "v_inbox_file~v2.7720739652008953869"
   }
  },
  "history": [
-  {
-   "date": "2026-12-03",
-   "sport": "nfl",
-   "angle": "gap"
-  },
-  {
-   "date": "2026-12-03",
-   "sport": "nhl",
-   "angle": "record"
-  },
-  {
-   "date": "2026-12-03",
-   "sport": "nba",
-   "angle": "streak"
-  },
   {
    "date": "2026-12-04",
    "sport": "nhl",
@@ -126,8 +111,33 @@
    "date": "2026-12-16",
    "sport": "nhl",
    "angle": "record"
+  },
+  {
+   "date": "2026-12-17",
+   "sport": "nba",
+   "angle": "gap"
+  },
+  {
+   "date": "2026-12-17",
+   "sport": "nfl",
+   "angle": "record"
+  },
+  {
+   "date": "2026-12-18",
+   "sport": "nba",
+   "angle": "record"
+  },
+  {
+   "date": "2026-12-18",
+   "sport": "nhl",
+   "angle": "gap"
+  },
+  {
+   "date": "2026-12-18",
+   "sport": "nba",
+   "angle": "streak"
   }
  ],
  "reconnect": false,
- "at": "2026-12-16T22:49:31Z"
+ "at": "2026-12-18T20:13:32Z"
 }

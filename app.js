@@ -1556,6 +1556,15 @@ window.PSLive.liveBoard=function(o){
     o.grid.innerHTML=html;
     o.grid.querySelectorAll('.lvmore').forEach(b=>b.onclick=()=>{ open[b.dataset.g]=true; render(rows); });
     o.sec.hidden=!html;
+    // once no game is in progress the board is the day's results: say so, and drop the pulsing live dot
+    const live=shown.some(r=>r.state==='in'), dot=o.sec.querySelector('.livedot');
+    if(dot){
+      dot.hidden=!live;
+      const t=[...dot.parentElement.childNodes].find(n=>n.nodeType===3 && n.textContent.trim());
+      if(t) t.textContent=(t.textContent.startsWith(' ')? ' ' : '')+(live? 'Live now' : "Today's results");
+    }
+    const homeH=o.sec.querySelector('#live-h');
+    if(homeH) homeH.innerHTML=live? "Today's picks, <i>live</i>." : "Today's picks, <i>final</i>.";
     if(o.note) o.note.textContent= rows.some(r=>r.state==='in')? 'Live stats from ESPN box scores, updated every minute; the official result comes from the box score after the game.' : '';
   }
   window.PSLive.track(o.items, render);
