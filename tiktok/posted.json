@@ -1,52 +1,37 @@
 {
- "date": "2026-12-18",
+ "date": "2026-12-19",
  "drafts": {
   "c": {
    "caption": {
     "title": "Pick of the Day + today's best props",
-    "description": "Pick of the Day: Jalen Brunson under 5.5 Rebounds (92% model chance). Swipe for today's best NBA, NHL props → Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #NHL #NHLProps #PlayerProps"
+    "description": "Pick of the Day: Caleb Williams under 349.5 Pass Yds (93% model chance). Swipe for today's best NFL, NBA, NHL props → Full research, link in bio. Model chance, not a guarantee. 18+. #NFL #NFLProps #NBA #NBAProps #NHL #NHLProps #PlayerProps"
    },
-   "ok": false,
-   "error": "the carousel images never showed up on the site"
+   "ok": true,
+   "id": "p_inbox_url~v2.7721096927214962702"
   },
   "v1": {
-   "sport": "nba",
-   "angle": "record",
-   "caption": "Do our NBA picks actually hit? Top 25: 2,559 of 2,834 this season (90%), every pick recorded before the game and graded after ✅ Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
+   "sport": "nfl",
+   "angle": "gap",
+   "caption": "2 NFL player props where our model and the market disagree today 👀 Biggest gap: Rome Odunze under 4.5 Receptions, model 74% vs. market 56%. Full research, link in bio. Model chance, not a guarantee. 18+. #NFL #NFLProps #PlayerProps #SportsAnalytics",
    "ok": true,
-   "id": "v_inbox_file~v2.7720739518848206862"
+   "id": "v_inbox_file~v2.7721096937721628685"
   },
   "v2": {
    "sport": "nhl",
-   "angle": "gap",
-   "caption": "2 NHL player props where our model and the market disagree today 👀 Biggest gap: Stian Solberg over 0.5 Points, model 54% vs. market 35%. Free research, link in bio. Model chance, not a guarantee. 18+. #NHL #NHLProps #PlayerProps #SportsAnalytics",
+   "angle": "streak",
+   "caption": "1 NHL hit streak on the line today 🔥 Longest: Connor McDavid, 10 straight games over 0.5 points. Will it keep going? Full research, link in bio. Model chance, not a guarantee. 18+. #NHL #NHLProps #PlayerProps #SportsAnalytics",
    "ok": true,
-   "id": "v_inbox_file~v2.7720739650075461646"
+   "id": "v_inbox_file~v2.7721096991337367583"
   },
   "v3": {
    "sport": "nba",
-   "angle": "streak",
-   "caption": "3 NBA hit streaks on the line today 🔥 Longest: Karl-Anthony Towns, 10 straight games over 9.5 rebounds. Will it keep going? Free research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
-   "ok": true,
-   "id": "v_inbox_file~v2.7720739652008953869"
+   "angle": "record",
+   "caption": "Do our NBA picks actually hit? Top 25: 2,598 of 2,875 this season (90%), every pick recorded before the game and graded after ✅ Full research, link in bio. Model chance, not a guarantee. 18+. #NBA #NBAProps #PlayerProps #SportsAnalytics",
+   "ok": false,
+   "error": "spam_risk_too_many_pending_share: spam_risk_too_many_pending_share"
   }
  },
  "history": [
-  {
-   "date": "2026-12-04",
-   "sport": "nhl",
-   "angle": "gap"
-  },
-  {
-   "date": "2026-12-04",
-   "sport": "nba",
-   "angle": "record"
-  },
-  {
-   "date": "2026-12-04",
-   "sport": "nba",
-   "angle": "streak"
-  },
   {
    "date": "2026-12-05",
    "sport": "nhl",
@@ -136,8 +121,18 @@
    "date": "2026-12-18",
    "sport": "nba",
    "angle": "streak"
+  },
+  {
+   "date": "2026-12-19",
+   "sport": "nfl",
+   "angle": "gap"
+  },
+  {
+   "date": "2026-12-19",
+   "sport": "nhl",
+   "angle": "streak"
   }
  ],
  "reconnect": false,
- "at": "2026-12-18T20:13:32Z"
+ "at": "2026-12-19T19:20:03Z"
 }
